@@ -3,13 +3,14 @@
 // As regras (colisões, esconderijos) estão em sim.js; aqui está só o que se vê. Chãos e paredes: os mesmos padrões do editor (mapas/editor/pagina/editor.js).
 const Zona = (() => {
   const T = THREE, PI = Math.PI, HM = 1.75, geos = {}, prontas = {};
-  const MP = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), MV = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide }), MATS = [MP, MV];
+  const MP = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), MV = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide }), MS = new T.MeshBasicMaterial({ side: T.DoubleSide, visible: false }), MATS = [MP, MV, MS]; // MS: malha simples que só existe na passagem das sombras (ver mapas/alivia.py)
+  const soSombra = v => { MP.visible = MV.visible = !v; MS.visible = v; };
   const mcor = {}, liso = c => mcor[c] ??= new T.MeshLambertMaterial({ color: c, side: T.DoubleSide }), tom = (c, k) => '#' + new T.Color(c).lerp(new T.Color(k > 0 ? '#ffffff' : '#1d1438'), Math.abs(k)).getHexString();
   const lin = new Uint16Array(256).map((_, i) => { const c = i / 255; return Math.round((c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4) * 65535); });
   function geo(txt, f) { // malha das peças: ver o formato em mapas/editor/exporta.py
-    const s = atob(txt), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const b = u.buffer, n = f.nv, o = n * 6 + (n % 2 ? 2 : 0), p16 = new Int16Array(b, 0, n * 3), nr = new Int8Array(b, o, n * 4), c8 = new Uint8Array(b, o + n * 4, n * 4), ix = new Uint32Array(b, o + n * 8, f.op + f.vd), P = new Float32Array(n * 3), C = new Uint16Array(n * 3);
+    const s = atob(txt), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const b = u.buffer, n = f.nv, o = n * 6 + (n % 2 ? 2 : 0), p16 = new Int16Array(b, 0, n * 3), nr = new Int8Array(b, o, n * 4), c8 = new Uint8Array(b, o + n * 4, n * 4), ix = new Uint16Array(b, o + n * 8, f.op + f.vd + f.so), P = new Float32Array(n * 3), C = new Uint16Array(n * 3);
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { P[i * 3 + k] = p16[i * 3 + k] / 1000; C[i * 3 + k] = lin[c8[i * 4 + k]]; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(nr, 4), 3, 0, true)); g.setAttribute('color', new T.BufferAttribute(C, 3, true)); g.setIndex(new T.BufferAttribute(ix, 1)); g.addGroup(0, f.op, 0); f.vd && g.addGroup(f.op, f.vd, 1); g.computeBoundingSphere(); return g;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(nr, 4), 3, 0, true)); g.setAttribute('color', new T.BufferAttribute(C, 3, true)); g.setIndex(new T.BufferAttribute(ix, 1)); g.addGroup(0, f.op, 0); f.vd && g.addGroup(f.op, f.vd, 1); g.addGroup(f.op + f.vd, f.so, 2); g.computeBoundingSphere(); return g;
   }
   const carrega = id => prontas[id] ??= fetch(`zona-${id}.json`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => { for (const k in d.bin) geos[k] ??= geo(d.bin[k], d.var[k]); delete d.bin; return ZONAS[id] = d; }).catch(e => { delete prontas[id]; throw e; });
   function varre(pts, perfis, fecha, z0 = 0) { // estica um perfil ao longo de uma linha; um grupo de cor por perfil
@@ -82,7 +83,7 @@ const Zona = (() => {
   }
   const TAN = Math.tan(CFG.camara.inclina * Math.PI / 180);
   const porta = (m, k) => { // k = 1: material de todos; menos: cópia só desta peça, a desaparecer
-    if (k > .99) { if (m.fora) m.material = m.fora; return; } if (!m.fora) m.fora = m.material; if (!m.meus) m.meus = [].concat(m.fora).map(q => { const c = q.clone(); c.base = q.transparent ? q.opacity : 1; c.transparent = true; return c; }); m.material = Array.isArray(m.fora) ? m.meus : m.meus[0]; for (const q of m.meus) q.opacity = q.base * k;
+    if (k > .99) { if (m.fora) m.material = m.fora; return; } if (!m.fora) m.fora = m.material; if (!m.meus) m.meus = [].concat(m.fora).map(q => { if (q === MS) return q; const c = q.clone(); c.base = q.transparent ? q.opacity : 1; c.transparent = true; return c; }); m.material = Array.isArray(m.fora) ? m.meus : m.meus[0]; for (const q of m.meus) if (q !== MS) q.opacity = q.base * k;
   };
   // o que tapa quem joga fica transparente, e também o esconderijo onde há alguém que se vê
   // carros que andam na rua: a posição vem das regras
@@ -112,5 +113,5 @@ const Zona = (() => {
     }
   }
   const carro = () => geos[D.carro].clone().rotateX(-PI / 2).scale(D.u * 1.2, D.u * 1.2, D.u * 1.2);
-  return { carrega, abre, desenha, carro, MATS, get itens() { return itens; } };
+  return { carrega, abre, desenha, carro, soSombra, MATS, get itens() { return itens; } };
 })();

@@ -18,7 +18,7 @@ const Vinhas = (() => {
     for (const { raizes, t, fim } of grupos) for (const R of raizes) {
       if (n >= MAXI) break; const acaba = R.ate ?? fim, nx0 = Math.max(0, Math.min(1, (t - R.at) / R.dura)), cresce = R.passa ? 1 - (1 - nx0) ** 2.2 : S(nx0) * .35 + (1 - (1 - nx0) ** 3) * .65, volta = S((t - acaba - R.solta) / .5), u0 = R.passa ? volta : 0, g = R.passa ? cresce * (1 - u0) : cresce * (1 - volta); if (g < .02) continue;
       const tau = Math.max(0, t - R.at - R.dura * .55), chicote = R.mexe * 2.6 * Math.exp(-4.5 * tau) * Math.sin(tau * 11) * (tau > 0 ? 1 : 0); // ao acabar de crescer a ponta ainda balança e assenta
-      const base = n * (N + 1) * K, gros = R.r * (.45 + .55 * Math.min(1, cresce * 1.5)) * (1 - volta * .55), aperta = R.eixo ? 1 - .035 * (1 + Math.sin(relogio * 4.5 + R.sem)) * cresce * (1 - volta) : 1; let ang0 = null;
+      const base = n * (N + 1) * K, gros = R.r * (.45 + .55 * Math.min(1, cresce * 1.5)) * (1 - volta * .55), aperta = R.eixo ? 1 - .035 * (1 + Math.sin(relogio * 4.5 + R.sem)) * cresce * (1 - volta) : 1;
       for (let i = 0; i <= N; i++) {
         const k = i / N, u = u0 + k * g; ponto(R, u, c0); ponto(R, u + .02, t1); ponto(R, u - .02, t0); t1.sub(t0).normalize();
         if (R.mexe) { const w = u * u * R.mexe; c0.x += Math.sin(relogio * 1.7 + R.sem + u * 2.4) * w + R.vx * u * u * chicote; c0.z += Math.cos(relogio * 1.4 + R.sem * 2 + u * 2.4) * w + R.vz * u * u * chicote; }

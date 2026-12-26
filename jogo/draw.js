@@ -7,7 +7,6 @@ const PAL = {
   sombra: [['#33284a', '#ff1f3a', '#ff1f3a'], ['#33284a', '#19c3ff', '#19c3ff'], ['#33284a', '#8dff3a', '#8dff3a']], // corpo, luz, luz
   alvo: [['#ff4b3e', '#c92a24', '#fff'], ['#8f5cf0', '#6432c4', '#fff'], ['#23b8d9', '#1587a8', '#fff'], ['#ff8a1f', '#cf5f08', '#fff'], ['#ffd21f', '#e09a00', '#fff']], // parado, grande, a andar, atirador, pequeno
 };
-const SKIN = { obras: '#e9a67c', lobo: '#c9815a', arvore: '#cf7b46', sombra: '#33284a' };
 let C; // contexto atual
 const O = (w = 4) => { C.lineWidth = w; C.strokeStyle = INK; C.stroke(); };
 const E = (x, y, a, b, f, w = 4, r = 0) => { C.beginPath(); C.ellipse(x, y, a, b, r, 0, 7); if (f) { C.fillStyle = f; C.fill(); } if (w) O(w); };

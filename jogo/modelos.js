@@ -28,7 +28,7 @@ function ovo(w, h, d, e = 2.4) {
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar((A(v.x) ** e + A(v.y) ** e + A(v.z) ** e) ** (-1 / e)); p.setXYZ(i, v.x * w / 2, v.y * h / 2, v.z * d / 2); const f = (q, l) => Math.sign(q) * A(q) ** (e - 1) / l; v.set(f(v.x, w), f(v.y, h), f(v.z, d)).normalize(); m.setXYZ(i, v.x, v.y, v.z); }
   return g;
 }
-const tubo = (pts, raio, n = 16, fecha = false, l = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p)), fecha), Math.round(n * Q), raio, l, fecha), anelR = (pts, n = 20) => torno(pts, Math.round(n * Q)), arco3 = (r, t, a = Math.PI, n = 14) => new THREE.TorusGeometry(r, t, 7, Math.round(n * Q), a);
+const tubo = (pts, raio, n = 16, fecha = false, l = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p)), fecha), Math.round(n * Q), raio, l, fecha);
 // tubo curvo que vai afinando até à ponta
 function chifre(pts, r0, r1, n = 12) { const c = new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), N = Math.round(n * Q), l = 10, g = new THREE.TubeGeometry(c, N, 1, l), p = g.attributes.position, v = new V3(), o = new V3(); for (let i = 0; i <= N; i++) { const t = i / N, k = (r0 + (r1 - r0) * t) * (t > .86 ? Math.sqrt(Math.max(0, 1 - ((t - .86) / .14) ** 2)) : 1); c.getPointAt(t, o); for (let j = 0; j <= l; j++) { const q = i * (l + 1) + j; v.fromBufferAttribute(p, q).sub(o).multiplyScalar(k).add(o); p.setXYZ(q, v.x, v.y, v.z); } } return g; }
 const placa = (d, e) => { const s = new THREE.Shape(); d.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); return new THREE.ExtrudeGeometry(s, { depth: e, bevelEnabled: false }).translate(0, 0, -e / 2); };
@@ -51,7 +51,7 @@ function malha(g, m = MAT, L = LINHA) { const a = new THREE.Mesh(g, m); a.castSh
 function tamanhoDe(b, largo = 1, alto = largo) { const e = b.M.esc, m = e * (b.M.mag || 1); b.scale.set(m * largo, e * alto, m * largo); }
 function criaBoneco(kind, tint = 0, cinto, fino) {
   if (kind === 'alvo') return criaAlvo(tint);
-  if (Figura.tem(kind)) return Figura.cria(kind, tint, cinto);
+  if (Figura.tem(kind)) return Figura.cria(kind, tint, cinto, !fino);
 }
 // As pernas e o olhar vão para onde se anda. Ao disparar só o tronco (com os braços e a cabeça) se vira para o alvo; o corpo só roda o que o tronco já não consegue torcer.
 // A mirar, sem disparar, só a cabeça olha para lá. Parado, no fim do tiro o corpo acompanha. Saltos e supers fazem-se com o corpo todo

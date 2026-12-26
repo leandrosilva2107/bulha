@@ -315,40 +315,6 @@ function bars(p) {
   if (p.charge >= 1) E(x + w / 2 + 6.5, y + h / 2, 3.2, 3.2, '#ffd21f', 1.4);
   if (me) { nomeP(p.name, x, y - 7.8, '#ffe36b'); vidaN(Math.ceil(p.hp), x, y + h * .5); } /* o número assenta na barra, metade dentro e metade por cima */ else nomeP(p.name, x, y - 3.5, '#fff');
 }
-// o botão de ataque da árvore mostra a fruta que sai a seguir; vazio, vê-se a crescer
-function frutaIcon(n, k) {
-  X.save(); X.scale(k, k); X.globalAlpha *= k < 1 ? .6 : 1; const c = SUMO[n][0];
-  P('M1 -15Q0 -22 4 -26', null, 3.5);
-  if (n === 'maca') P('M0 -13C6 -20 23 -18 22 1C21 15 11 24 4 21Q0 19 -4 21C-11 24 -21 15 -22 1C-23 -18 -6 -20 0 -13Z', c, 2.2); else if (n === 'pera') P('M0 -19C8 -19 8 -8 11 -2C15 5 20 8 18 15C15 25 -15 25 -18 15C-20 8 -15 5 -11 -2C-8 -8 -8 -19 0 -19Z', c, 2.2); else E(0, 3, 19.5, 18.5, c, 2.2);
-  P('M4 -21Q11 -31 22 -25Q16 -15 4 -21Z', '#8fc233', 2); X.fillStyle = 'rgba(255,255,255,.65)'; X.beginPath(); X.ellipse(-8, n === 'pera' ? 8 : -5, 3.6, 5.2, .5, 0, 7); X.fill(); X.restore();
-}
-// O super da árvore é um canteiro: as raízes crescem à medida que enche e, prontas, fecham-se com uma folha a nascer
-function raizBtn({ x, y, r }, me) {
-  const rdy = me.charge >= 1, k = Math.min(1, me.charge), t = calm ? 0 : now, D = r - 3;
-  if (0) { const e = r * 1.5 + Math.sin(t * 5) * 3, h = X.createRadialGradient(x, y, r * .8, x, y, e); h.addColorStop(0, 'rgba(166,220,60,.8)'); h.addColorStop(1, 'rgba(166,220,60,0)'); X.fillStyle = h; X.beginPath(); X.arc(x, y, e, 0, 7); X.fill(); }
-  E(x, y, r, r, rdy ? '#d9f27a' : '#5b4a3a', 1.5); X.save(); X.beginPath(); X.arc(x, y, D, 0, 7); X.clip(); X.translate(x, y); X.scale(r / 34, r / 34); X.lineCap = 'round';
-  for (const [q, l, w] of [[-20, 1, 6], [20, 1, 6], [-9, .78, 7], [9, .78, 7]]) { const s = Math.sign(q), a = l * (.24 + .76 * k), g1 = Math.sin(t * 3 + q) * (rdy ? 1.5 : .5); X.beginPath(); X.moveTo(q, 20); X.bezierCurveTo(q + s * 7, 20 - 16 * a, q + s * 5 + g1, 20 - 34 * a, q - s * 7 * a + g1, 20 - 37 * a); X.lineWidth = w + 4; X.strokeStyle = INK; X.stroke(); X.lineWidth = w; X.strokeStyle = rdy ? '#b8653f' : '#8a5a44'; X.stroke(); }
-  X.beginPath(); X.ellipse(0, 28, 38, 15, 0, 0, 7); X.fillStyle = '#6b3d2b'; X.fill(); X.lineWidth = 3; X.strokeStyle = INK; X.stroke(); X.restore();
-  if (rdy) { X.save(); X.translate(x, y - r * .1); X.scale(r / 34, r / 34); X.rotate(Math.sin(t * 3) * .12); P('M0 10Q-11 0 0 -15Q11 0 0 10Z', '#6fb02a', 3); X.restore(); }
-  const parte = me.charge >= CFG.supers ? 0 : me.charge % 1; if (parte > 0) { X.beginPath(); X.arc(x, y, r + (rdy ? 8 : 0), -1.57, -1.57 + 6.283 * parte); X.lineWidth = rdy ? 6 : 4; X.strokeStyle = rdy ? '#fff' : '#a6dc3c'; X.stroke(); }
-  if (me.charge >= 2) { const X0 = x + r * .75, Y0 = y - r * .75; E(X0, Y0, 14, 14, '#e8392c', 3.5); txt(Math.floor(me.charge), X0, Y0 + 6, '#fff', 18, 0); }
-}
-// O super do lobo é uma lua: vai crescendo de fase em fase até ficar cheia. Transformado, a lua mingua com o tempo
-function luaBtn({ x, y, r }, me) {
-  const fera = me.fera > 0, rdy = !fera && me.charge >= 1, k = fera ? me.fera / CFG.fera.dura : Math.min(1, me.charge), pul = calm ? 0 : Math.sin(now * 5), D = r - 2.5;
-  if (0) { const h = X.createRadialGradient(x, y, r * .8, x, y, r * 1.55 + pul * 3); h.addColorStop(0, 'rgba(255,240,170,.75)'); h.addColorStop(1, 'rgba(255,240,170,0)'); X.fillStyle = h; X.beginPath(); X.arc(x, y, r * 1.6 + 3, 0, 7); X.fill(); }
-  E(x, y, r, r, '#141c3d', 1.5); X.save(); X.beginPath(); X.arc(x, y, r - 2, 0, 7); X.clip();
-  X.fillStyle = 'rgba(255,255,255,.7)'; for (const [a, b, s] of [[-.62, -.45, 1.6], [.58, -.6, 1.3], [.7, .35, 1.6], [-.45, .68, 1.2], [.05, -.8, 1.1]]) { X.beginPath(); X.arc(x + a * r, y + b * r, s, 0, 7); X.fill(); }
-  X.beginPath(); X.arc(x, y, D, 0, 7); X.fillStyle = '#29345f'; X.fill();
-  if (k > .02) { // a parte iluminada: meio disco mais (ou menos) meia elipse
-    X.save(); X.beginPath(); X.arc(x, y, D, -Math.PI / 2, Math.PI / 2); X.ellipse(x, y, Math.abs(1 - 2 * k) * D, D, 0, Math.PI / 2, -Math.PI / 2, k < .5); X.closePath(); X.fillStyle = fera && me.fera < 1.5 ? '#ff7a5c' : fera ? '#ffb45a' : '#fff0b8'; X.fill(); X.clip();
-    X.fillStyle = 'rgba(190,150,80,.28)'; for (const [a, b, s] of [[.42, -.4, .2], [.55, .3, .14], [-.5, -.3, .13], [-.35, .5, .2]]) { X.beginPath(); X.arc(x + a * D, y + b * D, s * D, 0, 7); X.fill(); } X.restore(); }
-  // o lobo a uivar em silhueta, em cima de uma rocha
-  X.translate(x, y + r * .06); X.scale(r / 36, r / 36); X.globalAlpha = rdy || fera ? 1 : .75; X.fillStyle = '#141c3d'; X.fill(new Path2D('M-40 40L-40 27Q-26 19 -13 21Q4 18 18 24Q30 25 40 31L40 40Z')); X.fill(new Path2D('M-13 23L-12 12Q-15 3 -8 -4Q-5 -9 -3 -13L-8 -16L-1 -19L3 -24L13 -29L15 -26L10 -21L13 -19L7 -13Q6 -7 8 -1Q11 6 9 13L11 22L5 22L4 12L0 13L0 22Q-8 24 -13 23ZM-11 18Q-22 20 -24 8Q-19 13 -12 10Z'));
-  if (rdy || fera) { X.fillStyle = fera ? '#ff4b3e' : '#ffd21f'; X.beginPath(); X.arc(3.4, -19, 1.5, 0, 7); X.fill(); } X.restore();
-  if (rdy) { const parte = me.charge >= CFG.supers ? 0 : me.charge % 1; X.beginPath(); X.arc(x, y, r + 1, 0, 7); X.lineWidth = 3; X.strokeStyle = '#fff6cf'; X.stroke(); if (parte > 0) { X.beginPath(); X.arc(x, y, r + 7, -1.57, -1.57 + 6.283 * parte); X.lineWidth = 5; X.strokeStyle = '#9fb4ff'; X.stroke(); } }
-  const n = Math.floor(me.charge); if (n >= (fera ? 1 : 2)) { const a = x + r * .75, b = y - r * .75; E(a, b, 14, 14, '#4b5fc0', 3.5); txt(n, a, b + 6, '#fff', 18, 0); }
-}
 function controls() { if (mouse.on) { C = X; return superBtn(btn(), g.me); } /* com rato só se vê o super, para se saber quando está pronto */ botoes(); const b = btn(); C = X;
   for (const [q, d] of [[b.a, atkP], [b.s, supP]]) if (desiste(d)) { const r = q.r * .34; X.beginPath(); X.arc(q.x, q.y, q.r * Botoes.dentro(), 0, 7); X.fillStyle = 'rgba(58,34,70,.55)'; X.fill(); X.lineCap = 'round'; X.lineWidth = 6; X.strokeStyle = '#fff'; X.beginPath(); X.moveTo(q.x - r, q.y - r); X.lineTo(q.x + r, q.y + r); X.moveTo(q.x + r, q.y - r); X.lineTo(q.x - r, q.y + r); X.stroke(); } // a desistir: o botão mostra um X
 }
@@ -361,16 +327,19 @@ function botoes() {
   if (me.segura > 0 && me.c.carga) { X.beginPath(); X.arc(b.a.x, b.a.y, b.a.r + 7, -1.57, -1.57 + 6.283 * me.segura); X.lineWidth = 7; X.strokeStyle = me.segura >= 1 ? '#ffd21f' : '#fff'; X.stroke(); }
   superBtn(b, me); // antes da bola do ataque, que lhe pode passar por cima
   const prem = !!atkP, s = bolaTiro(b.a, atkP?.dx || 0, atkP?.dy || 0), cheio = me.c.recarga ? me.stam : 1 - Math.max(0, me.cd) / me.c.cad;
-  Botoes.corpo(X, b.a, prem ? '#ff6e5f' : '#ff4b3e', s, () => { if (cheio < .999) Botoes.anel(X, b.a, cheio, '#ffd9a0', 4.5); }); X.save(); X.translate(b.a.x + s.x, b.a.y + s.y); if (cheio < .999) X.globalAlpha = .62; const ic = me.c.fera ? null : me.kind; if (Botoes.tem(ic)) Botoes.icone(X, ic, 0, 0, b.a.r / 48); else X.scale(b.a.r / 48, b.a.r / 48); if (Botoes.tem(ic)); else if (me.c.fera) { P('M-24 -13L24 -13L19 3L12 -7L6 7L0 -7L-6 7L-12 -7L-19 3Z', '#fff', 3.5); P('M-20 21L20 21L16 8L10 16L5 5L0 16L-5 5L-10 16L-16 8Z', '#fff', 3.5); } else if (me.kind === 'lobo') { for (const i of [-1, 0, 1]) { const d = i * 13; P(`M${d + 9} ${-23 + Math.abs(i) * 4}Q${d + 7} 4 ${d - 9} ${24 - Math.abs(i) * 5}Q${d - 5} 0 ${d + 1} ${-21 + Math.abs(i) * 4}Z`, '#fff', 3.5); } } else if (me.kind === 'obras') { X.rotate(.6); R(-4, -10, 8, 34, 3, '#c9742c', 3.5); R(-17, -23, 34, 16, 4, '#c3c8da', 3.5); } else if (me.c.fruta) frutaIcon(me.frutas[0], me.stam < me.c.gasta - .001 ? Math.max(.35, me.stam * 3) : 1); X.restore();
+  Botoes.corpo(X, b.a, prem ? '#ff6e5f' : '#ff4b3e', s, () => { if (cheio < .999) Botoes.anel(X, b.a, cheio, '#ffd9a0', 4.5); }); X.save(); X.translate(b.a.x + s.x, b.a.y + s.y); if (cheio < .999) X.globalAlpha = .62; Botoes.icone(X, 'mira', 0, 0, b.a.r / 48); X.restore();
   Botoes.brilho(X, b.a, s);
   if (me.preso > 0) { for (const q of [{ x: b.a.x + s.x, y: b.a.y + s.y, r: b.a.r }, b.s]) { X.beginPath(); X.arc(q.x, q.y, q.r * Botoes.dentro(), 0, 7); X.fillStyle = 'rgba(58,34,70,.5)'; X.fill(); } } // preso pelas raízes: não dispara
 }
+// O super é igual para todas as personagens: cinzento a encher, amarelo quando está pronto. À volta, o tempo que falta enquanto dura
 function superBtn(b, me) {
   if (me.c.nec === Infinity) return; // ainda sem super
-  const ok = me.charge >= 1 || me.fera > 0 || !!me.poca; if (ok) Botoes.halo(X, b.s, 'rgba(255,214,90,.8)', calm ? .8 : .7 + .3 * Math.sin(now * 5));
-  const s = Botoes.puxa('s', b.s.r, supP?.dx || 0, supP?.dy || 0, now); Botoes.corpo(X, b.s, ok ? (me.kind === 'arvore' ? '#8fc233' : me.kind === 'lobo' ? '#5b74d6' : me.kind === 'sombra' ? '#8a5cf0' : '#ffb71f') : '#6f5d83', s); const dentro = { x: b.s.x + s.x, y: b.s.y + s.y, r: b.s.r * Botoes.dentro() };
-  if (me.kind === 'lobo' || me.kind === 'arvore') { (me.kind === 'lobo' ? luaBtn : raizBtn)(dentro, me); return Botoes.brilho(X, b.s, s); }
-  X.save(); X.globalAlpha = ok ? 1 : .55; if (me.kind === 'obras' || me.kind === 'sombra') Botoes.icone(X, me.kind === 'obras' ? 'tijolos' : 'poca', dentro.x, dentro.y, b.s.r / 36); else { X.translate(dentro.x, dentro.y); P('M0 -19L5 -7L18 -7L8 2L12 15L0 8L-12 15L-8 2L-18 -7L-5 -7Z', '#fff', 2.5); } X.restore(); Botoes.brilho(X, b.s, s); if (me.poca) Botoes.anel(X, { ...b.s, r: b.s.r + 7 }, me.poca.fase === 'corre' ? 1 - me.poca.t / CFG.poca.dura : me.poca.fase === 'desce' ? 1 : 0, '#c9a8ff', 5); if (!ok && me.charge > 0) Botoes.anel(X, b.s, me.charge, '#ffd21f'); const resto = me.charge % 1; if (ok && me.charge < CFG.supers && resto > 0) Botoes.anel(X, { ...b.s, r: b.s.r + 7 }, resto, '#fff'); if (me.charge >= 2) { const x = b.s.x + b.s.r * .75, y = b.s.y - b.s.r * .75; E(x, y, 14, 14, '#e8392c', 3); txt(Math.floor(me.charge), x, y + 6, '#fff', 18, 0); }
+  const dura = me.fera > 0 ? me.fera / CFG.fera.dura : me.poca ? (me.poca.fase === 'corre' ? 1 - me.poca.t / CFG.poca.dura : me.poca.fase === 'desce' ? 1 : 0) : -1, ok = me.charge >= 1 || dura >= 0, fora = { ...b.s, r: b.s.r + 7 }, resto = me.charge % 1;
+  if (ok) Botoes.halo(X, b.s, 'rgba(255,214,90,.8)', calm ? .8 : .7 + .3 * Math.sin(now * 5));
+  const s = Botoes.puxa('s', b.s.r, supP?.dx || 0, supP?.dy || 0, now); Botoes.corpo(X, b.s, ok ? '#ffb71f' : '#6f5d83', s);
+  X.save(); X.globalAlpha = ok ? 1 : .55; Botoes.icone(X, 'estrela', b.s.x + s.x, b.s.y + s.y, b.s.r / 36); X.restore(); Botoes.brilho(X, b.s, s);
+  if (dura >= 0) Botoes.anel(X, fora, dura, dura < .25 ? '#ff6e5f' : '#fff', 5); else if (!ok && me.charge > 0) Botoes.anel(X, b.s, me.charge, '#ffd21f'); else if (ok && me.charge < CFG.supers && resto > 0) Botoes.anel(X, fora, resto, '#fff');
+  if (me.charge >= (dura >= 0 ? 1 : 2)) { const x = b.s.x + b.s.r * .75, y = b.s.y - b.s.r * .75; E(x, y, 14, 14, '#e8392c', 3); txt(Math.floor(me.charge), x, y + 6, '#fff', 18, 0); }
 }
 const mc = $('#mapa'), M = mc.getContext('2d'), last = { v: '' }; let mt = 0;
 function hudUp(dt) {

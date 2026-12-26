@@ -43,7 +43,8 @@ const Figura = (() => {
     if (kind === 'lobo') d = junta(junta(d, .6), .35); // as manchas do pelo acabavam em serrilha
     E.liso = C.slice(); for (let i = 0; i < n; i++) { const a = id[i], l = Math.hypot(q[a * 3], q[a * 3 + 1], q[a * 3 + 2]) || 1; for (let k = 0; k < 3; k++) { P[i * 3 + k] = p[a * 3 + k]; N[i * 3 + k] = q[a * 3 + k] / l; E.liso[i * 4 + k] = Math.round(d[a * 3 + k]); } }
   }
-  function geometria(kind, tint) {
+  function geometria(kind, tint, leve) { // leve: durante a partida, com menos triângulos e uma lista ainda mais curta só para a sombra (feitas por mapas/alivia.py)
+    if (leve && ESC[kind].g) { const k = kind + tint + 'g'; if (geos[k]) return geos[k]; const c = geometria(kind, tint), E = ESC[kind], a = b64(E.g, Uint16Array), s = b64(E.s, Uint16Array), I = new Uint16Array(a.length + s.length), g = geos[k] = new THREE.BufferGeometry(); I.set(a); I.set(s, a.length); for (const q in c.attributes) g.setAttribute(q, c.attributes[q]); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, a.length); g.cheio = a.length; g.sombra = s.length; return g; }
     const key = kind + tint; if (geos[key]) return geos[key]; const E = ESC[kind]; let base = bases[kind];
     if (!base) {
       base = bases[kind] = new THREE.BufferGeometry(); const N = b64(E.n, Int8Array), n = N.length / 4, no = new Float32Array(n * 3), sn = new Float32Array(n * 3), A = (k, a, d, z) => base.setAttribute(k, new THREE.BufferAttribute(a, d, z));
@@ -101,11 +102,11 @@ const Figura = (() => {
   }
   // linha muito fina à volta, na cor da própria peça mas mais escura: separa a personagem do chão sem pesar. Um pouco recuada, para não furar a peça do lado
   const TRACO = linha(.55), TRACOL = linha(.36); function linha(g) { const TRACO = zonar(new THREE.MeshBasicMaterial({ color: '#756b7c', vertexColors: true, side: THREE.BackSide }), g), zt = TRACO.onBeforeCompile; TRACO.onBeforeCompile = s => { zt(s); s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 rc = projectionMatrix * vec4(mvPosition.xyz - vec3(0., 0., 2.4), 1.); gl_Position.z = rc.z / rc.w * gl_Position.w;'); }; TRACO.customProgramCacheKey = () => 'traco' + g; return TRACO; }
-  function cria(kind, tint, cinto) {
+  function cria(kind, tint, cinto, leve) {
     const E = ESC[kind], b = new THREE.Group(), giro = new THREE.Group(), tr = new THREE.Group(), O = {}, L = []; b.add(giro); giro.add(tr); const mat = material(kind);
     for (const [n, pai, x, y, z] of E.ossos) { const o = O[n] = new THREE.Bone(); o.at = new V3(x, y, z); if (pai >= 0) { o.position.copy(o.at).sub(L[pai].at); L[pai].add(o); } else { o.position.copy(o.at); tr.add(o); } o.p0 = o.position.clone(); L.push(o); }
-    tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint); // o esqueleto nasce na origem
-    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; tr.add(s); s.bind(esq, new THREE.Matrix4()); }
+    tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint, leve); // o esqueleto nasce na origem
+    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
     if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .66 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
     return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : kind === 'sombra' ? { cab: 124, esc: .86, mag: .92 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
   }
@@ -371,7 +372,7 @@ const Figura = (() => {
     const c = (...K) => curva(T, K), sy = c([0, .015], [.28, .06], [.4, .07], [.72, .36], [.86, .33], [1.22, .66], [1.32, .64], [1.66, 1.05], [1.85, .975], [2.05, 1]), sx = c([0, .5], [.3, 1.18], [.7, 1], [1.2, .98], [1.62, .93], [1.85, 1.03], [2.05, 1]); return { sx, sy };
   }
   // depois de ligar os movimentos: o braço que está a esticar vai mesmo até onde as regras dizem que está a mão. A massa é a mesma, por isso afina com a distância, e ondula como borracha
-  const w1 = new V3(), w2 = new V3(), w3 = new V3(), bX = new V3(), bY = new V3(), bZ = new V3();
+  const w1 = new V3(), w2 = new V3(), bX = new V3(), bY = new V3(), bZ = new V3();
   function estica(b, q) {
     const O = b.O, br = q.braco; b.mat.fio.uSp.value.y = 0; if (!br) return; const L = br.L, l = L < 0 ? 'D' : 'E', B = O['braco' + l], A = O['ante' + l], bm = O['bm' + l], am = O['am' + l], H = O['mao' + l], e = b.scale.x || 1, th = Math.atan2(Math.sin(1.5708 - br.a - b.ry), Math.cos(1.5708 - br.a - b.ry)), D = br.d / e - 15;
     O.anca.updateMatrix(); O.peito.updateMatrix(); mP2.multiplyMatrices(O.anca.matrix, O.peito.matrix); mi.copy(mP2).invert(); B.updateMatrix(); A.updateMatrix(); H.updateMatrix(); w1.setFromMatrixPosition(mm.multiplyMatrices(B.matrix, A.matrix).multiply(H.matrix)); // onde está o pulso agora
@@ -468,7 +469,7 @@ const Figura = (() => {
       const e = 19 + G * 1.5, X = L * (e - R * 4) + Math.sin(rumo) * z * R; pes[L] = [X, 9 + y * R, -2 + R * (Math.cos(rumo) * z) + G * -L * 5, i * R * Math.cos(rumo), L * -.05 * R];
     }
     { const e = 1 - R * Math.cos(fa * 2 + .1) * -.028; b.tr.scale.set(1 / Math.sqrt(e), e, 1 / Math.sqrt(e)); } // cede ao pousar e estica no ar
-    let ar = 0, incP = 0, raiva = G * .7;
+    let ar = 0, raiva = G * .7;
     if (q.pulinho > 0) { const v = Math.sin(Math.PI * lim(q.pulinho)); inc += .22 * v; hy -= 3 * v; mD[1] += 9 * v; mE[1] += 12 * v; for (const L of [-1, 1]) { pes[L][1] += (L < 0 ? 15 : 9) * v; pes[L][2] += (L < 0 ? 6 : -9) * v; pes[L][3] += (L < 0 ? .1 : .7) * v; } } // saltinho: encolhe as pernas
     if (k > 0) { // martelada: agacha-se, estica-se todo no impulso com o martelo atrás, e fecha-se sobre si no ar até bater no chão. T em segundos; bate aos .40 (BATE em sim.js)
       // a coluna curva-se sempre toda para o mesmo lado (anca e peito juntos), as ancas começam, o peito segue e os braços chegam no fim: é isso que faz um corpo só
