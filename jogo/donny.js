@@ -9,16 +9,17 @@ const Donny = (() => {
     tronco: [1.15, 2.42],  // o tronco enche-se por dentro da trança, de baixo para cima
     torce: [2.05, 2.52],   // a trança torce-se e encolhe-se, a ganhar força
     abre: 2.52,            // estica-se e abrem os ramos, as folhas e a fruta
-    olhos: 3.02,           // abre os olhos
-    sacode: 3.22,          // sacode as folhas
+    olhos: 2.92,           // acorda devagar: olhos a meio, inspira, sorri
     olha: 3.86,            // repara na maçã
     balanco: 4.22,         // baixa o ramo para ganhar balanço
     larga: 4.62,           // a maçã sai do ramo
     come: 5.72,            // apanha-a com a boca
     mastiga: [5.86, 6.62], // três dentadas
     engole: 6.66,
-    nasce: [6.98, 7.72],   // cresce a maçã nova
-    fim: 8.3,
+    nasce: [7.42, 8.72],   // cresce a maçã nova
+    susto: 7.66,           // dá por ela e assusta-se
+    alivio: 9.0,           // percebe que é só uma maçã, vira-se para a frente e sorri
+    fim: 10.1,
   };
   const ARCO = 50; // quanto sobe a maçã
   const V = THREE.Vector3, lim = k => Math.max(0, Math.min(1, k)), S = k => { k = lim(k); return k * k * (3 - 2 * k); }, S2 = (a, b, t) => S((t - a) / (b - a)), sai = k => 1 - (1 - lim(k)) ** 3, mis = (a, b, k) => a + (b - a) * k;
@@ -30,15 +31,16 @@ const Donny = (() => {
 
   /* ---------- o corpo a formar-se: tudo no sombreador, sobre o modelo dele ----------
      uN = [altura a que já chegou o tronco, força dos veios da trança, torção, altura do que engole], uR = [boca fechada, olhos fechados, inchaço da garganta, bochechas (- direita, + esquerda)] */
-  const FORMA = `attribute vec2 dn; uniform vec4 uN, uR; uniform float uV;
+  const FORMA = `attribute vec2 dn; uniform vec4 uN, uR; uniform float uV, uS;
     void formaDonny(inout vec3 p) { float tr = dn.x, a = atan(p.z, p.x), l = length(p.xz) + .001; vec3 o = p;
       if (dn.y > -.5 && tr > .01) {
         // boca e olhos: as pálpebras e os lábios juntam-se numa linha
         if (o.z > 2. && dn.y < .5) {
           float x = o.x, fx = 1. - smoothstep(22., 28., abs(x)), yu = 57.5 + (x < 0. ? .029 : .016) * x * x, yl = min(43.5 + (x < 0. ? .028 : .045) * x * x, yu - .5), c = uR.x * fx, y = p.y;
           if (y > yl && y < yu) y = yu - (yu - y) * (1. - c); else if (y <= yl) y += c * (yu - yl) * smoothstep(yl - 28., yl, y);
+          if (uS > .001) { float m = uS * (1. - smoothstep(yu + 1., yu + 9., o.y)) * smoothstep(26., 42., o.y) * (1. - smoothstep(19., 33., abs(x))) * smoothstep(3., 13., o.z); p.x *= 1. - .4 * m; y -= m * .021 * x * x; p.z += m * .006 * x * x; } // espanto: a boca junta-se num 'o'
           float e = x < 1. ? (x + 7.) / 9. : (x - 9.) / 9., fe = uR.y * (1. - smoothstep(.8, 1.12, abs(e))), ye = 67. + 5. * (1. - e * e), d = o.y - ye, h = d > 0. ? 83. - ye : ye - max(61.5, yu + 1.8), H = d > 0. ? h + 9. : ye - yu - .2; d = abs(d); // a pálpebra desce de cima; a testa estica-se atrás dela
-          if (fe > 0. && d < H) y = mix(y, ye + sign(o.y - ye) * (d < h ? d * .1 : h * .1 + (d - h) * (H - h * .1) / (H - h)), fe);
+          if (abs(fe) > .001 && d < H) y = mix(y, ye + sign(o.y - ye) * (d < h ? d * .1 : h * .1 + (d - h) * (H - h * .1) / (H - h)), fe);
           p.y = y; vec2 q = vec2(abs(x) - 17., o.y - 56.) / 10.; float b = exp(-dot(q, q)) * smoothstep(4., 14., o.z); p.xz *= 1. + b * .24 * max(0., uR.w * sign(x)); p.y += b * 2. * max(0., uR.w * sign(x));
         }
         float g = exp(-pow((o.y - uN.w) / 7., 2.)) * uR.z * tr; p.xz *= 1. + g * .16;
@@ -83,7 +85,7 @@ const Donny = (() => {
       for (let i = 0; i < n; i++) { let t = 0, s = 0, m = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k]; s += w; t += w * T[J[i * 4 + k]]; if (J[i * 4 + k] === M) m += w; } D[i * 2] = s ? t / s : 0; D[i * 2 + 1] = m > s / 2 ? -1 : i >= ESC_ARVORE.cap[0] && i < ESC_ARVORE.cap[1] ? 1 : 0; }
       g.setAttribute('dn', new THREE.BufferAttribute(D, 2));
     }
-    const U = { uN: { value: new THREE.Vector4(200, 0, 0, 0) }, uR: { value: new THREE.Vector4() }, uV: { value: 0 } }, casca = b.mat.clone(), cru = b.mat.onBeforeCompile, chave = b.mat.customProgramCacheKey();
+    const U = { uN: { value: new THREE.Vector4(200, 0, 0, 0) }, uR: { value: new THREE.Vector4() }, uV: { value: 0 }, uS: { value: 0 } }, casca = b.mat.clone(), cru = b.mat.onBeforeCompile, chave = b.mat.customProgramCacheKey();
     casca.onBeforeCompile = s => { cru(s); s.vertexShader = s.vertexShader.replace('vN = transformedNormal;', 'vN = normalMatrix * normal;'); }; casca.customProgramCacheKey = () => chave + 'solta';
     veste(b.mat, U, true); const tr = pele[1].material, traco = tr.clone(); traco.onBeforeCompile = tr.onBeforeCompile; traco.customProgramCacheKey = tr.customProgramCacheKey; pele[1].material = veste(traco, U); // a linha à volta é partilhada com as outras personagens: esta é só dele
     const fundo = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); pele[0].customDepthMaterial = veste(fundo, U); // e a sombra cresce com ele
@@ -144,14 +146,14 @@ const Donny = (() => {
     } mostra(D.lascas, m);
     // folhas: rebentam com a copa, caem quando se sacode e uma salta quando trinca a maçã
     const cai = (at, n, x, y, z, va, vy, s0, fases) => { for (let i = 0; i < n; i++) { const t = T - at - acaso(i + at) * .08; if (t <= 0 || t > 1.5) continue; const a = i / n * 6.283 + acaso(i * 3 + at), v = va * (.6 + .7 * acaso(i * 7 + at)), tr = (1 - Math.exp(-t * 3)) / 3, q = s0 * S(t * 9) * (1 - S((t - 1) / .5)) * (.7 + .5 * acaso(i * 2)); poe(D.folhas, f++, x + Math.cos(a) * v * tr + Math.sin(t * 5 + i) * 4 * t, y + vy * (.6 + .6 * acaso(i)) * tr - 34 * t * t, z + Math.sin(a) * v * tr, Math.sin(t * 6 + i) * .9, a + t * 2, Math.cos(t * 5 + i) * .8, q, q, q, D.FOLHA[i % 3]); } };
-    cai(TP.abre + .06, 13, 0, 92, 0, 190, 150, .62); cai(TP.sacode + .1, 7, 0, 96, 4, 130, 70, .55);
+    cai(TP.abre + .06, 13, 0, 92, 0, 190, 150, .62); cai(TP.susto + .08, 5, 0, 96, 4, 120, 110, .5);
     mostra(D.folhas, f);
   }
 
   /* ---------- a pose, somada à de parado ---------- */
   const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), v = new V(), v2 = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), um = new V(1, 1, 1), DENTRO = new V(0, -9.5, 0), BOCA = new V(0, -11, 13); // meio da maçã a contar do pé; meio da boca a contar da cabeça
   function entra(b, T, dt, tint = 0) {
-    if (T >= TP.fim) { if (b.entrada?.gr.visible) { const D = b.entrada; D.gr.visible = false; D.U.uN.value.set(200, 0, 0, 0); D.U.uR.value.set(0, 0, 0, 0); D.U.uV.value = 0; b.tr.scale.set(1, 1, 1); } return; }
+    if (T >= TP.fim) { if (b.entrada?.gr.visible) { const D = b.entrada; D.gr.visible = false; D.U.uN.value.set(200, 0, 0, 0); D.U.uR.value.set(0, 0, 0, 0); D.U.uV.value = D.U.uS.value = 0; b.tr.scale.set(1, 1, 1); } return; }
     const D = b.entrada || prepara(b, tint), O = b.O, A = TP.abre, X = TP, d = Math.min(dt, .05); if (T < D.T) { Object.assign(D.mola, { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }); D.sai = null; } D.T = T; D.gr.visible = T < X.come + 1.6; for (const m of b.tr.children) if (m.isSkinnedMesh) m.visible = T >= X.tronco[0];
     const pes = [O.peD, O.peE, O.peT]; O.anca.updateMatrix(); const Mp = pes.map(o => { o.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(O.anca.matrix, o.matrix); });
 
@@ -159,23 +161,23 @@ const Donny = (() => {
     const frente = via(T, [X.tronco[0], -14], [1.5, 26], [1.95, 66], [X.tronco[1], 112], [A + .14, 140]), veios = 1 - S2(A - .02, A + .3, T), torce = via(T, [X.torce[0], 0], [X.torce[1] - .05, 1.25], [A + .13, -.22], [A + .3, .07], [A + .45, 0]);
     // peso: encolhe-se para ganhar força, estica ao abrir, assenta
     let alto = via(T, [X.torce[0], 1], [X.torce[1] - .04, .84], [A + .13, 1.17], [A + .29, .93], [A + .43, 1.03], [A + .57, 1]);
-    alto += via(T, [X.balanco, 0], [X.larga - .13, -.085], [X.larga + .03, .085], [X.larga + .25, 0]) + via(T, [X.come - .16, 0], [X.come - .02, .05], [X.come + .08, -.1], [X.come + .26, .02], [X.come + .4, 0]) - .035 * Math.exp(-(((T - X.engole - .2) / .09) ** 2)) + via(T, [X.nasce[1] - .1, 0], [X.nasce[1] + .02, .035], [X.nasce[1] + .14, -.03], [X.nasce[1] + .3, 0]);
+    alto += via(T, [X.balanco, 0], [X.larga - .13, -.085], [X.larga + .03, .085], [X.larga + .25, 0]) + via(T, [X.come - .16, 0], [X.come - .02, .05], [X.come + .08, -.1], [X.come + .26, .02], [X.come + .4, 0]) - .035 * Math.exp(-(((T - X.engole - .2) / .09) ** 2)) + via(T, [X.olhos, 0], [X.olhos + .5, .028], [X.olhos + .92, 0]) + via(T, [X.susto - .1, 0], [X.susto, -.06], [X.susto + .12, .085], [X.susto + .3, .03], [X.nasce[1], .03], [X.alivio, .03], [X.alivio + .34, -.03], [X.alivio + .75, 0]);
     b.tr.scale.set(alto ** -.55, alto, alto ** -.55);
 
-    // sacudir as folhas: depressa e a morrer, com o corpo a responder ao contrário da cabeça
-    const sc = T > X.sacode && T < X.olha ? Math.sin((T - X.sacode) * 31) * S((T - X.sacode) / .06) * Math.exp(-(T - X.sacode) * 5.2) : 0;
+    // o susto deixa-o a tremer um bocadinho enquanto a maçã incha
+    const tre = Math.sin(T * 44) * S2(X.susto + .14, X.susto + .3, T) * (1 - S2(X.nasce[1] - .25, X.nasce[1] + .1, T));
     const ma = X.mastiga, mast = T > ma[0] && T < ma[1] ? (T - ma[0]) / (ma[1] - ma[0]) * 3 : -1, dente = mast < 0 ? 0 : Math.sin((mast % 1) * Math.PI) ** 1.4, lado = mast < 0 ? 0 : Math.floor(mast) % 2 ? 1 : -1;
     const P = {
       inc: via(T, [A, .1], [A + .14, -.16], [A + .32, .05], [A + .5, 0], [X.balanco, 0], [X.larga - .12, .17], [X.larga + .06, -.14], [5.1, -.2], [X.come - .1, -.27], [X.come + .1, .12], [X.come + .32, 0], [X.engole, 0], [X.engole + .1, -.09], [X.engole + .3, .03], [X.nasce[0], 0]),
-      pende: via(T, [X.olha - .06, 0], [X.olha + .16, .05], [X.balanco, .05], [X.larga - .12, .13], [X.larga + .06, -.09], [X.larga + .4, .02], [X.come - .1, .03], [X.come + .1, 0], [X.nasce[0] - .12, 0], [X.nasce[0] + .1, .05], [X.nasce[1], .05], [X.fim, 0]) + sc * .05,
-      torce: via(T, [X.balanco, 0], [X.larga - .12, -.3], [X.larga + .07, .24], [X.larga + .4, .02], [X.come, 0]) - sc * .16,
+      pende: via(T, [X.olha - .06, 0], [X.olha + .16, .05], [X.balanco, .05], [X.larga - .12, .13], [X.larga + .06, -.09], [X.larga + .4, .02], [X.come - .1, .03], [X.come + .1, 0]) + via(T, [X.susto - .1, 0], [X.susto, .03], [X.susto + .13, -.2], [X.susto + .34, -.14], [X.alivio - .1, -.12], [X.alivio + .5, 0]) + tre * .007,
+      torce: via(T, [X.balanco, 0], [X.larga - .12, -.3], [X.larga + .07, .24], [X.larga + .4, .02], [X.come, 0]),
       // cabeça: cx - olha para cima, cy - olha para a direita dele (onde está a maçã)
-      cx: via(T, [A, .22], [X.olhos - .1, .2], [X.olhos + .12, -.05], [X.sacode, 0], [X.olha, 0], [X.olha + .14, .06], [X.balanco, .02], [X.larga - .1, .1], [X.larga + .1, -.2], [5.05, -.46], [X.come - .24, -.4], [X.come - .04, -.34], [X.come + .09, .16], [X.mastiga[0], 0], [X.engole - .04, .1], [X.engole + .08, -.2], [X.engole + .32, 0]) + dente * .09,
-      cy: via(T, [X.olha - .04, 0], [X.olha + .14, -.46], [X.balanco + .1, -.46], [X.larga - .08, -.36], [X.larga + .12, -.3], [5.05, -.16], [X.come - .1, 0], [X.nasce[0] - .16, 0], [X.nasce[0] + .04, -.44], [X.nasce[1] + .12, -.44], [X.nasce[1] + .42, 0]) + sc * .5,
-      cz: via(T, [X.olha, 0], [X.olha + .16, .1], [X.balanco, .1], [X.larga, 0], [X.nasce[0], 0], [X.nasce[0] + .2, .1], [X.nasce[1] + .1, .1], [X.fim, 0]) + sc * .12 + dente * lado * .05,
+      cx: via(T, [A, .22], [X.olhos - .05, .2], [X.olhos + .52, -.09], [X.olhos + .9, 0], [X.olha, 0], [X.olha + .14, .06], [X.balanco, .02], [X.larga - .1, .1], [X.larga + .1, -.2], [5.05, -.46], [X.come - .24, -.4], [X.come - .04, -.34], [X.come + .09, .16], [X.mastiga[0], 0], [X.engole - .04, .1], [X.engole + .08, -.2], [X.engole + .32, 0], [X.susto - .1, 0], [X.susto, .07], [X.susto + .13, -.13], [X.susto + .4, .02], [X.alivio, .03], [X.alivio + .3, .07], [X.alivio + .7, 0]) + dente * .09,
+      cy: via(T, [X.olha - .04, 0], [X.olha + .14, -.46], [X.balanco + .1, -.46], [X.larga - .08, -.36], [X.larga + .12, -.3], [5.05, -.16], [X.come - .1, 0], [X.susto - .16, 0], [X.susto - .02, -.2], [X.susto + .12, -.5], [X.alivio, -.42], [X.alivio + .55, 0]) + tre * .012,
+      cz: via(T, [X.olhos, 0], [X.olhos + .4, -.07], [X.olha, 0], [X.olha + .16, .1], [X.balanco, .1], [X.larga, 0], [X.susto, 0], [X.susto + .14, -.09], [X.nasce[1] - .3, .1], [X.alivio, .1], [X.alivio + .5, 0]) + dente * lado * .05,
       // ramos: rD - levanta o direito, rE + levanta o esquerdo; f = para trás e para a frente; p = ponta
-      rD: via(T, [A, .5], [A + .16, -.82], [A + .36, .16], [A + .54, -.05], [A + .7, 0], [X.olha, 0], [X.olha + .2, -.16], [X.balanco, -.16], [X.larga - .13, .5], [X.larga + .05, -.92], [X.larga + .26, -.6], [5.2, -.28], [X.come - .06, -.3], [X.come + .1, .22], [X.come + .34, 0], [X.nasce[0] - .1, 0], [X.nasce[0] + .12, -.2], [X.nasce[1], -.2], [X.fim - .05, 0]) + sc * .16,
-      rE: via(T, [A, -.5], [A + .19, .82], [A + .4, -.16], [A + .58, .05], [A + .74, 0], [X.balanco, 0], [X.larga - .12, -.24], [X.larga + .08, .4], [X.larga + .5, .22], [X.come - .06, .34], [X.come + .1, -.2], [X.come + .34, 0]) + sc * .16,
+      rD: via(T, [A, .5], [A + .16, -.82], [A + .36, .16], [A + .54, -.05], [X.olhos + .55, -.17], [X.olhos + .95, 0], [X.olha + .2, -.16], [X.balanco, -.16], [X.larga - .13, .5], [X.larga + .05, -.92], [X.larga + .26, -.6], [5.2, -.28], [X.come - .06, -.3], [X.come + .1, .22], [X.come + .34, 0], [X.susto - .02, 0], [X.susto + .12, .2], [X.susto + .4, .07], [X.alivio, .05], [X.alivio + .4, .12], [X.alivio + .8, 0]) + tre * .012,
+      rE: via(T, [A, -.5], [A + .19, .82], [A + .4, -.16], [A + .58, .05], [X.olhos + .6, .17], [X.olhos + 1, 0], [X.balanco, 0], [X.larga - .12, -.24], [X.larga + .08, .4], [X.larga + .5, .22], [X.come - .06, .34], [X.come + .1, -.2], [X.come + .34, 0], [X.susto - .02, 0], [X.susto + .13, .95], [X.susto + .36, .72], [X.alivio, .6], [X.alivio + .42, -.12], [X.alivio + .8, 0]) + tre * .02,
       fD: via(T, [X.balanco, 0], [X.larga - .13, .34], [X.larga + .05, -.12], [X.larga + .4, 0]),
       pD: via(T, [X.balanco, 0], [X.larga - .1, .34], [X.larga + .08, -.42], [X.larga + .3, .12], [X.larga + .5, 0]),
       y: -dente * 1.1 + via(T, [X.engole + .1, 0], [X.engole + .2, 2], [X.engole + .36, 0]),
@@ -194,14 +196,14 @@ const Donny = (() => {
     for (const c of D.cinto) { D.ec ??= c.scale.x; c.scale.setScalar(D.ec * salta(T - A - .22, .16)); }
 
     // cara: boca (0 aberta, 1 fechada, negativo muito aberta) e olhos (1 fechados)
-    const come = X.come, fecha = via(T, [X.olhos - .06, .97], [X.olhos + .12, -.16], [X.olhos + .3, 0], [X.sacode - .02, 0], [X.sacode + .08, .8], [X.sacode + .36, .75], [X.sacode + .5, 0], [X.balanco, 0], [X.larga - .16, .72], [X.larga + .04, 0], [come - .3, -.1], [come - .1, -.42], [come + .015, -.42], [come + .075, .98], [X.mastiga[0], .95], [X.engole + .16, .95], [X.engole + .42, 0]) - (mast < 0 ? 0 : dente * .3);
-    const feliz = via(T, [X.olhos - .08, 1], [X.olhos + .06, 0], [X.sacode - .02, 0], [X.sacode + .07, 1], [X.sacode + .4, 1], [X.sacode + .5, 0], [come - .02, 0], [come + .08, 1], [X.engole + .3, 1], [X.engole + .44, 0]);
-    const abre = T < X.sacode ? via(T, [X.olhos - .06, .001], [X.olhos + .06, 1.3], [X.olhos + .2, 1.12]) : via(T, [X.sacode, 1.12], [X.sacode + .06, .001], [X.sacode + .4, .001], [X.sacode + .5, 1.08], [X.larga, 1.1], [X.larga + .12, 1.32], [come - .1, 1.3], [come + .04, .001], [X.engole + .32, .001], [X.engole + .46, 1.1], [X.fim, 1]);
-    const pisca = T > X.olhos + .1 && feliz < .02 ? Math.min(1, O.olhoD.scale.y) : 1; for (const o of [O.olhoD, O.olhoE]) o.scale.set(mis(1, abre, .4) * (abre < .02 ? .001 : 1), Math.max(.001, abre * pisca), abre < .02 ? .001 : 1);
+    const come = X.come, fecha = via(T, [X.olhos - .02, .97], [X.olhos + .5, 0], [X.balanco, 0], [X.larga - .16, .5], [X.larga + .04, 0], [come - .3, -.1], [come - .1, -.42], [come + .015, -.42], [come + .075, .98], [X.mastiga[0], .95], [X.engole + .16, .95], [X.engole + .46, 0], [X.susto, 0], [X.susto + .1, -.12], [X.susto + .4, .12], [X.alivio, .15], [X.alivio + .4, 0]) - (mast < 0 ? 0 : dente * .3);
+    const feliz = via(T, [X.olhos, 1], [X.olhos + .22, .5], [X.olhos + .34, .5], [X.olhos + .6, 0], [come - .02, 0], [come + .08, 1], [X.engole + .24, 1], [X.engole + .46, 0], [X.susto - .06, 0], [X.susto + .1, -.2], [X.alivio, -.12], [X.alivio + .3, 0]);
+    const abre = via(T, [X.olhos + .02, .001], [X.olhos + .16, .75], [X.olhos + .6, 1.06], [X.larga, 1.1], [X.larga + .12, 1.32], [come - .1, 1.3], [come + .04, .001], [X.engole + .24, .001], [X.engole + .44, 1.04], [X.susto - .04, 1.04], [X.susto + .1, 1.42], [X.nasce[1], 1.34], [X.alivio + .3, 1]);
+    const pisca = T > X.olhos + .7 && feliz === 0 ? Math.min(1, O.olhoD.scale.y) : 1; for (const o of [O.olhoD, O.olhoE]) o.scale.set(mis(1, abre, .4) * (abre < .02 ? .001 : 1), Math.max(.001, abre * pisca), abre < .02 ? .001 : 1);
     D.U.uN.value.set(frente > 134 ? 200 : frente, veios, torce, via(T, [X.engole, 58], [X.engole + .46, 12])); D.U.uR.value.set(fecha, feliz, S2(X.engole, X.engole + .08, T) * (1 - S2(X.engole + .34, X.engole + .5, T)), mast < 0 ? via(T, [come + .04, 0], [come + .1, 1], [X.mastiga[0], .9], [X.engole + .02, .6], [X.engole + .1, 0]) * (T < X.mastiga[0] ? -1 : 0) : lado * (.55 + .45 * dente));
 
     /* a maçã: sai do ramo no sítio onde está, sobe a rodar, pára um instante no alto e cai na boca */
-    let boca = null; b.tr.updateMatrixWorld(true); M1.copy(b.tr.matrixWorld).invert(); const noCorpo = (o, p) => p.applyMatrix4(o.matrixWorld).applyMatrix4(M1); D.U.uV.value = 0;
+    let boca = null; b.tr.updateMatrixWorld(true); M1.copy(b.tr.matrixWorld).invert(); const noCorpo = (o, p) => p.applyMatrix4(o.matrixWorld).applyMatrix4(M1); D.U.uV.value = 0; D.U.uS.value = via(T, [X.susto - .02, 0], [X.susto + .1, 1], [X.nasce[1], .85], [X.alivio, .8], [X.alivio + .42, 0]);
     if (T >= X.larga) {
       if (!D.sai) { M2.multiplyMatrices(M1, O.maca.matrixWorld).decompose(v, qa, v2); D.sai = { p: DENTRO.clone().applyQuaternion(qa).add(v), q: qa.clone() }; }
       boca = noCorpo(O.cabeca, BOCA.clone());
@@ -217,7 +219,7 @@ const Donny = (() => {
   // câmara do ecrã inicial: chega-se ao chão, abre quando ele rebenta e quando atira, e treme um pouco nas pancadas. perto = 1 é a distância normal
   function camara(T) {
     if (T >= TP.fim) return { perto: 1, x: 0, y: 0 }; const A = TP.abre, tr = .9 * S2(TP.racha, TP.racha + .1, T) * (1 - S2(1.3, 1.9, T)) + 2.6 * Math.exp(-Math.max(0, T - A) * 9) * (T > A ? 1 : 0) + 1.6 * Math.exp(-Math.max(0, T - TP.come) * 11) * (T > TP.come ? 1 : 0);
-    return { perto: via(T, [0, .9], [TP.racha, .88], [1.7, .97], [TP.torce[1], .93], [A + .16, 1.05], [A + .6, 1], [TP.balanco, .97], [TP.larga + .3, 1.09], [TP.come - .3, 1.06], [TP.come + .12, .9], [TP.engole, .92], [TP.nasce[0], .97], [TP.fim, 1]), x: Math.sin(T * 71) * tr, y: Math.cos(T * 83) * tr };
+    return { perto: via(T, [0, .9], [TP.racha, .88], [1.7, .97], [TP.torce[1], .93], [A + .16, 1.05], [A + .6, 1], [TP.balanco, .97], [TP.larga + .3, 1.09], [TP.come - .3, 1.06], [TP.come + .12, .9], [TP.engole, .92], [TP.susto, .95], [TP.susto + .2, .9], [TP.alivio, .92], [TP.fim, 1]), x: Math.sin(T * 71) * tr, y: Math.cos(T * 83) * tr };
   }
   const larga = b => b.entrada?.geo.dispose(); // quando ele sai do ecrã
   return { entra, larga, camara, FIM: TP.fim, TEMPOS: TP };
