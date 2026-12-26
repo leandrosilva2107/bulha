@@ -283,7 +283,7 @@ function bate(g, p) { const { x: X, y: Y, r, dano } = p.golpe, a = Math.atan2(Y 
 function levanta(g, f) {
   f.fez = true; const x = f.x + Math.cos(f.a) * f.d, y = f.y + Math.sin(f.a) * f.d; g.ev.push({ k: 'levanta', x, y, r: f.r, by: f.by });
   const perto = (o, r) => hyp(o.x - x, o.y - y) < f.r + r; // vai por baixo do chão: as paredes não tapam
-  rebenta(g, f.by, q => noPoli(q.P, x, y) < f.r);
+  rebenta(g, f.by, q => noPoli(q.P, x, y) < f.r); bateMaquinas(g, f.by, q => perto(q, q.r), false);
   for (const o of g.ps) if (o !== f.by && o.alive && perto(o, o.r * .6)) { const q = Math.atan2(o.y - y, o.x - x); o.voo = .4; hit(g, o, f.dano, f.by, Math.cos(q) * 200, Math.sin(q) * 200); }
   for (const w of g.paredes) if (w.dura && w.by !== f.by && longeDe(w, x, y) < f.r) hitParede(g, w, f.dano);
   for (const o of g.crates) if (perto(o, 18)) hitCrate(g, o, f.dano); for (const o of g.carts) if (perto(o, 18)) launch(o, Math.atan2(o.y - y, o.x - x), 520, f.by);
@@ -308,7 +308,7 @@ function rasga(g, p) {
   const a = p.rasgo.a, C = Math.cos(a), S = Math.sin(a), D = p.c.dano, h = -p.lado; p.rasgo = null; g.garras.push({ by: p, a, lado: p.lado, r: p.c.alcance, t: 0 }); g.ev.push({ k: 'rasga', p });
   const apanha = (o, r) => { const dx = o.x - p.x, dy = o.y - p.y, f = dx * C + dy * S, l = (dy * C - dx * S) * h; return garra(f, l) < r * .7 && segClear(soMapa(g.m), p.x, p.y, o.x, o.y) && (garra(f, l, true) < r * .9 ? 2 : 1); }; // 2 = o corpo dele toca na parte amarela: crítico sempre, com a mesma folga do resto do golpe
   const tapado = o => g.paredes.some(w => w.dura && corta(w, p.x, p.y, o.x, o.y));
-  rebenta(g, p, q => [-.45, 0, .45].some(k => [.4, .75, 1].some(d => { const x = p.x + Math.cos(a + k) * p.c.alcance * d, y = p.y + Math.sin(a + k) * p.c.alcance * d; return noPoli(q.P, x, y) < 12 && segClear(soMapa(g.m), p.x, p.y, x, y); })));
+  rebenta(g, p, q => [-.45, 0, .45].some(k => [.4, .75, 1].some(d => { const x = p.x + Math.cos(a + k) * p.c.alcance * d, y = p.y + Math.sin(a + k) * p.c.alcance * d; return noPoli(q.P, x, y) < 12 && segClear(soMapa(g.m), p.x, p.y, x, y); }))); bateMaquinas(g, p, q => { const dx = q.x - p.x, dy = q.y - p.y; return garra(dx * C + dy * S, (dy * C - dx * S) * h) < q.r; });
   for (const o of g.ps) { const q = o !== p && o.alive && !tapado(o) && apanha(o, o.r); if (q) { g.crit = q > 1; hit(g, o, q > 1 ? p.c.critico : D, p, C * 150, S * 150); g.crit = false; if (q > 1 && p.manha === 'lamber') ganhaVida(g, p, p.c.manhas.lamber.vida); } }
   for (const w of g.paredes) if (w.dura && [.4, .75, 1].some(k => longeDe(w, p.x + C * p.c.alcance * k, p.y + S * p.c.alcance * k) < 22)) hitParede(g, w, D);
   for (const o of g.crates) if (apanha(o, 22)) hitCrate(g, o, D); for (const o of g.carts) if (apanha(o, 25)) launch(o, a, 460, p);
@@ -333,7 +333,7 @@ const alto = u => { u = Math.max(0, Math.min(1, u)) ** .94; return 4 * u * (1 - 
 const MORDE = .62, FOCINHO = 54; // tempo da dentada; o corpo cai atrás da presa e quem lhe chega é a boca
 function dentada(g, p) {
   const F = CFG.fera, a = p.pulo.a, x = p.x + Math.cos(a) * FOCINHO, y = p.y + Math.sin(a) * FOCINHO, perto = (o, r) => hyp(o.x - x, o.y - y) < F.boca + r * .5; let vida = 0; p.pulo = null; p.morde = MORDE; p.mordeA = a; g.quedas.push({ by: p, x, y, a, t: 0 }); g.garras.push({ by: p, a, lado: p.lado, r: F.boca + FOCINHO + 20, t: 0 }); g.ev.push({ k: 'dentada', p, x, y });
-  rebenta(g, p, q => noPoli(q.P, x, y) < F.boca * .8);
+  rebenta(g, p, q => noPoli(q.P, x, y) < F.boca * .8); bateMaquinas(g, p, q => perto(q, q.r));
   for (const o of g.ps) if (o !== p && o.alive && perto(o, o.r)) { const antes = o.hp; hit(g, o, p.c.dano, p, Math.cos(a) * 120, Math.sin(a) * 120); vida += Math.max(0, antes - Math.max(0, o.hp)) * F.cura; }
   if (p.alive) ganhaVida(g, p, vida); for (const w of g.paredes) if (w.dura && longeDe(w, x, y) < F.boca) hitParede(g, w, p.c.dano);
   for (const o of g.crates) if (perto(o, 20)) hitCrate(g, o, p.c.dano); for (const o of g.carts) if (perto(o, 25)) launch(o, a, 460, p);
@@ -360,7 +360,7 @@ function elastico(g, p, a, d) {
 }
 function escudada(g, p) {
   p.bateu = true; const a = p.aim, C = Math.cos(a), S = Math.sin(a), D = p.c.escudada, toca = (o, r) => { const dx = o.x - p.x, dy = o.y - p.y; return noPoli(DOMO, dx * C + dy * S, dy * C - dx * S) < r && segClear(soMapa(g.m), p.x, p.y, o.x, o.y); };
-  g.ev.push({ k: 'escudada', p, x: p.x + C * 70, y: p.y + S * 70 }); rebenta(g, p, q => [-.6, 0, .6].some(k => { const x = p.x + Math.cos(a + k) * 72, y = p.y + Math.sin(a + k) * 72; return noPoli(q.P, x, y) < 12 && segClear(soMapa(g.m), p.x, p.y, x, y); }));
+  g.ev.push({ k: 'escudada', p, x: p.x + C * 70, y: p.y + S * 70 }); rebenta(g, p, q => [-.6, 0, .6].some(k => { const x = p.x + Math.cos(a + k) * 72, y = p.y + Math.sin(a + k) * 72; return noPoli(q.P, x, y) < 12 && segClear(soMapa(g.m), p.x, p.y, x, y); })); bateMaquinas(g, p, q => { const dx = q.x - p.x, dy = q.y - p.y; return noPoli(DOMO, dx * C + dy * S, dy * C - dx * S) < q.r; });
   for (const o of g.ps) if (o !== p && o.alive && toca(o, o.r * .75) && !g.paredes.some(w => w.dura && corta(w, p.x, p.y, o.x, o.y))) { const q = Math.atan2(o.y - p.y, o.x - p.x); hit(g, o, D, p, (C + Math.cos(q)) * .5 * p.c.empurra, (S + Math.sin(q)) * .5 * p.c.empurra); if (o.alive && !o.pulo && !o.pulinho && !(o.dentro >= 0) && !(o.preso > 0)) { o.lanca = LANCA; o.voo = .4; } }
   for (const w of g.paredes) if (w.dura && [40, 90].some(k => longeDe(w, p.x + C * k, p.y + S * k) < 24)) hitParede(g, w, D);
   for (const o of g.crates) if (toca(o, 22)) hitCrate(g, o, D); for (const o of g.carts) if (toca(o, 25)) launch(o, a, 520, p);
@@ -373,7 +373,7 @@ function bracos(g, p, dt) { // devolve true enquanto o corpo vai a ser puxado
     const agarra = (q, o) => { b.fase = 'puxa'; p.stam = 0; b.t = 0; b.d0 = b.d; b.q = q; b.o = o || null; b.mal = 0; b.sai = p.dentro >= 0; if (b.sai) { liberta(p); p.jaSaiu = SALTINHO.espera; } g.ev.push({ k: 'agarra', p, x, y, vivo: !!o }); };
     const o = g.ps.find(o => o !== p && o.alive && !o.pulo && !o.pulinho && !o.poca && perto(o, o.r + 13)); if (o) { agarra('ps', o); return true; }
     const c = g.crates.find(c => perto(c, 34)) || g.carts.find(c => perto(c, 34)); if (c) { agarra(g.crates.includes(c) ? 'crate' : 'cart', c); return true; }
-    const w = g.paredes.find(w => w.dura && corta(w, x0, y0, x, y, 4)); if (w) hitParede(g, w, p.c.longe[0]); const e = m.saltos?.find(q => !q.partido && p.dentro !== q.k && cortaPoli(q, x0, y0, x, y, 4)); if (e) golpeia(g, e, p, p.c.longe[0]);
+    const w = g.paredes.find(w => w.dura && corta(w, x0, y0, x, y, 4)); if (w) hitParede(g, w, p.c.longe[0]); const e = m.saltos?.find(q => !q.partido && p.dentro !== q.k && cortaPoli(q, x0, y0, x, y, 4)); if (e) golpeia(g, e, p, p.c.longe[0]); if (!e && !w && !b.maq) for (const q of g.maquinas) if (perto(q, q.r + 5)) { b.maq = true; bateMaquina(g, q); } // uma vez por braço
     if (e || w || !segClear(m, x0, y0, x, y, 3) || x < 0 || y < 0 || x > m.w || y > m.h) { b.x = x0; b.y = y0; if (b.d < 64) { b.fase = 'volta'; return false; } agarra('parede'); return true; } // já encostado: não há para onde ir
     rebenta(g, p, q => !q.salta && cortaPoli(q, x0, y0, x, y, 12)); if (b.d >= b.max) { b.fase = 'volta'; b.t = 0; } return false;
   }
@@ -441,7 +441,7 @@ function escorre(g, p, mx, my, dt) {
   { const k = Math.min(1, q.t / (q.dm - P.avisa * .45)), e = k * k * (3 - 2 * k); p.x = q.x0 + (q.x1 - q.x0) * e; p.y = q.y0 + (q.y1 - q.y0) * e; }
   if (q.t < q.dm) return; p.poca = null; p.sai = P.sai; p.cd = .7; g.ev.push({ k: 'emerge', p, by: p, x: p.x, y: p.y });
   for (const o of g.ps) if (o !== p && o.alive && !o.pulo && !o.poca && !(o.dentro >= 0) && hyp(o.x - p.x, o.y - p.y) < P.raio + o.r * .4 && segClear(soMapa(g.m), p.x, p.y, o.x, o.y)) { const d = hyp(o.x - p.x, o.y - p.y), a = d > 4 ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; hit(g, o, P.dano, p, Math.cos(a) * P.atira, Math.sin(a) * P.atira); if (o.alive && !o.pulinho && !(o.preso > 0)) { o.lanca = P.tonto; o.voo = .4; o.golpe = o.rasgo = o.braco = null; o.salto = 0; } }
-  for (const c of g.crates) if (hyp(c.x - p.x, c.y - p.y) < P.raio + 10) hitCrate(g, c, P.dano); for (const c of g.carts) if (hyp(c.x - p.x, c.y - p.y) < P.raio + 10) launch(c, Math.atan2(c.y - p.y, c.x - p.x), 420, p);
+  bateMaquinas(g, p, q => hyp(q.x - p.x, q.y - p.y) < P.raio + q.r); for (const c of g.crates) if (hyp(c.x - p.x, c.y - p.y) < P.raio + 10) hitCrate(g, c, P.dano); for (const c of g.carts) if (hyp(c.x - p.x, c.y - p.y) < P.raio + 10) launch(c, Math.atan2(c.y - p.y, c.x - p.x), 420, p);
 }
 function superAtk(g, p, a, dist = 330) {
   if (p.charge < 1 || !p.alive || p.pulinho || p.poca || p.c.nec === Infinity || p.preso > 0) return false;
@@ -459,6 +459,7 @@ function autoAim(g, p, range) {
   let b = null, bd = range;
   for (const o of g.ps) if (o !== p && o.alive && !o.poca && visible(g, p, o)) { const d = hyp(o.x - p.x, o.y - p.y) - o.r; if (d < bd && (p.c.bola || p.c.fera || segClear(g.m, p.x, p.y, o.x, o.y))) { bd = d; b = o; } }
   if (!b) { bd = Math.min(range, 260); for (const o of g.crates) { const d = hyp(o.x - p.x, o.y - p.y) - 25; if (d < bd && segClear(g.m, p.x, p.y, o.x, o.y)) { bd = d; b = o; } } }
+  if (!b) for (const q of g.maquinas) { const d = hyp(q.x - p.x, q.y - p.y) - q.r; if (q.cheia && d < bd && chegaMaquina(g, p, q)) { bd = d; b = q; } } // sem ninguém por perto, um toque bate na máquina
   return b;
 }
 // quem está numa caixa ou num esconderijo só se vê de perto, ou quando ataca ou leva
@@ -599,7 +600,7 @@ function step(g, dt, inp) {
     s.deLa ??= s.by.dentro >= 0 ? s.by.dentro : -1; s.life -= dt; s.t = (s.t || 0) + dt; const ox = s.x, oy = s.y; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += dt * 14;
     const w = g.paredes.find(w => w.dura && corta(w, ox, oy, s.x, s.y, 4)); if (w) hitParede(g, w, s.dmg);
     const e = m.saltos?.find(q => !q.partido && s.by.dentro !== q.k && cortaPoli(q, ox, oy, s.x, s.y, 4)); if (e && !(s.deLa === e.k)) { golpeia(g, e, s.by, s.dmg); s.life = 0; s.bateu = true; g.ev.push({ k: 'puff', x: ox, y: oy }); continue; } // o tiro fica no arbusto (ou no cesto) e magoa quem lá está
-    if (!segClear(m, ox, oy, s.x, s.y, w ? 4 : 0) || s.x < 0 || s.y < 0 || s.x > m.w || s.y > m.h) { s.life = 0; g.ev.push({ k: 'puff', x: ox, y: oy }); continue; }
+    if (!segClear(m, ox, oy, s.x, s.y, w ? 4 : 0) || s.x < 0 || s.y < 0 || s.x > m.w || s.y > m.h) { s.life = 0; g.ev.push({ k: 'puff', x: ox, y: oy }); const q = w ? null : g.maquinas.find(q => hyp(q.x - s.x, q.y - s.y) < q.r + s.r); if (q) { s.bateu = true; bateMaquina(g, q); } continue; }
     rebenta(g, s.by, q => !q.salta && cortaPoli(q, ox, oy, s.x, s.y, s.r)); // o tiro rasga o pano e segue
     const a = Math.atan2(s.vy, s.vx);
     for (const p of g.ps) if (p.alive && !p.poca && p !== s.by && hyp(p.x - s.x, p.y - s.y) < p.r + s.r + 3) { hit(g, p, s.dmg, s.by, Math.cos(a) * 110, Math.sin(a) * 110); s.life = 0; s.bateu = true; break; }
@@ -653,7 +654,7 @@ function think(g, p, dt) {
     else {
       let bd = best ? 240 : 800;
       for (const it of g.doces.length ? g.items.concat(g.doces) : g.items) { if (!within(it) || (it.k === 'sandes' && p.hp > p.max * .85)) continue; const d = hyp(it.x - p.x, it.y - p.y) * (it.k === 'sandes' && p.hp < p.max * .5 ? .5 : 1); if (d < bd) { bd = d; to = [it.x, it.y]; } }
-      if (!to && !best) { bd = 750; for (const c of g.crates) { if (!within(c)) continue; const d = hyp(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; to = [c.x, c.y]; A.crate = c; } } }
+      if (!to && !best) { bd = 750; for (const c of g.crates) { if (!within(c)) continue; const d = hyp(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; to = [c.x, c.y]; A.crate = c; } } for (const q of g.maquinas) { if (!q.cheia || !within(q)) continue; const d = hyp(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; to = [q.x, q.y + DOCES.cai]; A.crate = q; } } }
       if (best) A.alvo = null; if (!to && !best) { if (A.alvo && A.wander && A.alvoT > 0) ; else if (!A.wander || hyp(A.wander[0] - p.x, A.wander[1] - p.y) < 90 || !inZone(safe, ...A.wander) || Math.random() < .04) { const ao = q => m.balde ? hyp((q.b ? (q.b[0] + q.b[2]) / 2 : q.x) - p.x, (q.b ? (q.b[1] + q.b[3]) / 2 : q.y) - p.y) : 0, perto3 = L => m.balde ? L.sort((a, b) => ao(a) - ao(b)).slice(0, 4) : L; /* no mapa grande procura por ali perto, em vez de o atravessar todo */ const E = m.esc?.length && Math.random() < .25 ? pick(perto3(m.esc.filter(q => !q.partido && !q.quem))) : null, e = E?.b, o = m.zona && !e && Math.random() < .6 ? pick(perto3(g.ps.filter(q => q !== p && q.alive))) : null; A.alvo = E?.salta ? E : null; A.alvoT = 0; A.wander = e ? [(e[0] + e[2]) / 2, (e[1] + e[3]) / 2] : o ? [o.x, o.y] : [rnd(safe.x0, safe.x1), rnd(safe.y0, safe.y1)]; } to = A.wander; }
     }
     A.path = to ? findPath(m, p.x, p.y, to[0], to[1]) : []; A.has = !!to; if (m.zona && !A.path.length) A.wander = null; // já lá está, ou não se chega lá
@@ -677,7 +678,8 @@ function think(g, p, dt) {
       if (p.charge >= 1 && d < { obras: 340, lobo: 200, arvore: 380, sombra: 430 }[p.kind] && Math.random() < dt * 2) superAtk(g, p, a, d);
       if (p.cd <= 0 && d - t.r < C.alcance * .95 && Math.random() < dt * (4 + p.sk * 8) && !(p.c.recarga && p.stam < (p.c.toque && d <= 105 ? p.c.toque.precisa : p.c.gasta || 1))) attack(g, p, a, p.c.elastico && d > 105 ? d + 50 : d * rnd(.92, 1.08), rnd(.1, 1));
     }
-  } else if (A.crate && !A.crate.gone) { const c = A.crate, d = hyp(c.x - p.x, c.y - p.y); if (d < Math.min(C.alcance, 230) && segClear(m, p.x, p.y, c.x, c.y)) { if (d < 100) mx = my = 0; if (p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x), d); } }
+  } else if (A.crate?.cheia) { const q = A.crate, d = hyp(q.x - p.x, q.y - p.y); if (d < 95 && chegaMaquina(g, p, q)) { mx = my = 0; if (p.cd <= 0) attack(g, p, Math.atan2(q.y - p.y, q.x - p.x), d, .1); }
+  } else if (A.crate && !A.crate.gone && !('cheia' in A.crate)) { const c = A.crate, d = hyp(c.x - p.x, c.y - p.y); if (d < Math.min(C.alcance, 230) && segClear(m, p.x, p.y, c.x, c.y)) { if (d < 100) mx = my = 0; if (p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x), d); } }
   if ((mx || my) && p.moved < 25) { A.stuck = (A.stuck || 0) + dt; if (A.stuck > .5) { A.stuck = -.4; A.side *= -1; const c = g.paredes.find(w => w.dura && w.by !== p && longeDe(w, p.x, p.y) < 70) || g.crates.find(c => hyp(c.x - p.x, c.y - p.y) < 70); if (c && p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x)); } } else if (A.stuck > 0) A.stuck = 0;
   if (A.stuck < 0) { A.stuck = Math.min(0, A.stuck + dt); [mx, my] = [-my * A.side + mx * .2, mx * A.side + my * .2]; }
   for (const k of g.trucks) { const ax = (p.x - k.x) * k.d; if (ax > 0 && ax < 260 && Math.abs(p.y - k.y) < 62) { my = p.y < k.y ? -1 : 1; mx *= .3; } }
