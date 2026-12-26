@@ -29,7 +29,7 @@ const Figura = (() => {
     }
   }
   // Acabamento comum às personagens: tira as arestas pequenas da malha, amacia as normais e junta manchas de cor parecidas, sem borrar as fronteiras entre cores nem encolher as formas
-  const LISO = { obras: [2, 2, 3], lobo: [3, 3, 6], lobis: [3, 3, 6], arvore: [4, 3, 6], sombra: [1, 2, 0] }; // [passagens na forma, nas normais, na cor]
+  const LISO = { obras: [2, 2, 3], lobo: [3, 3, 6], lobis: [1, 1, 1], arvore: [4, 3, 6], sombra: [1, 2, 0] }; // [passagens na forma, nas normais, na cor]
   function alisa(E, P, N, S1, I, kind) {
     const n = P.length / 3, id = new Int32Array(n), mapa = new Map(), viz = [], C = b64(E.c, Uint8Array), dono = []; let m = 0;
     for (let i = 0; i < n; i++) { const k = P[i * 3] + ',' + P[i * 3 + 1] + ',' + P[i * 3 + 2]; let a = mapa.get(k); if (a === undefined) { mapa.set(k, a = m++); viz.push(new Set()); dono.push(i); } id[i] = a; }
@@ -40,7 +40,7 @@ const Figura = (() => {
     let c = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) c[i * 3 + k] = C[i * 4 + k];
     const cm = new Float32Array(m * 3); for (let i = 0; i < m; i++) for (let k = 0; k < 3; k++) cm[i * 3 + k] = c[dono[i] * 3 + k]; let d = cm;
     for (let g = 0; g < nc; g++) { const o = d.slice(); for (let i = 0; i < m; i++) { let w = 1, a = d[i * 3], b = d[i * 3 + 1], e = d[i * 3 + 2]; for (const j of V[i]) { const x = d[j * 3] - d[i * 3], y = d[j * 3 + 1] - d[i * 3 + 1], z = d[j * 3 + 2] - d[i * 3 + 2], u = Math.exp(-(x * x + y * y + z * z) / 1500); w += u; a += d[j * 3] * u; b += d[j * 3 + 1] * u; e += d[j * 3 + 2] * u; } o[i * 3] = a / w; o[i * 3 + 1] = b / w; o[i * 3 + 2] = e / w; } d = o; }
-    if (kind === 'lobo' || kind === 'lobis') d = junta(junta(d, .6), .35); // as manchas do pelo acabavam em serrilha
+    if (kind === 'lobo') d = junta(junta(d, .6), .35); // as manchas do pelo acabavam em serrilha
     E.liso = C.slice(); for (let i = 0; i < n; i++) { const a = id[i], l = Math.hypot(q[a * 3], q[a * 3 + 1], q[a * 3 + 2]) || 1; for (let k = 0; k < 3; k++) { P[i * 3 + k] = p[a * 3 + k]; N[i * 3 + k] = q[a * 3 + k] / l; E.liso[i * 4 + k] = Math.round(d[a * 3 + k]); } }
   }
   function geometria(kind, tint) {
@@ -120,9 +120,9 @@ const Figura = (() => {
     const l = L < 0 ? 'D' : 'E', P = O.peito, M = O['mao' + l]; v3.set(...alvo); const F = new V3(...f), U = new V3(...u), K = new V3(...polo); if (livre) { mi.copy(P.rel).invert(); v3.applyMatrix4(mi); F.transformDirection(mi); U.transformDirection(mi); }
     const w = dobra(O['braco' + l], O['ante' + l], M, v3, K); F.normalize().multiplyScalar(L); U.addScaledVector(F, -U.dot(F)).normalize(); mm.makeBasis(F, U, I.crossVectors(F, U)); q3.setFromRotationMatrix(mm); M.quaternion.copy(w).invert().multiply(q3);
   }
-  function pe(O, L, x, y, z, inc, vira, joelho = 0) { // joelho: 0 = polo na anca (em pé), 1 = para a frente do corpo (a quatro patas)
+  function pe(O, L, x, y, z, inc, vira, joelho = 0, abre = .35) { // joelho: 0 = polo na anca (em pé), 1 = para a frente do corpo (a quatro patas)
     // x,y,z do tornozelo no espaço do corpo
-    const l = L < 0 ? 'D' : 'E', A = O.anca; mi.copy(A.rel).invert(); v3.set(x, y, z).applyMatrix4(mi); const w = dobra(O['coxa' + l], O['canela' + l], O['pe' + l], v3, joelho > 0 ? I.set(L * .35, 0, 1).lerp(per2.set(L * .22, .25, 1).transformDirection(mi), joelho) : I.set(L * .35, 0, 1)); q3.setFromEuler(new THREE.Euler(inc, vira, 0, 'YXZ')); O['pe' + l].quaternion.copy(w).invert().multiply(q1.setFromRotationMatrix(mi)).multiply(q3);
+    const l = L < 0 ? 'D' : 'E', A = O.anca; mi.copy(A.rel).invert(); v3.set(x, y, z).applyMatrix4(mi); const w = dobra(O['coxa' + l], O['canela' + l], O['pe' + l], v3, joelho > 0 ? I.set(L * .35, 0, 1).lerp(per2.set(L * .22, .25, 1).transformDirection(mi), joelho) : I.set(L * abre, 0, 1)); q3.setFromEuler(new THREE.Euler(inc, vira, 0, 'YXZ')); O['pe' + l].quaternion.copy(w).invert().multiply(q1.setFromRotationMatrix(mi)).multiply(q3);
   }
   const rel = (o, pai) => { o.updateMatrix(); o.rel = (o.rel || new THREE.Matrix4()).copy(o.matrix); if (pai) o.rel.premultiply(pai.rel); };
   // Passada presa ao chão. Cada raiz pousa num ponto do mundo e fica lá até ser a vez dela; então faz um arco suave até à frente do corpo. O ritmo vem da distância andada, por isso nunca desliza
@@ -271,11 +271,13 @@ const Figura = (() => {
   // braços elásticos: corpo mole e esguio. Parado respira e ondula; corre inclinado, a passo largo, com as mãos enormes atrasadas em relação ao corpo
   // q.braco = { a, d, fase, L, t } enquanto o braço estica; q.escudo e q.chega vão de 0 a 1
   function direito(O) { for (const l of ['D', 'E']) for (const n of ['braco', 'bm', 'ante', 'am', 'mao']) { const o = O[n + l]; o.position.copy(o.p0); o.scale.set(1, 1, 1); if (n[1] === 'm') o.quaternion.identity(); } }
+  const LARGA = 3, CRUZA = 25, ABRE = 1.3;
   function animaSombra(b, q, dt) {
-    const O = b.O, t = q.t, dm = Math.min(dt, 1), K = .94, ST = .3, fa = q.walk * K, s = Math.sin(fa), chega = (v, x, r) => v + (x - v) * (1 - Math.exp(-r * dm)), rumo = q.mv && q.dir !== undefined ? Math.atan2(Math.sin(q.a - q.dir), Math.cos(q.a - q.dir)) : 0, cr = Math.cos(rumo), sr = Math.sin(rumo); direito(O);
+    const O = b.O, t = q.t, dm = Math.min(dt, 1), ST = .3, chega0 = q.mv && q.dir !== undefined ? Math.abs(Math.sin(q.a - q.dir)) : 0, LD = b.deLado = (b.deLado ?? 0) + (chega0 - (b.deLado ?? 0)) * (1 - Math.exp(-10 * dm)), K = .94 * (1 + .75 * LD), fa = b.fa = (b.fa ?? q.walk * K) + Math.max(0, Math.min(1, q.walk - (b.wa ?? q.walk))) * K, // a andar de lado os passos são mais curtos, para as pernas não se cruzarem
+      s = Math.sin(fa), chega = (v, x, r) => v + (x - v) * (1 - Math.exp(-r * dm)), rumo = q.mv && q.dir !== undefined ? Math.atan2(Math.sin(q.a - q.dir), Math.cos(q.a - q.dir)) : 0, cr = Math.cos(rumo), sr = Math.sin(rumo); direito(O);
     const br = q.braco, puxa = br && br.fase === 'puxa', R = b.corre = chega(b.corre ?? 0, q.mv && !br ? 1 : 0, 12), G = b.mira = chega(b.mira ?? 0, q.segura > 0 ? 1 : 0, 13), P0 = 1 - R, resp = Math.sin(t * 2), on = f => Math.sin(fa - f) * R, La = 1, Lc = -1, // La: o braço que estica; Lc: a mão que apoia no chão
       Q = b.agacha = chega(b.agacha ?? 0, (q.mv || q.segura > 0 || br && !puxa) && !(q.escudo > 0) && !q.festa && !q.triste ? 1 : 0, 11), cic = fa / 6.2832, ond = f => Math.cos((cic - f) * 6.2832) * R;
-    b.giro.position.set(0, 0, 0); b.tr.position.set(0, 0, 0); b.tr.rotation.set(0, 0, 0); b.tr.scale.set(1, 1, 1); b.mat.gosma.set(0, 0, 0, 0);
+    b.wa = q.walk; b.giro.position.set(0, 0, 0); b.tr.position.set(0, 0, 0); b.tr.rotation.set(0, 0, 0); b.tr.scale.set(1, 1, 1); b.mat.gosma.set(0, 0, 0, 0);
     const curva1 = Math.max(-1, Math.min(1, Math.atan2(Math.sin(b.ry - (b.ry0 ?? b.ry)), Math.cos(b.ry - (b.ry0 ?? b.ry))) / Math.max(dt, .008) / 9)); b.ry0 = b.ry; b.vira = chega(b.vira ?? 0, curva1, 9);
     // predador: anca baixa, peito quase deitado. O corpo cai para a mão que pousa (ponto .5 do ciclo) e as pernas empurram-no a seguir
     const N = 1 - Q; let hx = N * Math.sin(t * .95) * 1.6 + ond(.55) * -3, hy = N * (-7 + resp * .4) + Q * (-34 + resp * .5 * P0) + ond(.04) * 4.4 + R * Math.cos(fa * 2 + .5) * 1.6, hz = N * -3 + Q * -15 - ond(.32) * 4, inc = N * .1 + Q * .92 + ond(.52) * .1, ry = on(0) * .12, rz = N * Math.sin(t * .95) * -.02 + ond(.55) * .07 - b.vira * .2 * R, px = N * (.17 + resp * .018) + Q * (.36 + resp * .012 * P0) + ond(.6) * .06, py = ond(.47) * .3, pz = N * Math.sin(t * .95 + .7) * .03 + ond(.57) * .15,
@@ -294,9 +296,10 @@ const Figura = (() => {
     }
     const dobraM = { '-1': .16 + .07 * Math.sin(t * 1.3) + Q * -.06, 1: .2 + .07 * Math.sin(t * 1.3 + 1.4) + Q * .16 };
     // passada larga: o pé assente recua à velocidade do corpo; no ar o joelho sobe e o pé pesado passa para a frente
+    b.cruza = chega(b.cruza ?? 1, sr * cr < -.1 ? 1 : sr * cr > .1 ? -1 : (b.cruza ?? 1) < 0 ? -1 : 1, 11); // qual dos pés passa à frente do outro
     const pes = {}, Z = ST * Math.PI * 32.9 / K; for (const L of [-1, 1]) {
       const a = (((fa / 6.2832 + (L < 0 ? 0 : .5)) % 1) + 1) % 1; let z, y, i; if (a < ST) { const m = a / ST; z = Z - 2 * Z * m; i = m < .25 ? -.3 * (1 - m * 4) : m > .45 ? S((m - .45) / .55) * .75 : 0; y = i > 0 ? i * 10 : 0; } else { const m = (a - ST) / (1 - ST); z = -Z + 2 * Z * S(m) - Math.sin(m * 6.2832) * 6; y = Math.sin(m * Math.PI) ** .9 * 19 + 7.5 * (1 - m) ** 2; i = .75 * (1 - S(m)) + .55 * Math.sin(m * Math.PI) - .3 * S(m); }
-      pes[L] = [L * (19.5 + Q * 3 - R * 7) + sr * z * R, 12 + y * R, -2 + R * cr * z + P0 * (L === Lc ? -5 - Q * 12 : 4 + Q * 5), i * R * cr, L * (.12 - .08 * R)];
+      pes[L] = [L * (19.5 + Q * 3 + R * LARGA) + sr * z * R, 12 + y * R, -2 + R * cr * z + R * LD * (L === Lc ? -1 : 1) * CRUZA * b.cruza + P0 * (L === Lc ? -5 - Q * 12 : 4 + Q * 5), i * R * cr, L * (.12 - .08 * R)];
     }
     const leva = (o, i, v, k) => { o[i] = Array.isArray(o[i]) ? mis(o[i], v, k) : o[i] + (v - o[i]) * k; }, mete = (L, m, k) => { for (let i = 0; i < 4; i++) leva(M[L], i, m[i], k); };
     if (G > .001) { // aponta: a mão de apoio fica no chão e o braço que vai sair abre-se todo para o lado, a recuar como uma fisga enquanto o traço cresce
@@ -329,12 +332,15 @@ const Figura = (() => {
     if (q.pulinho > 0 || q.voo > 0 || q.festa || q.triste) apoio = 0;
     if (q.festa) { const h = Math.abs(Math.sin(t * 4.6)), g = Math.sin(t * 9.2); ar = h * 16; hy = -7 + h * 5; inc = -.06; px = -.12; cx = -.14; cz = Math.sin(t * 4.6) * .16; rz = Math.sin(t * 4.6) * .08; for (const L of [-1, 1]) { M[L] = [[L * (36 + g), 40 + g * L * 3, 6], [L * .25, 1, .1], [L * .5, .2, -1], [L, -.6, -.2]]; dobraM[L] = .1 + .5 * h; pes[L][1] = 12 + ar + h * 3; pes[L][2] = -2 - h * 7 * L; pes[L][3] = h * .6; } brilho = 1.6; }
     if (q.triste) { inc = .2; px = .34; cx = .36; cy = Math.sin(t * 1.3) * .16; hy = -6; brilho = .35; for (const L of [-1, 1]) M[L] = [[L * 27, -22, 12], [0, -1, .1], [L * .7, .1, .7], [L, 0, -.4]]; }
+    if (q.sai > 0) { // super: rompe da poça com os braços ao alto, sobe mais do que devia e assenta nos pés
+      const u = q.sai, V = 1 - S((u - .55) / .45), c = S(u / .22); apoio *= 1 - V; ar += 30 * Math.sin(Math.PI * lim((u - .06) / .62)) * V; hy = hy * (1 - V) + (-10 + 12 * c) * V - 13 * Math.sin(Math.PI * lim((u - .62) / .38)); inc = inc * (1 - V) - .12 * V; px = px * (1 - V) - .2 * V; cx -= .1 * V; ry *= 1 - V; py = py * (1 - V) + .3 * V; brilho += .9 * V;
+      for (const L of [-1, 1]) { mete(L, [[L * (19 + 6 * u), 44 + (L > 0 ? 5 : -4), 12], [L * .12, 1, .15], [L * .35, .15, -1], [L, -.3, .2]], V); dobraM[L] = dobraM[L] * (1 - V) - .1 * V; pes[L] = mis(pes[L], [L * 12, 16 + ar * .9, L > 0 ? 7 : -15, L > 0 ? .3 : .8, L * .1], V); } }
     if (q.hurt > 0 && !br && !(q.escudo > 0) && !(q.chega > 0)) { const h = Math.min(1, q.hurt / .15); inc -= h * .22; px -= h * .12; hy -= h * 4; cx -= h * .22; hz -= h * 5; for (const L of [-1, 1]) { M[L][0][2] += h * 11; M[L][0][0] += L * h * 4; } }
     if (q.voo > 0) { const v = Math.sin(q.voo / .4 * Math.PI); ar += v * 46; b.tr.rotation.z = v * .35; for (const L of [-1, 1]) { pes[L][1] += v * 50; pes[L][3] += v * .5; M[L][0][1] += v * 16; } }
     if (q.lobby) { const l = q.lobby; cx += l.cx; cy += l.cy; cz += l.cz; hy += l.hy; px += l.px; py += l.py; brilho *= l.luz; } b.mat.brilho.value = Math.max(0, brilho);
     b.punho = chega(b.punho ?? 0, apoio > .3 ? 1 : 0, 16);
     const A = O.anca, P = O.peito, C = O.cabeca; A.position.set(hx, A.p0.y + hy + ar, hz); A.rotation.set(inc, ry - (b.torce || 0) * .35, rz); P.rotation.set(px, py - (b.torce || 0) * .65, pz - rz * 1.4); const sq = 1 + P0 * resp * .012; P.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); rel(A); rel(P, A);
-    for (const L of [-1, 1]) { const l = L < 0 ? 'D' : 'E'; if (L === Lc && apoio > .001) { const m = M[L], e = P.rel, d3 = a => new V3(...a).normalize().transformDirection(e).toArray(); mao(O, L, mis(new V3(...m[0]).applyMatrix4(e).toArray(), chaoM[0], apoio), mis(d3(m[1]), chaoM[1], apoio), mis(d3(m[2]), chaoM[2], apoio), mis(d3(m[3]), chaoM[3], apoio), true); } else mao(O, L, ...M[L], false); const f = L === Lc ? b.punho : 0; O['dedos' + l].rotation.z = -L * (dobraM[L] * (1 - f) + 1.5 * f); O['ponta' + l].rotation.z = -L * (.22 * (1 - f) + 1.75 * f); O['pol' + l].rotation.set(0, L * 1.15 * f, -L * .75 * f, 'YZX'); pe(O, L, ...pes[L]); }
+    for (const L of [-1, 1]) { const l = L < 0 ? 'D' : 'E'; if (L === Lc && apoio > .001) { const m = M[L], e = P.rel, d3 = a => new V3(...a).normalize().transformDirection(e).toArray(); mao(O, L, mis(new V3(...m[0]).applyMatrix4(e).toArray(), chaoM[0], apoio), mis(d3(m[1]), chaoM[1], apoio), mis(d3(m[2]), chaoM[2], apoio), mis(d3(m[3]), chaoM[3], apoio), true); } else mao(O, L, ...M[L], false); const f = L === Lc ? b.punho : 0; O['dedos' + l].rotation.z = -L * (dobraM[L] * (1 - f) + 1.5 * f); O['ponta' + l].rotation.z = -L * (.22 * (1 - f) + 1.75 * f); O['pol' + l].rotation.set(0, L * 1.15 * f, -L * .75 * f, 'YZX'); pe(O, L, ...pes[L].slice(0, 5), 0, .35 + (ABRE - .35) * Q); }
     { // a cabeça orienta-se pelo chão e não pelo tronco: assim, por mais que ele se incline ou torça, olha sempre a direito para onde deve
       q3.setFromEuler(eq.set(cx + (inc + px) * .12 - (q.cima ? .3 : 0), cy - (b.olha || 0) - (b.torce || 0) + ry * .3 + py * .15, cz, 'YXZ')); q1.setFromRotationMatrix(mm.extractRotation(P.rel)).invert(); C.quaternion.copy(q1.multiply(q3)); }
     // lenço: ondula sozinho e vai para trás com a velocidade; mola nas subidas e descidas
@@ -351,6 +357,8 @@ const Figura = (() => {
     const { sx, sy } = massa(T); b.tr.scale.set(sx, sy, sx);
     b.mat.gosma.set(1 - S((T - 1.28) / .4), 1 - S((T - 1.6) / .4), T * 4.4, 0);
   }
+  // super: o corpo amolece de cima para baixo e abate-se na poça. m = 1 já é só poça
+  function funde(b, m, t) { const k = S(m), o = Math.sin(Math.PI * lim(m)); b.mat.gosma.set(S(m * 1.7), S(m * 2.1), t * 4.4, 0); b.tr.scale.set(1 + .1 * k - .1 * o, Math.max(.02, 1 - .98 * k), 1 + .1 * k - .1 * o); }
   const raio = Y => raio0(Y * .861), raio0 = y => 8 + 40 * Math.exp(-y * .03) + 15 * Math.exp(-(((y - 88) / 20) ** 2)) + 5 * Math.exp(-(((y - 118) / 13) ** 2)) - 6 * S((y - 118) / 18);
   function massa(T) {
     const c = (...K) => curva(T, K), sy = c([0, .015], [.28, .06], [.4, .07], [.72, .36], [.86, .33], [1.22, .66], [1.32, .64], [1.66, 1.05], [1.85, .975], [2.05, 1]), sx = c([0, .5], [.3, 1.18], [.7, 1], [1.2, .98], [1.62, .93], [1.85, 1.03], [2.05, 1]); return { sx, sy };
@@ -429,7 +437,7 @@ const Figura = (() => {
     const h = K[i + 1][0] - K[i][0], x = (t - K[i][0]) / h, y = 1 - x; return K[i][1] * y * y * (1 + 2 * x) + K[i + 1][1] * x * x * (3 - 2 * x) + h * (g(i) * x * y * y - g(i + 1) * x * x * y);
   }
   function anima(b, q, dt) {
-    pose(b, q, dt); liga(b, q, dt); if (b.kind === 'sombra') estica(b, q);
+    pose(b, q, dt); liga(b, q, dt); if (b.kind === 'sombra') { estica(b, q); if (q.funde > 0) funde(b, q.funde, q.t); }
     if (b.encolhe > 0) { // a cabeça do corpo novo começa à altura da do antigo, e só depois vai para o seu tamanho
       const alt = () => { b.updateWorldMatrix(true, true); return va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }; if (b.altoDe) { b.enc = Math.max(-.45, Math.min(.9, b.altoDe / Math.max(1, alt()) - 1)); b.altoDe = 0; } else b.encolhe = Math.max(0, b.encolhe - dt / .38);
       const k = S(b.encolhe); b.tr.scale.multiplyScalar(1 + b.enc * k); if (!(q.sup > 0)) { b.mat.corClarao.setRGB(1, .97, .84); b.mat.clarao.value = Math.max(b.mat.clarao.value, .85 * k); }

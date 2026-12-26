@@ -182,7 +182,7 @@ cv.addEventListener('pointerdown', e => {
   wake(); const p = at(e), b = btn(); try { cv.setPointerCapture(e.pointerId); } catch { }
   if (e.pointerType === 'mouse') { mouse.on = true; Object.assign(mouse, p); if (e.button === 2) inp.super = true; else { mouse.down = true; segura0 = now; } return; }
   mouse.on = false; p.id = e.pointerId; p.dx = p.dy = 0;
-  if (Math.hypot(p.x - b.s.x, p.y - b.s.y) < b.s.r + 12) { if (g?.me.kind === 'lobo') { if (count <= 0) { inp.super = true; inp.superAim = null; } } else supP = p; } else if (Math.hypot(p.x - b.a.x, p.y - b.a.y) < b.a.r + 26 || (p.x > W * .55 && !atkP)) { atkP = p; segura0 = now; } else joy = p;
+  if (Math.hypot(p.x - b.s.x, p.y - b.s.y) < b.s.r + 12) { if (g?.me.kind === 'lobo' || g?.me.kind === 'sombra') { if (count <= 0) { inp.super = true; inp.superAim = null; } } else supP = p; } else if (Math.hypot(p.x - b.a.x, p.y - b.a.y) < b.a.r + 26 || (p.x > W * .55 && !atkP)) { atkP = p; segura0 = now; } else joy = p;
 });
 addEventListener('pointermove', e => { const p = at(e); if (e.pointerType === 'mouse') { Object.assign(mouse, p); return; } for (const q of [joy, atkP, supP]) if (q && q.id === e.pointerId) { q.dx = p.x - q.x; q.dy = p.y - q.y; if (q !== joy) { if (q.foi && !desiste(q) && q.parou) { q.parou = false; if (q === atkP) segura0 = now; } if (Math.hypot(q.dx, q.dy) > 24) q.foi = true; q.parou = desiste(q); } if (q === joy) { const d = Math.hypot(q.dx, q.dy); if (d > PUXA) { const k = PUXA / d; q.x += q.dx * (1 - k); q.y += q.dy * (1 - k); q.dx *= k; q.dy *= k; } } } });
 const up = (e, cancel) => {
@@ -236,6 +236,10 @@ function events() {
     else if (e.k === 'pronta' && s) { if (e.v === g.me) tone(320, 520, .16, 'triangle', .1); burst(e.x, e.y, 5, ['#e0a86c', '#8fae3a'], 120, 40); }
     else if (e.k === 'passo' && s) { const v = e.p === g.me ? 1 : .3; burst(e.x, e.y, 2, ['#efe0c4', '#d8c3a0'], 45, -80); tone(72, 40, .1, 'sine', .13 * v); hiss(.05, 260, .07 * v); } // cada raiz que assenta pesa
     else if (e.k === 'brota' && s) { const v = e.by === g.me ? 1 : .5; for (let i = 0; i < 9; i++) { const a = i * .698 + Math.random() * .5, d = 25 + Math.random() * 45; poeira(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, a, 1, 80, ['#a9764f', '#c39a72']); } tone(95, 42, .3, 'triangle', .26 * v); hiss(.24, 520, .24 * v); for (let i = 0; i < 4; i++) tone(180 + i * 45, 120 + i * 30, .06, 'square', .04 * v, i * .035); shake = Math.max(shake, .14); }
+    else if (e.k === 'super' && e.p.kind === 'sombra') { }
+    else if (e.k === 'derrete' && s) { const v = e.p === g.me ? 1 : .4; tone(320, 70, .36, 'triangle', .17 * v); hiss(.32, 420, .12 * v); }
+    else if (e.k === 'monta' && s) { const v = e.p === g.me ? 1 : .6; tone(70, 210, .28, 'triangle', .16 * v); }
+    else if (e.k === 'emerge' && s) { const v = e.p === g.me ? 1 : .5; tone(180, 48, .24, 'triangle', .26 * v); hiss(.18, 700, .2 * v); burst(e.x, e.y, 9, ['#2a1c44', '#1c1230', '#3d2a60'], 210, 120); if (e.p === g.me) shake = Math.max(shake, .1); }
     else if (e.k === 'super' && e.p.kind === 'arvore') { if (s) { tone(60, 130, .5, 'triangle', .16); hiss(.45, 340, .13); } }
     else if (e.k === 'super' && e.p.kind === 'lobo') { } // o uivo trata disto
     else if (e.k === 'super' && e.p.kind === 'obras') { if (s) hiss(.2, 1900, e.p === g.me ? .12 : .05); }
@@ -301,7 +305,7 @@ const FUNDO = 'rgba(43,18,51,.78)', faixaR = (x, y, w, h, f) => { if (w <= 0) re
 const nomeP = (s, x, y, f, lado = 'center') => { X.font = '700 10.5px Barlow, sans-serif'; X.textAlign = lado; X.lineJoin = 'round'; X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.strokeText(s, x, y); X.fillStyle = f; X.fillText(s, x, y); };
 const vidaN = (s, x, y) => { X.font = '900 10.5px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 2; X.strokeStyle = 'rgba(43,18,51,.85)'; X.strokeText(s, x, y); X.fillStyle = '#fff'; X.fillText(s, x, y); };
 function bars(p) {
-  const [x, y0] = Cena.ecra(p.x, p.y, (p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : p.max > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
+  const [x, y0] = Cena.ecra(p.x, p.y, (p.poca && p.poca.fase !== 'desce' ? 84 : p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : p.max > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
   if (p.rasto == null || p.rasto < p.hp) p.rasto = p.hp; if (p.hpAntes > p.hp) p.rastoT = now + .35; p.hpAntes = p.hp; if (p.rasto > p.hp && now > (p.rastoT || 0)) p.rasto = Math.max(p.hp, p.rasto - p.max * Math.min(.1, now - (p.barT ?? now)) * 1.1); p.barT = now;
   X.fillStyle = FUNDO; X.beginPath(); X.roundRect(x1 - .9, y - .9, w + 1.8, h + 1.8 + (st ? 4.4 : 0), 3.4); X.fill();
   X.save(); X.beginPath(); X.roundRect(x1, y, w, h, 2.6); X.clip(); X.fillStyle = me ? '#c9ffe8' : '#ffd9d2'; X.fillRect(x1, y, w * p.rasto / p.max, h); X.fillStyle = me ? '#1fc592' : '#f0463a'; X.fillRect(x1, y, w * f, h); X.fillStyle = 'rgba(255,255,255,.22)'; X.fillRect(x1, y, w * f, h * .42); X.restore();
@@ -363,10 +367,10 @@ function botoes() {
 }
 function superBtn(b, me) {
   if (me.c.nec === Infinity) return; // ainda sem super
-  const ok = me.charge >= 1 || me.fera > 0; if (ok) Botoes.halo(X, b.s, 'rgba(255,214,90,.8)', calm ? .8 : .7 + .3 * Math.sin(now * 5));
-  const s = Botoes.puxa('s', b.s.r, supP?.dx || 0, supP?.dy || 0, now); Botoes.corpo(X, b.s, ok ? (me.kind === 'arvore' ? '#8fc233' : me.kind === 'lobo' ? '#5b74d6' : '#ffb71f') : '#6f5d83', s); const dentro = { x: b.s.x + s.x, y: b.s.y + s.y, r: b.s.r * Botoes.dentro() };
+  const ok = me.charge >= 1 || me.fera > 0 || !!me.poca; if (ok) Botoes.halo(X, b.s, 'rgba(255,214,90,.8)', calm ? .8 : .7 + .3 * Math.sin(now * 5));
+  const s = Botoes.puxa('s', b.s.r, supP?.dx || 0, supP?.dy || 0, now); Botoes.corpo(X, b.s, ok ? (me.kind === 'arvore' ? '#8fc233' : me.kind === 'lobo' ? '#5b74d6' : me.kind === 'sombra' ? '#8a5cf0' : '#ffb71f') : '#6f5d83', s); const dentro = { x: b.s.x + s.x, y: b.s.y + s.y, r: b.s.r * Botoes.dentro() };
   if (me.kind === 'lobo' || me.kind === 'arvore') { (me.kind === 'lobo' ? luaBtn : raizBtn)(dentro, me); return Botoes.brilho(X, b.s, s); }
-  X.save(); X.globalAlpha = ok ? 1 : .55; if (me.kind === 'obras') Botoes.icone(X, 'tijolos', dentro.x, dentro.y, b.s.r / 36); else { X.translate(dentro.x, dentro.y); P('M0 -19L5 -7L18 -7L8 2L12 15L0 8L-12 15L-8 2L-18 -7L-5 -7Z', '#fff', 2.5); } X.restore(); Botoes.brilho(X, b.s, s); if (!ok && me.charge > 0) Botoes.anel(X, b.s, me.charge, '#ffd21f'); const resto = me.charge % 1; if (ok && me.charge < CFG.supers && resto > 0) Botoes.anel(X, { ...b.s, r: b.s.r + 7 }, resto, '#fff'); if (me.charge >= 2) { const x = b.s.x + b.s.r * .75, y = b.s.y - b.s.r * .75; E(x, y, 14, 14, '#e8392c', 3); txt(Math.floor(me.charge), x, y + 6, '#fff', 18, 0); }
+  X.save(); X.globalAlpha = ok ? 1 : .55; if (me.kind === 'obras' || me.kind === 'sombra') Botoes.icone(X, me.kind === 'obras' ? 'tijolos' : 'poca', dentro.x, dentro.y, b.s.r / 36); else { X.translate(dentro.x, dentro.y); P('M0 -19L5 -7L18 -7L8 2L12 15L0 8L-12 15L-8 2L-18 -7L-5 -7Z', '#fff', 2.5); } X.restore(); Botoes.brilho(X, b.s, s); if (me.poca) Botoes.anel(X, { ...b.s, r: b.s.r + 7 }, me.poca.fase === 'corre' ? 1 - me.poca.t / CFG.poca.dura : me.poca.fase === 'desce' ? 1 : 0, '#c9a8ff', 5); if (!ok && me.charge > 0) Botoes.anel(X, b.s, me.charge, '#ffd21f'); const resto = me.charge % 1; if (ok && me.charge < CFG.supers && resto > 0) Botoes.anel(X, { ...b.s, r: b.s.r + 7 }, resto, '#fff'); if (me.charge >= 2) { const x = b.s.x + b.s.r * .75, y = b.s.y - b.s.r * .75; E(x, y, 14, 14, '#e8392c', 3); txt(Math.floor(me.charge), x, y + 6, '#fff', 18, 0); }
 }
 const mc = $('#mapa'), M = mc.getContext('2d'), last = { v: '' }; let mt = 0;
 function hudUp(dt) {

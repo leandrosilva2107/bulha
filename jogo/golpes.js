@@ -4,7 +4,7 @@
 const Golpes = (() => {
   const TINTA = '43,18,51', COR = {
     acerta: '#ffb02e', leva: '#ffffff', especial: '#ff8f2e',
-  }, MAX = 48, DE_SUPER = { dentada: e => e.p, brota: e => e.by, ergue: e => e.by, cai: e => e.w.explode && e.w.by };
+  }, MAX = 48, DE_SUPER = { emerge: e => e.p, dentada: e => e.p, brota: e => e.by, ergue: e => e.by, cai: e => e.w.explode && e.w.by };
   let nums = [], est = [], lado = 1, socos = new WeakMap(), quieto = false;
   /* cada lasca: [desenho, cores, tamanho, quanto pesa (1 = cai logo, 0 = plana)]. O desenho pinta num quadrado de -1 a 1. Sem contornos: o volume vem da luz (claro em cima, escuro em baixo) */
   const tom = (h, k) => { const n = parseInt(h.slice(1), 16), f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
