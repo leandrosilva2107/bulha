@@ -524,5 +524,5 @@ const Figura = (() => {
     const pisca = q.triste ? .7 : (t % 3.4) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, e = O['palp' + l]; e.scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.6 + (q.festa ? 3.4 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.42 : 0) + (q.triste ? -.75 : 0) + raiva * .1); } O.boca.scale.set(1 + raiva * .2, 1 + raiva * .35 + (q.festa ? .3 : 0), 1);
     levou(b, q);
   }
-  return { cria, anima, massa, raio, nasce, NASCE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
+  return { kit: { mao, pe, rel }, cria, anima, massa, raio, nasce, NASCE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
 })();
