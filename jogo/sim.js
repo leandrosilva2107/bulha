@@ -16,6 +16,9 @@ const CFG = {
     arvore: { nome: 'A Árvore', papel: 'De longe', vida: 240, vel: 172, dano: 34, alcance: 460, cad: 0.32, raio: 25, alt: 126, fruta: true, pesado: true, bala: 640, gasta: 1 / 3, recarga: 5.4,
       ataque: 'Fruta do ramo: atira uma peça, longe e a direito. Tem três: maçã, laranja e pera. Cada uma volta a nascer no ramo', super: 'Raízes: saem do chão onde apontas, mesmo atrás de paredes, e prendem quem lá está por pouco tempo. Tiram um pouco de vida', fraco: 'Por decidir', nec: 170,
       manhas: { casca: { nome: 'Casca grossa', txt: 'Parada durante 3 segundos, ganha uma casca. O golpe seguinte tira-lhe só um quarto da vida que devia tirar', preco: 200, espera: 3, tapa: .75 } } },
+    // nome, super, manha e ponto fraco: por decidir com o Jorge. elastico: dois ataques com a mesma barra. A segurar e apontar, o traço cresce até `alcance` (em `carga` segundos) e o braço estica; ao tocar, puxa-o até lá. dano: de perto e no máximo de longe. Um toque: escudada
+    sombra: { nome: 'O Elástico', papel: 'Puxa-se até ti', vida: 220, vel: 214, dano: 26, alcance: 430, cad: .42, raio: 24, alt: 176, elastico: true, longe: [22, 54], minimo: 130, escudada: 26, empurra: 1070, carga: .85, gasta: .5, recarga: 2.8, nec: Infinity,
+      ataque: 'Braço elástico: segura e aponta, e o traço cresce. O braço estica, agarra e puxa-te até lá. De mais longe, dói mais. Um só toque: junta os braços num escudo e empurra quem está à frente', super: 'Por decidir', fraco: 'Por decidir' },
   },
   // bonecos do treino, pela ordem da cor
   alvos: [{ vida: 200, raio: 26, vel: 90, alt: 112 }, { vida: 5000, raio: 50, vel: 60, alt: 205 }, { vida: 200, raio: 26, vel: 130, alt: 122 }, { vida: 200, raio: 26, vel: 90, alt: 125, alcance: 430, cad: 1.3 }, { vida: 75, raio: 17, vel: 90, alt: 76 }].map(a => ({ nec: Infinity, dano: 0, cad: 1, alcance: 0, ...a })),
@@ -33,7 +36,7 @@ const CFG = {
   final: { medalhas: [30, 22, 18, 15, 12, 10, 8, 6, 4, 2], espera: 30, pausa: 20, fecho: 12 },
   bonusLider: 3,
   caricas: { inicio: 100, berlindes: 10, fase1: [20, 16, 13, 11, 8, 7, 6, 5, 4, 3], final: [80, 60, 50, 42, 35, 30, 26, 22, 19, 16, 10], ko: 2 },
-  visuais: { obras: [['Clássico', 0], ['Capacete verde', 150], ['Capacete branco', 15, 1]], lobo: [['Clássico', 0], ['Calções cor-de-rosa', 150], ['Calções verdes', 15, 1]], arvore: [['Clássico', 0], ['Outono', 150], ['Cerejeira', 15, 1]] }, // preço; 1 = em berlindes
+  visuais: { obras: [['Clássico', 0], ['Capacete verde', 150], ['Capacete branco', 15, 1]], lobo: [['Clássico', 0], ['Calções cor-de-rosa', 150], ['Calções verdes', 15, 1]], arvore: [['Clássico', 0], ['Outono', 150], ['Cerejeira', 15, 1]], sombra: [['Clássico', 0], ['Luz azul', 150], ['Luz verde', 15, 1]] }, // preço; 1 = em berlindes
   missoes: { ko: ['Põe 5 adversários KO', 5, 40], torneio: ['Joga 2 torneios', 2, 30], final: ['Chega a uma final', 1, 40], item: ['Apanha 6 itens', 6, 30], arena: ['Ganha uma arena', 1, 60] },
   vantagens: {
     vida: { nome: 'Barriga cheia', txt: 'Mais 20% de vida' },
@@ -342,10 +345,50 @@ function atiraFruta(g, p, a) {
   p.aim = a; p.cd = p.c.cad * (p.boost > 0 ? .8 : 1); p.atk = ATIRA; p.box = 0; p.calm = Math.min(p.calm, 1.5); g.ev.push({ k: 'atk', p });
   g.shots.push({ k: n, x: p.x + C * 24, y: p.y + S * 24, vx: C * p.c.bala, vy: S * p.c.bala, life: (p.c.alcance - 24) / p.c.bala, t: 0, lado: p.lado, ox: S * 46 * p.lado - C * 24, oy: -C * 46 * p.lado - S * 24, r: 17, dmg: p.c.dano, by: p, rot: 0 }); return true;
 }
+// Braço elástico. fase: vai (o braço cresce), puxa (agarrou: o corpo vai atrás), volta (não agarrou nada). d = distância da mão ao corpo
+const ESTICA = 1350, ENCOLHE = 1700, ESCUDO = .52, LANCA = .42, EMPURRA = .15, CHEGA = .34;
+const DOMO = Array.from({ length: 13 }, (_, i) => { const t = i / 12 * Math.PI; return [14 + Math.sin(t) * 92, -Math.cos(t) * 92]; }); // a meia-lua do 2.º desenho do Jorge, em [para a frente, para o lado]
+const comprido = (c, k) => c.minimo + (c.alcance - c.minimo) * clamp(k, 0, 1);
+function elastico(g, p, a, d) {
+  if (p.braco || p.escudo > 0) return false; if (p.stam < p.c.gasta - .001) { if (p.me) g.ev.push({ k: 'vazio', p }); return false; }
+  p.stam = Math.max(0, p.stam - p.c.gasta); p.aim = a; p.box = 0; p.calm = Math.min(p.calm, 1.5); p.cd = p.c.cad * (p.boost > 0 ? .8 : 1);
+  if (d < 115) { p.escudo = p.atk = ESCUDO; p.bateu = false; g.ev.push({ k: 'escudo', p }); return true; }
+  p.lado = 1; p.braco = { a, max: Math.min(d, p.c.alcance), d: 22, fase: 'vai', t: 0, L: p.lado }; p.atk = .12; g.ev.push({ k: 'estica', p }); return true;
+}
+function escudada(g, p) {
+  p.bateu = true; const a = p.aim, C = Math.cos(a), S = Math.sin(a), D = p.c.escudada, toca = (o, r) => { const dx = o.x - p.x, dy = o.y - p.y; return noPoli(DOMO, dx * C + dy * S, dy * C - dx * S) < r && segClear(soMapa(g.m), p.x, p.y, o.x, o.y); };
+  g.ev.push({ k: 'escudada', p, x: p.x + C * 70, y: p.y + S * 70 }); rebenta(g, p, q => [-.6, 0, .6].some(k => { const x = p.x + Math.cos(a + k) * 72, y = p.y + Math.sin(a + k) * 72; return noPoli(q.P, x, y) < 12 && segClear(soMapa(g.m), p.x, p.y, x, y); }));
+  for (const o of g.ps) if (o !== p && o.alive && toca(o, o.r * .75) && !g.paredes.some(w => w.dura && corta(w, p.x, p.y, o.x, o.y))) { const q = Math.atan2(o.y - p.y, o.x - p.x); hit(g, o, D, p, (C + Math.cos(q)) * .5 * p.c.empurra, (S + Math.sin(q)) * .5 * p.c.empurra); if (o.alive && !o.pulo && !o.pulinho && !(o.dentro >= 0) && !(o.preso > 0)) { o.lanca = LANCA; o.voo = .4; } }
+  for (const w of g.paredes) if (w.dura && [40, 90].some(k => longeDe(w, p.x + C * k, p.y + S * k) < 24)) hitParede(g, w, D);
+  for (const o of g.crates) if (toca(o, 22)) hitCrate(g, o, D); for (const o of g.carts) if (toca(o, 25)) launch(o, a, 520, p);
+}
+function bracos(g, p, dt) { // devolve true enquanto o corpo vai a ser puxado
+  const b = p.braco, m = g.m; if (p.preso > 0 || p.voo > 0) { p.braco = null; return false; } b.t += dt; p.atk = Math.max(p.atk, .05); p.cd = Math.max(p.cd, .12); const C = Math.cos(b.a), S = Math.sin(b.a);
+  if (b.fase === 'volta') { b.d -= ENCOLHE * dt; if (b.d < 34) { p.braco = null; p.atk = 0; } return false; }
+  if (b.fase === 'vai') {
+    const x0 = p.x + C * b.d, y0 = p.y + S * b.d; b.d = Math.min(b.max, b.d + ESTICA * dt); const x = p.x + C * b.d, y = p.y + S * b.d, perto = (o, r) => { const t = clamp(((o.x - x0) * C + (o.y - y0) * S), 0, b.d); return hyp(o.x - x0 - C * Math.min(t, ESTICA * dt), o.y - y0 - S * Math.min(t, ESTICA * dt)) < r; };
+    const agarra = (q, o) => { b.fase = 'puxa'; b.t = 0; b.d0 = b.d; b.q = q; b.o = o || null; b.mal = 0; b.sai = p.dentro >= 0; if (b.sai) { liberta(p); p.jaSaiu = SALTINHO.espera; } g.ev.push({ k: 'agarra', p, x, y, vivo: !!o }); };
+    const o = g.ps.find(o => o !== p && o.alive && !o.pulo && !o.pulinho && perto(o, o.r + 13)); if (o) { agarra('ps', o); return true; }
+    const c = g.crates.find(c => perto(c, 34)) || g.carts.find(c => perto(c, 34)); if (c) { agarra(g.crates.includes(c) ? 'crate' : 'cart', c); return true; }
+    const w = g.paredes.find(w => w.dura && corta(w, x0, y0, x, y, 4)); if (w) hitParede(g, w, p.c.longe[0]); const e = m.saltos?.find(q => !q.partido && p.dentro !== q.k && cortaPoli(q, x0, y0, x, y, 4)); if (e) golpeia(g, e, p, p.c.longe[0]);
+    if (e || w || !segClear(m, x0, y0, x, y, 3) || x < 0 || y < 0 || x > m.w || y > m.h) { b.x = x0; b.y = y0; if (b.d < 64) { b.fase = 'volta'; return false; } agarra('parede'); return true; } // já encostado: não há para onde ir
+    rebenta(g, p, q => !q.salta && cortaPoli(q, x0, y0, x, y, 12)); if (b.d >= b.max) { b.fase = 'volta'; b.t = 0; } return false;
+  }
+  if (b.o && (b.o.alive === false || b.o.gone)) { b.x = b.o.x; b.y = b.o.y; b.o = null; b.q = 'parede'; }
+  if (b.q === 'ps' && b.o && (b.o.dentro >= 0 || b.o.pulo || b.o.pulinho)) { b.fase = 'volta'; b.t = 0; return false; } // escapou-se para um esconderijo ou saltou: larga-o
+  const X = b.o ? b.o.x : b.x, Y = b.o ? b.o.y : b.y, d = hyp(X - p.x, Y - p.y) || 1, junto = b.o ? p.r + (b.o.r || 22) + 5 : p.r + 5, v = Math.min(1250, 260 + b.t * 5200) * dt, anda = Math.min(v, Math.max(0, d - junto)), x0 = p.x, y0 = p.y;
+  b.a = p.aim = p.rumo = Math.atan2(Y - p.y, X - p.x); p.x += (X - p.x) / d * anda; p.y += (Y - p.y) / d * anda; pushOut(m, p, 1); if (m.polis) solta(m, p, dt); p.vx = p.vy = 0; const n = hyp(X - p.x, Y - p.y); b.d = n; const bate = anda > 1 && !(b.sai && b.t < .15) && !segClear(soMapa(m), x0, y0, p.x, p.y); if (bate) { p.x = x0; p.y = y0; b.mal = 9; } b.mal = bate ? 9 : d - n < anda * .3 && anda > 1 ? b.mal + 1 : 0;
+  if (n <= junto + 2 || b.mal > 4 || b.t > .9) {
+    const D = p.c.longe[0] + (p.c.longe[1] - p.c.longe[0]) * clamp((b.d0 - 90) / (p.c.alcance - 90), 0, 1), A = Math.cos(b.a), B = Math.sin(b.a), o = b.o; p.braco = null; p.chega = p.atk = CHEGA; p.vx = p.vy = 0; p.cd = Math.max(p.cd, .2); g.ev.push({ k: 'chega', p, x: X, y: Y, vivo: b.q === 'ps', forte: D / p.c.longe[1] });
+    if (o && n < junto + 26) { if (b.q === 'ps') hit(g, o, D, p, A * 130, B * 130); else if (b.q === 'crate') hitCrate(g, o, D); else launch(o, b.a, 420, p); }
+  }
+  return true;
+}
 function attack(g, p, a, dist = 110, k = .4) {
   if (p.cd > 0 || !p.alive || p.preso > 0 || p.pulinho) return false;
   if (p.kind === 'lobo' && p.sup > 0) return false; if (p.c.fera) return salta(g, p, a, dist);
   if (p.c.bola) return martelo(g, p, a, dist, k);
+  if (p.c.elastico) return elastico(g, p, a, dist);
   if (p.c.garras) return arranha(g, p, a);
   if (p.c.fruta) return atiraFruta(g, p, a);
   return false;
@@ -374,7 +417,7 @@ function raizes(g, dt) {
   const R = CFG.raizes;
   for (const q of g.raizes) {
     q.t += dt; if (q.fez || q.t < R.nasce) continue; q.fez = true; g.ev.push({ k: 'brota', x: q.x, y: q.y, by: q.by });
-    for (const o of g.ps) if (o !== q.by && o.alive && !o.pulo && !(o.voo > 0) && !(o.livre > 0) && hyp(o.x - q.x, o.y - q.y) < q.r + o.r * .5) { hit(g, o, R.dano, q.by); if (o.alive) { o.preso = R.prende; o.livre = R.prende + R.livre; o.vx = o.vy = 0; o.golpe = o.rasgo = null; o.salto = o.atk = 0; q.presos.push(o); } }
+    for (const o of g.ps) if (o !== q.by && o.alive && !o.pulo && !(o.voo > 0) && !(o.livre > 0) && hyp(o.x - q.x, o.y - q.y) < q.r + o.r * .5) { hit(g, o, R.dano, q.by); if (o.alive) { o.preso = R.prende; o.livre = R.prende + R.livre; o.vx = o.vy = 0; o.golpe = o.rasgo = o.braco = null; o.salto = o.atk = o.escudo = 0; q.presos.push(o); } }
     for (const c of g.crates) if (hyp(c.x - q.x, c.y - q.y) < q.r + 15) hitCrate(g, c, R.dano);
   }
   g.raizes = g.raizes.filter(q => q.t < R.nasce + R.prende + .8);
@@ -473,8 +516,8 @@ function step(g, dt, inp) {
   if (m.transito) transito(g, dt); if (m.esc) remonta(g, dt);
   paredes(g, dt); raizes(g, dt); for (const q of g.garras) q.t += dt; g.garras = g.garras.filter(q => q.t < .4); for (const q of g.quedas) q.t += dt; g.quedas = g.quedas.filter(q => q.t < .9);
   for (const p of g.ps) {
-    if (!p.alive) { if (p.volta > 0 && (p.volta -= dt) <= 0) { Object.assign(p, { alive: true, hp: p.max, stam: p.c.recarga ? 1 : 0, rasgo: null, vx: 0, vy: 0, golpe: null, salto: 0, hurt: 0, voo: 0, calm: 9, by: null, cap: 0, toing: 0, sup: 0, mapa: 0, preso: 0, livre: 0, casca: 0 }); [p.x, p.y] = m.zona ? nasce(g, p) : p.casa; if (p.ai) p.ai = { ...p.ai, tgt: null, path: [], wander: null, seen: 0 }; g.ev.push({ k: 'volta', x: p.x, y: p.y }); } continue; }
-    for (const k of ['cd', 'boost', 'box', 'hurt', 'atk', 'salto', 'voo', 'cap', 'toing', 'sup', 'mapa', 'morde', 'preso', 'livre', 'nota']) if (p[k] > 0) p[k] -= dt;
+    if (!p.alive) { if (p.volta > 0 && (p.volta -= dt) <= 0) { Object.assign(p, { alive: true, hp: p.max, stam: p.c.recarga ? 1 : 0, rasgo: null, vx: 0, vy: 0, golpe: null, salto: 0, hurt: 0, voo: 0, calm: 9, by: null, cap: 0, toing: 0, sup: 0, mapa: 0, braco: null, escudo: 0, chega: 0, preso: 0, livre: 0, casca: 0 }); [p.x, p.y] = m.zona ? nasce(g, p) : p.casa; if (p.ai) p.ai = { ...p.ai, tgt: null, path: [], wander: null, seen: 0 }; g.ev.push({ k: 'volta', x: p.x, y: p.y }); } continue; }
+    for (const k of ['cd', 'boost', 'box', 'hurt', 'atk', 'salto', 'voo', 'cap', 'toing', 'sup', 'mapa', 'morde', 'preso', 'livre', 'nota', 'escudo', 'chega']) if (p[k] > 0) p[k] -= dt;
     if (m.esc) { if (p.atk > 0 || p.hurt > 0) p.nota = .9; p.esc = p.dentro >= 0 ? p.dentro : m.esc.findIndex(q => !q.partido && !q.salta && p.x > q.b[0] && p.x < q.b[2] && p.y > q.b[1] && p.y < q.b[3] && noPoli(q.P, p.x, p.y) < 0); }
     if (p.fera > 0 && !(p.sup > 0) && !p.pulo && (p.fera -= dt) <= 0) destransforma(g, p);
     if (p.c.recarga) p.stam = Math.min(1, p.stam + dt / p.c.recarga); if (p.rasgo && (p.rasgo.t -= dt) <= 0) rasga(g, p); if (p.golpe && p.salto < SALTO - BATE) bate(g, p);
@@ -485,7 +528,7 @@ function step(g, dt, inp) {
       mx = inp.mx; my = inp.my; const l = hyp(mx, my); if (l > 1) { mx /= l; my /= l; }
       if (inp.fire && p.cd <= 0) { let a = inp.aim; if (a == null) { const o = autoAim(g, p, p.c.alcance * 1.1); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; } attack(g, p, a); }
       if (inp.bate && p.c.recarga) { // largou o botão: a = null quer dizer que escolhe sozinho
-        const b = inp.bate; b.t = (b.t || 0) + dt; if (p.cd <= 0 && (p.stam >= (p.c.gasta || 1) || b.t > .4)) { let { a, d, k } = b; if (a == null) [a, d] = miraAuto(g, p); attack(g, p, a, d, k); inp.bate = null; } else if (b.t > .45) inp.bate = null;
+        const b = inp.bate; b.t = (b.t || 0) + dt; if (p.cd <= 0 && (p.stam >= (p.c.gasta || 1) || b.t > .4)) { let { a, d, k } = b; const toque = a == null; if (toque) [a, d] = miraAuto(g, p); if (p.c.elastico) d = toque ? 0 : comprido(p.c, k); attack(g, p, a, d, k); inp.bate = null; } else if (b.t > .45) inp.bate = null;
       }
       if (inp.super) { let a = inp.superAim, d = inp.superDist; if (a == null && p.kind === 'obras') { const o = autoAim(g, p, 520); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; d = 220; } else if (a == null) { const o = autoAim(g, p, 520); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; d = o ? hyp(o.x - p.x, o.y - p.y) : 330; } superAtk(g, p, a, d); inp.super = false; }
     }
@@ -495,9 +538,11 @@ function step(g, dt, inp) {
     if (p.manha === 'faro' && p.fera > 0 && (mx || my)) { const o = presa(g, p); if (o && o.hp < o.max * .5) { const dx = o.x - p.x, dy = o.y - p.y; if (mx * dx + my * dy > .5 * hyp(dx, dy) * hyp(mx, my)) sp *= p.c.manhas.faro.mais; } }
     if (p.morde > .2) sp *= .3; // está agarrado a morder
     const fixo = p.dentro >= 0; if (fixo) { dentroDele(g, p, mx, my, dt); mx = my = 0; } if (p.preso > 0 || fixo) { sp = 0; p.vx = p.vy = 0; }
-    if (p.box > 0) sp *= .75; if (p.salto > 0) sp *= passoSalto(p); else if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
-    { const T = p.salto > 0 ? SALTO - p.salto : -1, no = p.golpe && T >= IMPULSO && !fixo && !(p.preso > 0), v = no ? p.golpe.v : 0, k = 1 - Math.exp(-(T >= IMPULSO && T < .54 ? 34 : T >= 0 ? 20 : wet ? 2.2 : 13) * dt); if (no && !p.golpe.foi) { p.golpe.foi = true; g.ev.push({ k: 'impulso', x: p.x, y: p.y, p }); } p.vx += (mx * sp + (v ? Math.cos(p.golpe.a) * v : 0) - p.vx) * k; p.vy += (my * sp + (v ? Math.sin(p.golpe.a) * v : 0) - p.vy) * k; }
+    if (p.lanca > 0) { p.lanca -= dt; mx = my = 0; } // atirado pelo escudo: voa e não manda em si
+    if (p.box > 0) sp *= .75; if (p.braco) sp *= .2; else if (p.escudo > .2 || p.chega > .12) sp *= .35; else if (p.salto > 0) sp *= passoSalto(p); else if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
+    { const T = p.salto > 0 ? SALTO - p.salto : -1, no = p.golpe && T >= IMPULSO && !fixo && !(p.preso > 0), v = no ? p.golpe.v : 0, k = 1 - Math.exp(-(T >= IMPULSO && T < .54 ? 34 : T >= 0 ? 20 : p.lanca > 0 ? 3.2 : wet ? 2.2 : 13) * dt); if (no && !p.golpe.foi) { p.golpe.foi = true; g.ev.push({ k: 'impulso', x: p.x, y: p.y, p }); } p.vx += (mx * sp + (v ? Math.cos(p.golpe.a) * v : 0) - p.vx) * k; p.vy += (my * sp + (v ? Math.sin(p.golpe.a) * v : 0) - p.vy) * k; }
     if (p.morde > .2) p.aim = p.mordeA;
+    if (p.escudo > 0 && !p.bateu && p.escudo < ESCUDO - EMPURRA) escudada(g, p); if (p.braco && !p.pulinho && bracos(g, p, dt)) { p.moved = 0; if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; }
     const sx = p.x, sy = p.y; if (p.pulinho) { saltinho(g, p, dt); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; } if (p.pulo) { const q = p.pulo, k = Math.min(1, (q.t += dt) / CFG.fera.voa); p.x = q.x0 + (q.x1 - q.x0) * k; p.y = q.y0 + (q.y1 - q.y0) * k; p.vx = p.vy = 0; p.aim = q.a; p.moved = 0; if (k >= 1) dentada(g, p); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; } p.x += p.vx * dt; p.y += p.vy * dt;
     if (mx || my) { p.rumo = Math.atan2(my, mx); p.walk += dt * sp / 26; if (p.atk <= 0 && !(p.sup > .35)) p.aim = Math.atan2(my, mx); }
     if (p.mira != null && p.atk <= 0 && !(p.sup > .35)) p.aim = p.mira; // a mirar: vira-se para o alvo, mesmo a andar para outro lado
@@ -563,7 +608,7 @@ function newTreino(kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true
 
 // zona: quem joga e cinco bots, que voltam sempre. Não conta para medalhas
 function newZona(id, kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true) {
-  const S = ZONAS[id].spawns, n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...shuffle(S.slice(1)).slice(0, ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 19 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5).map((casa, i) => ({ name: n[i], kind: ks[i % 3], tint: 1 + i % 2, med: 0, casa }))];
+  const S = ZONAS[id].spawns, n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...shuffle(S.slice(1)).slice(0, ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 19 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
 }
 
 function think(g, p, dt) {
@@ -599,13 +644,13 @@ function think(g, p, dt) {
   if (A.alvo && !t) { const q = A.alvo, dx = q.x - p.x, dy = q.y - p.y, d = hyp(dx, dy); if (d < 130) { A.alvoT += dt; if (!q.partido && !q.quem) { mx = dx / d; my = dy / d; } if (A.alvoT > 1.5 || q.partido || q.quem) A.alvo = null; } } // está ao pé do arbusto que escolheu: salta lá para dentro
   const err = (1 - p.sk) * .3 + .05;
   if (t && t.alive) {
-    const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy) || 1, nx = dx / d, ny = dy / d, want = { obras: 200, lobo: p.fera > 0 ? 150 : 105, arvore: 330 }[p.kind];
+    const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy) || 1, nx = dx / d, ny = dy / d, want = { obras: 200, lobo: p.fera > 0 ? 150 : 105, arvore: 330, sombra: p.stam > .5 ? 250 : 120 }[p.kind];
     if (A.flee && !A.has) { mx = -nx + -ny * A.side * .6; my = -ny + nx * A.side * .6; }
     else if (!A.has) { const f = clamp((d - want) / 70, -1, 1); mx = nx * f - ny * A.side * .75; my = ny * f + nx * A.side * .75; }
     if (A.seen > .55 - p.sk * .35 && segClear(m, p.x, p.y, t.x, t.y)) {
-      const lead = p.c.fera ? CFG.fera.voa : p.c.garras ? RASGA : p.c.bola ? BATE + d / RACHA : d / (p.c.bala || 700), a = Math.atan2(dy + t.vy * lead * p.sk, dx + t.vx * lead * p.sk) + (Math.random() + Math.random() - 1) * err;
+      const lead = p.c.fera ? CFG.fera.voa : p.c.garras ? RASGA : p.c.bola ? BATE + d / RACHA : p.c.elastico ? d / ESTICA : d / (p.c.bala || 700), a = Math.atan2(dy + t.vy * lead * p.sk, dx + t.vx * lead * p.sk) + (Math.random() + Math.random() - 1) * err;
       if (p.charge >= 1 && d < { obras: 340, lobo: 200, arvore: 380 }[p.kind] && Math.random() < dt * 2) superAtk(g, p, a, d);
-      if (p.cd <= 0 && d - t.r < C.alcance * .95 && Math.random() < dt * (4 + p.sk * 8) && !(p.c.recarga && p.stam < (p.c.gasta || 1))) attack(g, p, a, d * rnd(.92, 1.08), rnd(.1, 1));
+      if (p.cd <= 0 && d - t.r < C.alcance * .95 && Math.random() < dt * (4 + p.sk * 8) && !(p.c.recarga && p.stam < (p.c.gasta || 1))) attack(g, p, a, p.c.elastico && d > 105 ? d + 50 : d * rnd(.92, 1.08), rnd(.1, 1));
     }
   } else if (A.crate && !A.crate.gone) { const c = A.crate, d = hyp(c.x - p.x, c.y - p.y); if (d < Math.min(C.alcance, 230) && segClear(m, p.x, p.y, c.x, c.y)) { if (d < 100) mx = my = 0; if (p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x), d); } }
   if ((mx || my) && p.moved < 25) { A.stuck = (A.stuck || 0) + dt; if (A.stuck > .5) { A.stuck = -.4; A.side *= -1; const c = g.paredes.find(w => w.dura && w.by !== p && longeDe(w, p.x, p.y) < 70) || g.crates.find(c => hyp(c.x - p.x, c.y - p.y) < 70); if (c && p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x)); } } else if (A.stuck > 0) A.stuck = 0;

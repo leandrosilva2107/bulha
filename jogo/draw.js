@@ -4,9 +4,10 @@ const PAL = {
   obras: [['#f0d9b5', '#2f3d86', '#ffc41f'], ['#f0d9b5', '#7a4a2a', '#3fbf5a'], ['#ffb36b', '#3a3f5c', '#ffffff']], // camisa, calções, capacete
   lobo: [['#35607c', '#ffc531', '#ffc531'], ['#35607c', '#ff5f7e', '#ff5f7e'], ['#35607c', '#5fd08a', '#5fd08a']], // pelo, calções, calções
   arvore: [['#b0623f', '#8fc233', '#8fc233'], ['#b0623f', '#ff8a2b', '#ff8a2b'], ['#b0623f', '#ff8fc0', '#ff8fc0']], // casca, folhas, folhas
+  sombra: [['#33284a', '#ff1f3a', '#ff1f3a'], ['#33284a', '#19c3ff', '#19c3ff'], ['#33284a', '#8dff3a', '#8dff3a']], // corpo, luz, luz
   alvo: [['#ff4b3e', '#c92a24', '#fff'], ['#8f5cf0', '#6432c4', '#fff'], ['#23b8d9', '#1587a8', '#fff'], ['#ff8a1f', '#cf5f08', '#fff'], ['#ffd21f', '#e09a00', '#fff']], // parado, grande, a andar, atirador, pequeno
 };
-const SKIN = { obras: '#e9a67c', lobo: '#c9815a', arvore: '#cf7b46' };
+const SKIN = { obras: '#e9a67c', lobo: '#c9815a', arvore: '#cf7b46', sombra: '#33284a' };
 let C; // contexto atual
 const O = (w = 4) => { C.lineWidth = w; C.strokeStyle = INK; C.stroke(); };
 const E = (x, y, a, b, f, w = 4, r = 0) => { C.beginPath(); C.ellipse(x, y, a, b, r, 0, 7); if (f) { C.fillStyle = f; C.fill(); } if (w) O(w); };

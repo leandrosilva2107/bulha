@@ -23,6 +23,7 @@ const Golpes = (() => {
     obras: v => [['capacete', [PAL.obras[v.tint]?.[2] || '#e8b024'], 4.3, .9], ['farpa', ['#a9713f'], 5, .8], ['porca', ['#a9aebb'], 2.7, 1.2]],
     lobo: () => [['pelo', ['#4a7690'], 6, .2], ['pelo', ['#d9cfbd'], 5.4, .15], ['pelo', ['#345669'], 5.6, .25]],
     arvore: () => [['folha', ['#6f9a34', '#86ab42'], 4.6, .22], ['casca', ['#80533c', '#694231'], 4, 1], ['farpa', ['#9c7350'], 4.6, .9]],
+    sombra: v => [['farpa', ['#33284a', '#1c1430'], 5, .7], ['casca', ['#2a2040', '#40335c'], 3.6, .8], ['farpa', [PAL.sombra[v.tint]?.[1] || '#ff1f3a'], 3.4, .5]],
     outra: v => [['papel', ['#f2efe6'], 3.4, .4], ['farpa', [PAL[v.kind]?.[v.tint]?.[0] || '#cccccc'], 4.4, .8]],
   };
   const lascas = (v, x, y, a, n, k, abre) => { const L = (LASCAS[v.kind] || LASCAS.outra)(v), R = Math.random, s0 = R() * 3 | 0; for (let i = 0; i < n && est.length < MAX; i++) { const [f, c, r, peso] = L[(i + s0) % L.length]; est.push({ x, y, f, c: c[R() * c.length | 0], r: r * k * (.65 + R() * .55), peso, q: a + (R() - .5) * abre, v: (85 + R() * 105) * k, up: (45 + R() * 60) * k, g: R() * 6.28, gv: (R() - .5) * (peso < .5 ? 6 : 15), t: 0, d: .38 + (1 - Math.min(1, peso)) * .26 + R() * .14 }); } };

@@ -5,8 +5,8 @@ const KEY = 'bulha.v1', save = Object.assign({ med: {}, melhor: {}, xp: 0, berli
 if (save.caricas == null) { save.caricas = save.moedas ?? CFG.caricas.inicio; if (save.trofeus) save.med[save.kind] = save.trofeus; if (typeof save.melhor !== 'object') save.melhor = {}; }
 if (!CFG.personagens[save.kind]) save.kind = 'obras';
 if (save.manhas.obras === 1) { save.manhas.obras = { capacete: 1 }; } save.usa = save.usa || {}; const manhaDe = k => { const t = save.manhas[k] || {}, u = save.usa[k]; return t[u] ? u : Object.keys(t)[0] || ''; }; // manhas compradas e a que se leva para a partida
-if (save.viu2 && !save.viu3) save.kind = 'arvore'; save.viu3 = 1; if (save.viu1 && !save.viu2) save.kind = 'lobo'; save.viu2 = 1; // mostra logo a personagem nova
-if (!save.viu1) { save.viu1 = 1; save.kind = 'arvore'; }
+if (save.viu2 && !save.viu3) save.kind = 'arvore'; save.viu3 = 1; if (save.viu2 && !save.viu4) save.kind = 'sombra'; save.viu4 = 1; if (save.viu1 && !save.viu2) save.kind = 'lobo'; save.viu2 = 1; // mostra logo a personagem nova
+if (!save.viu1) { save.viu1 = 1; save.kind = 'sombra'; }
 if (save.modo !== 'treino') save.modo = 'mercado'; // só há o supermercado e o treino
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 let W, Hh, dpr, Z = 1, g = null, T = null, paused = false, endT = 0, cam = { x: 0, y: 0 }, parts = [], shake = 0, count = 0, now = 0, watching = null, perk = null, phase = 1, pts = 0;
@@ -62,7 +62,7 @@ function menu() {
 }
 const preco = v => `${ic(v[2] ? 'berlinde' : 'carica')}${v[1]}`, bolso = v => v[2] ? 'berlindes' : 'caricas';
 function gente(k = ver?.k || save.kind, t = cor(k)) {
-  ver = { k, t }; const c = CFG.personagens[k], st = [['Vida', c.vida / 300], ['Dano', (c.gasta ? c.dano / c.gasta / c.recarga : c.dano / c.cad) / 50], ['Alcance', c.alcance / 500], ['Velocidade', (c.vel - 120) / 128]], vs = CFG.visuais[k], v = vs[t], tem = temVisual(k, t), usa = save.kind === k && cor(k) === t, falta = v[1] - save[bolso(v)], m = medalhas(k), px = CFG.cinturoes[cinturao(m) + 1];
+  ver = { k, t }; const c = CFG.personagens[k], st = [['Vida', c.vida / 300], ['Dano', (c.elastico ? (c.longe[0] + c.longe[1]) / 2 / c.gasta / c.recarga : c.gasta ? c.dano / c.gasta / c.recarga : c.dano / c.cad) / 50], ['Alcance', c.alcance / 500], ['Velocidade', (c.vel - 120) / 128]], vs = CFG.visuais[k], v = vs[t], tem = temVisual(k, t), usa = save.kind === k && cor(k) === t, falta = v[1] - save[bolso(v)], m = medalhas(k), px = CFG.cinturoes[cinturao(m) + 1];
   const fotos = K.map(q => `<button data-p="${q}" aria-pressed="${q === k}">${face({ kind: q, tint: cor(q) })}<span>${CFG.personagens[q].nome}</span></button>`).join(''), caras = vs.map((w, i) => `<button data-t="${i}" aria-pressed="${i === t}">${face({ kind: k, tint: i })}<span>${w[0]}</span><small>${temVisual(k, i) ? 'É teu' : preco(w)}</small></button>`).join('');
   show(`${volta('Personagens')}<div class="duas"><div class="esq"><div class="palco"></div><button id="usar" class="grande" ${!tem && falta > 0 || usa ? 'disabled' : ''}>${usa ? 'Já escolhido' : tem ? 'Escolher' : falta > 0 ? `Faltam ${falta} ${bolso(v)}` : `Comprar por ${v[1]} ${bolso(v)}`}</button></div>
   <div class="dta"><div class="trio quatro">${fotos}</div><section class="ficha"><h2>${c.nome}<em>${c.papel}</em></h2><p class="meds">${ic('medalha')}<b>${m}</b> medalhas${fita(m)}<small>${px ? `Cinturão ${px[1]} às ${px[0]}` : 'Cinturão preto, o máximo'}</small></p><div class="barras">${st.map(([n, v]) => `<div><span>${n}</span><i><u style="width:${Math.round(Math.max(.12, Math.min(1, v)) * 100)}%"></u></i></div>`).join('')}</div>
@@ -176,7 +176,7 @@ function pontaria() {
   const me = g.me, k = Math.min(1, Math.max(0, now - segura0 - .1) / (me.c.carga || 1)); if (mouse.down) { const [x, y] = Cena.solo(mouse.x, mouse.y); return { a: Math.atan2(y - me.y, x - me.x), d: Math.min(me.c.alcance, Math.max(80, Math.hypot(x - me.x, y - me.y))), k }; }
   const l = atkP ? Math.hypot(atkP.dx, atkP.dy) : 0; return l > 16 ? { a: Math.atan2(atkP.dy, atkP.dx), d: 80 + (me.c.alcance - 80) * Math.min(1, (l - 16) / 50), k } : { a: null, k };
 }
-function larga() { if (g && g.me.alive && g.me.c.recarga && count <= 0 && ui.hidden) inp.bate = pontaria(); }
+function larga() { if (g && g.me.alive && g.me.c.recarga && count <= 0 && ui.hidden) { const b = pontaria(); if (g.me.c.elastico && mouse.down && b.k === 0) b.a = null; inp.bate = b; } }
 const at = e => { return ponto(e); };
 cv.addEventListener('pointerdown', e => {
   wake(); const p = at(e), b = btn(); try { cv.setPointerCapture(e.pointerId); } catch { }
@@ -212,6 +212,11 @@ function events() {
     const mine = e.v === g.me || e.by === g.me, s = onScr(e.p || e);
     if (e.k === 'hit' && s) shake = Math.max(shake, Golpes.golpe(e, g.me, g.ev, { som: tone, ruido: hiss }));
     else if (e.k === 'atk' && s) { const v = e.p === g.me ? 1 : .35; if (e.p.kind === 'lobo') tone(e.p.lado < 0 ? 260 : 310, 150, .08, 'sawtooth', .04 * v); else if (e.p.kind === 'obras') hiss(.16, 1500, .1 * v); else if (e.p.kind === 'arvore') { hiss(.1, 900, .12 * v); tone(420, 190, .09, 'triangle', .09 * v); } else hiss(.09, 3200, .16 * v); }
+    else if (e.k === 'estica' && s) { const v = e.p === g.me ? 1 : .35; tone(150, 520, .2, 'triangle', .13 * v); hiss(.16, 1200, .09 * v); }
+    else if (e.k === 'agarra' && s) { const v = e.p === g.me ? 1 : .35; tone(240, 90, .09, 'triangle', .2 * v); hiss(.06, 900, .16 * v); tone(420, 130, .24, 'triangle', .08 * v, .05); burst(e.x, e.y, 5, ['#33284a', '#1c1430'], 170); }
+    else if (e.k === 'chega' && s) { const v = e.p === g.me ? 1 : .35; if (e.vivo) tone(130, 48, .16, 'triangle', .26 * v); hiss(.09, 620, .16 * v); for (const l of [-1, 1]) poeira(e.p.x, e.p.y, e.p.aim + Math.PI + l * .7, 2, 80); if (v === 1 && e.vivo) shake = Math.max(shake, .06 + .08 * e.forte); }
+    else if (e.k === 'escudo' && s) { const v = e.p === g.me ? 1 : .35; tone(110, 230, .14, 'triangle', .12 * v); hiss(.12, 700, .08 * v); }
+    else if (e.k === 'escudada' && s) { const v = e.p === g.me ? 1 : .35; tone(150, 60, .15, 'triangle', .2 * v); hiss(.1, 520, .16 * v); for (const l of [-.9, -.45, 0, .45, .9]) poeira(e.p.x + Math.cos(e.p.aim + l) * 74, e.p.y + Math.sin(e.p.aim + l) * 74, e.p.aim + l, 1, 110); }
     else if (e.k === 'rasga' && s) { const v = e.p === g.me ? 1 : .35, f = e.p.lado < 0 ? 3400 : 4200; for (let i = 0; i < 3; i++) hiss(.09 + i * .03, f - i * 700, .11 * v); }
     else if (e.k === 'uivo' && s) { const v = e.p === g.me ? 1 : .45; tone(90, 60, .4, 'sawtooth', .12 * v); hiss(.3, 500, .16 * v, .1); tone(330, 640, .3, 'triangle', .16 * v, .42); tone(640, 470, .75, 'triangle', .15 * v, .7); tone(655, 480, .7, 'sine', .08 * v, .74);  }
     else if (e.k === 'desfaz' && s) { hiss(.25, 900, .2); tone(420, 180, .25, 'triangle', .1); burst(e.p.x, e.p.y, 16, ['#fff', '#f1e6d2', '#4f86a6'], 260, 60); }
@@ -266,7 +271,8 @@ function render(dt) {
   let bola = null, salto = null; if (me.c.bola && me.alive && aSegurar()) { const { a, d, k } = pontaria(); if (a != null) { bola = { a, d: chega(m, me.x, me.y, a, d), r: raioBola(me.c, k), k, espera: me.stam < 1 }; } }
   if (me.c.fera && me.alive && aSegurar() && !me.pulo && !(me.sup > 0)) { const { a, d } = pontaria(); if (a != null) salto = { a, d: pousa(g, me, a, d), r: CFG.fera.boca, espera: me.stam < 1 }; }
   const pg = me.c.garras && me.alive && aSegurar() ? pontaria().a : null;
-  Cena.desenha(dt, cam.x, cam.y, { parts, now, bola, salto, garra: pg == null ? null : { a: pg, espera: me.stam < me.c.gasta }, aim: me.c.fruta ? (me.alive && aSegurar() ? pontaria().a : null) : atkP && !me.c.recarga ? inp.aim : null, sup: sp, shake: calm ? 0 : Math.max(0, shake) });
+  let braco = null; if (me.c.elastico && me.alive && aSegurar() && !me.braco) { const { a, k } = pontaria(); if (a != null) braco = { a, l: comprido(me.c, k), espera: me.stam < me.c.gasta - .001 }; }
+  Cena.desenha(dt, cam.x, cam.y, { parts, now, bola, braco, salto, garra: pg == null ? null : { a: pg, espera: me.stam < me.c.gasta }, aim: me.c.fruta ? (me.alive && aSegurar() ? pontaria().a : null) : atkP && !me.c.recarga ? inp.aim : null, sup: sp, shake: calm ? 0 : Math.max(0, shake) });
   X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
   calor(dt);
   for (const p of g.ps) if (p.alive && onScr(p) && (p === me || visible(g, me, p))) { const some = p === me && p.c.garras && (p.atk > 0 || p.segura > 0) && Math.sin(p.aim) < -.5; if (some) X.globalAlpha = .4; bars(p); X.globalAlpha = 1; }

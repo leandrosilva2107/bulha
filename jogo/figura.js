@@ -1,7 +1,7 @@
 // Personagens esculpidas em 3D: uma malha com pele, esqueleto e movimento por cinemática inversa (dados em obras.js e lobo.js)
 const Figura = (() => {
   const b64 = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
-  const LIN = Float32Array.from({ length: 256 }, (_, i) => new THREE.Color(`rgb(${i},${i},${i})`).r), geos = {}, bases = {}, ESC = { obras: ESC_OBRAS, lobo: ESC_LOBO, lobis: ESC_LOBIS, arvore: ESC_ARVORE };
+  const LIN = Float32Array.from({ length: 256 }, (_, i) => new THREE.Color(`rgb(${i},${i},${i})`).r), geos = {}, bases = {}, ESC = { obras: ESC_OBRAS, lobo: ESC_LOBO, lobis: ESC_LOBIS, arvore: ESC_ARVORE, sombra: ESC_SOMBRA };
   // Pele do homem das obras: a escultura vinha com quase todos os pontos presos a um só osso, e cada peça rodava sozinha, como um boneco de encaixar.
   // Aqui cada ponto reparte-se pelos ossos vizinhos conforme o sítio: a cintura, os ombros, os cotovelos, os pulsos, as ancas e os joelhos dobram como um corpo só
   function pele(E, P, J, W) {
@@ -43,34 +43,51 @@ const Figura = (() => {
   // clarão de quem leva: coral na personagem de quem joga, branco leve nas outras; apaga-se depressa
   const levou = (b, q) => { b.mat.clarao.value = q.hurt > 0 ? Math.min(1, q.hurt / .15) * (q.eu ? .62 : .42) : 0; if (q.eu) b.mat.corClarao.setRGB(1, .36, .27); else b.mat.corClarao.setRGB(1, 1, 1); };
   // luz calculada ponto a ponto: passa devagar da luz para a sombra, sem degraus, e a sombra fica na cor da própria peça. O detalhe (pelo, casca, tecido) é feito aqui, na pose de origem, por isso acompanha o corpo
-  const LUZ = new V3(-.42, .72, .55).normalize(), TIPO = { obras: 0, lobo: 1, lobis: 1, arvore: 2 };
+  const LUZ = new V3(-.42, .72, .55).normalize(), LUZ3 = new V3(-.78, .62, .3).normalize(), TIPO = { obras: 0, lobo: 1, lobis: 1, arvore: 2, sombra: 3 };
+  // braço de borracha: enquanto estica, cada ponto do braço vai para uma curva lisa entre o ombro (uS0) e o pulso (uS1), em vez de dobrar só nos ossos. uSp = [lado, quanto, onda, fase]; uSf = grossura
+  function borracha(m, U) {
+    const antes = m.onBeforeCompile, ch = m.customProgramCacheKey(); m.onBeforeCompile = s => { antes(s); Object.assign(s.uniforms, U); const n = ESC.sombra.ossos.map(o => o[0]); s.vertexShader = `#define BD ${n.indexOf('bracoD')}.\n#define BE ${n.indexOf('bracoE')}.\nuniform vec3 uS0, uS1, uSY, uSZ; uniform vec4 uSp; uniform float uSf;
+      void borracha(inout vec3 p, vec3 o) { float i0 = uSp.x < 0. ? BD : BE, m = 0.; for (int i = 0; i < 4; i++) if (skinIndex[i] >= i0 && skinIndex[i] < i0 + 6.) m += skinWeight[i]; float s = (o.x * uSp.x - 21.) / 42.; if (uSp.y < .001 || m < .01 || s < -.2 || s >= 1.) return; float k = smoothstep(-.12, .1, s) * uSp.y * m, e = sin(3.1416 * clamp(s, 0., 1.)), g = uSf + (1. - uSf) * (1. - smoothstep(0., .22, s)) + (1.12 - uSf) * smoothstep(.72, 1., s);
+        vec3 q = mix(uS0, uS1, s) + uSY * (sin(s * 7. - uSp.w) * uSp.z * e + (o.y - 115.5) * g) + uSZ * (cos(s * 5.5 - uSp.w * .8) * uSp.z * .8 * e + o.z * g); p = mix(p, q, k); }\n` + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nborracha(transformed, position);'); }; m.customProgramCacheKey = () => ch + 'b'; return m;
+  }
+  // massa preta do aparecimento (só no lobby): uB = [cabeça e tronco, pernas, balanço, força do gancho]. Com 1, o corpo é um monte liso; ao descer para 0, sai dele a forma verdadeira
+  const GOSMA = `uniform vec4 uB; varying float vG;
+    float raio(float y) { y *= .861; return 8. + 40. * exp(-y * .030) + 15. * exp(-pow((y - 88.) / 20., 2.)) + 5. * exp(-pow((y - 118.) / 13., 2.)) - 6. * smoothstep(118., 136., y); }
+    void gosma(inout vec3 p, inout vec3 n) { float y = clamp(p.y, 0., 158.), k = mix(uB.y, uB.x, smoothstep(67., 95., p.y)); vG = k; if (k < .002) return; float l = length(p.xz) + .001; vec2 d = p.xz / l; float a = atan(d.y, d.x), r = raio(y) * (1. + .05 * sin(a * 3. + uB.z * 3. + y * .05)) * (1. - uB.w * smoothstep(30., 120., y) * .72), topo = y / 158.;
+      vec2 c = vec2(sin(topo * 2.6 + sin(uB.z) * .4) * topo * 26., 0.) * uB.w; vec3 q = vec3(d * min(r * .8, l * 3. + r * .45) + c, p.y - uB.w * smoothstep(.72, 1., topo) * 26.); q = q.xzy; float s = (raio(y + 2.) - raio(y - 2.)) / 4.; p = mix(p, q, k); n = normalize(mix(normalize(n), normalMatrix * normalize(vec3(d.x, -s, d.y)), k)); }\n`;
   function material(kind) {
-    const m = zonar(new THREE.MeshBasicMaterial({ vertexColors: true })), z = m.onBeforeCompile, f = { value: 0 }, fc = { value: new THREE.Color(1, 1, 1) }, tipo = TIPO[kind] ?? 0;
-    m.onBeforeCompile = s => { z(s); s.uniforms.uF = f; s.uniforms.uC = fc; s.uniforms.uL = { value: LUZ };
+    const m = zonar(new THREE.MeshBasicMaterial({ vertexColors: true })), z = m.onBeforeCompile, f = { value: 0 }, fc = { value: new THREE.Color(1, 1, 1) }, uG = { value: 1 }, uB = { value: new THREE.Vector4(0, 0, 0, 0) }, tipo = TIPO[kind] ?? 0;
+    m.onBeforeCompile = s => { z(s); s.uniforms.uF = f; if (tipo === 3) { s.uniforms.uG = uG; s.uniforms.uB = uB; } s.uniforms.uC = fc; s.uniforms.uL = { value: tipo === 3 ? LUZ3 : LUZ };
       s.vertexShader = 'attribute vec2 mt; varying vec2 vMt; varying vec3 vN, vP, vO;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvMt = mt; vN = transformedNormal; vP = mvPosition.xyz; vO = position;');
-      s.fragmentShader = `uniform float uF; uniform vec3 uL, uC; varying vec2 vMt; varying vec3 vN, vP, vO;
+      if (tipo === 3) s.vertexShader = GOSMA + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ngosma(transformed, transformedNormal);');
+      s.fragmentShader = `${tipo === 3 ? 'uniform float uG; uniform vec4 uB; varying float vG;' : ''} uniform float uF; uniform vec3 uL, uC; varying vec2 vMt; varying vec3 vN, vP, vO;
         float hs(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
         float ru(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 u = vec2(0., 1.); return mix(mix(mix(hs(i), hs(i + u.yxx), f.x), mix(hs(i + u.xyx), hs(i + u.yyx), f.x), f.y), mix(mix(hs(i + u.xxy), hs(i + u.yxy), f.x), mix(hs(i + u.xyy), hs(i + u.yyy), f.x), f.y), f.z); }
         ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         { vec3 n = normalize(vN), l = normalize((viewMatrix * vec4(uL, 0.)).xyz), e = normalize(-vP), cima = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); vec3 c = diffuseColor.rgb; float px = length(fwidth(vO)), perto = smoothstep(2.6, .7, px), bac = 1. - smoothstep(.25, .5, vMt.x), g = 0.;
           ${tipo === 1 ? `float pelo = bac * clamp(max(smoothstep(-.005, .03, c.b - c.r), smoothstep(.35, .55, c.b)), 0., 1.), br = smoothstep(17., 25., abs(vO.x)) * smoothstep(48., 56., vO.y); vec3 w = vO + sin(vO.yzx * .31 + vO.zxy * .17) * 2.6, q = mix(w * vec3(.7, .24, .7), w * vec3(.24, .7, .7), br); g = (ru(q) * .7 + ru(q * 1.9 + 7.) * .3 - .5) * pelo * perto; c *= 1. + g * .5;`
           : tipo === 2 ? `float casca = bac * smoothstep(.02, .1, c.r - c.g); vec3 q = vec3(vO.x * .5, vO.y * .09, vO.z * .5); g = (ru(q) * .62 + ru(q * 2.4 + 3.) * .38 - .5) * casca * perto; c *= 1. + g * .7;`
+          : tipo === 3 ? `float luz = (1. - vG) * smoothstep(.22, .45, c.r - max(c.g, c.b * .9)); c = mix(c, vec3(.012, .008, .022), vG); g = (ru(vO * .5) - .5) * .5 * perto; c *= 1. + g * .16;`
           : `g = (ru(vO * .9) * .5 + ru(vO * 2.1 + 5.) * .5 - .5) * bac * perto; c *= 1. + g * .2;`}
           float d = dot(n, l) + g * .22, ao = smoothstep(.0, .8, vMt.y), h = .5 + .5 * dot(n, cima), t = smoothstep(-.45, .85, d - (1. - ao) * .25);
           vec3 sombra = c * mix(vec3(.40, .37, .46), vec3(.66, .63, .72), h), r = mix(sombra, c * 1.1, t) * mix(vec3(.66, .60, .64), vec3(1.), ao);
           float b = max(0., dot(n, normalize(l + e))); r += mix(c, vec3(1.), .6) * vMt.x * (pow(b, 60.) * .42 + pow(b, 12.) * .1) * ao;
-          float k = pow(1. - max(0., dot(n, e)), 3.) * h; r += (c * .5 + vec3(.05, .06, .08)) * k * .5 * ao; diffuseColor.rgb = r; }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uC, uF);'); };
-    m.customProgramCacheKey = () => 'esc' + tipo; m.clarao = f; m.corClarao = fc.value; return m;
+          float k = pow(1. - max(0., dot(n, e)), 3.) * h; r += (c * .5 + vec3(.05, .06, .08)) * k * .5 * ao; ${tipo === 3 ? `// corpo escuro: o volume vem de um lado claro e outro quase preto, de uma luz fria por trás e do clarão vermelho da gema no peito e no queixo
+          float df = dot(n, l) + g * .1, t3 = smoothstep(-.05, .95, df), bri = max(0., dot(n, normalize(l + e))), esg = pow(1. - max(0., dot(n, e)), 2.), tras = smoothstep(-.15, .75, dot(n, normalize((viewMatrix * vec4(.62, .38, -.68, 0.)).xyz)));
+          r = mix(c * vec3(.2, .18, .28), c * vec3(3.1, 2.7, 3.2) + vec3(.012, .008, .02), t3 * mix(.45, 1., t3)) * mix(.3, 1., ao); r += c * h * .16 * ao; r += vec3(.26, .17, .42) * esg * tras * 1.1 * ao; r += vec3(.55, .48, .7) * (pow(bri, 11.) * .075 + vG * (pow(bri, 26.) * .7 + pow(bri, 5.) * .07)) * ao;
+          vec3 gv = vec3(0., 109.5, 20.) - vO; float cl = exp(-length(gv) / 11.) + .55 * exp(-length(vec3(6.2, 144., 16.) - vec3(abs(vO.x), vO.yz)) / 4.5); r += vec3(.85, .03, .06) * cl * .12 * ao * uG * (1. - vG);
+          vec3 q = mix(c, c * (1. + .35 * smoothstep(-.2, .9, d)), .8) * uG + vec3(.35, .05, .08) * max(0., uG - 1.); r = mix(r, mix(c * .12, q, clamp(uG * 1.3, 0., 1.)), luz * (1. - vG));` : ''} diffuseColor.rgb = r; }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uC, uF);'); };
+    m.customProgramCacheKey = () => 'esc' + tipo; m.clarao = f; m.corClarao = fc.value; m.brilho = uG; m.gosma = uB.value; if (tipo === 3) borracha(m, m.fio = { uS0: { value: new V3() }, uS1: { value: new V3() }, uSY: { value: new V3() }, uSZ: { value: new V3() }, uSp: { value: new THREE.Vector4(1, 0, 0, 0) }, uSf: { value: 1 } }); return m;
   }
   // linha muito fina à volta, na cor da própria peça mas mais escura: separa a personagem do chão sem pesar. Um pouco recuada, para não furar a peça do lado
-  const TRACO = zonar(new THREE.MeshBasicMaterial({ color: '#756b7c', vertexColors: true, side: THREE.BackSide }), .55), zt = TRACO.onBeforeCompile; TRACO.onBeforeCompile = s => { zt(s); s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 rc = projectionMatrix * vec4(mvPosition.xyz - vec3(0., 0., 2.4), 1.); gl_Position.z = rc.z / rc.w * gl_Position.w;'); }; TRACO.customProgramCacheKey = () => 'traco';
+  const TRACO = linha(); function linha() { const TRACO = zonar(new THREE.MeshBasicMaterial({ color: '#756b7c', vertexColors: true, side: THREE.BackSide }), .55), zt = TRACO.onBeforeCompile; TRACO.onBeforeCompile = s => { zt(s); s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 rc = projectionMatrix * vec4(mvPosition.xyz - vec3(0., 0., 2.4), 1.); gl_Position.z = rc.z / rc.w * gl_Position.w;'); }; TRACO.customProgramCacheKey = () => 'traco'; return TRACO; }
   function cria(kind, tint, cinto) {
     const E = ESC[kind], b = new THREE.Group(), giro = new THREE.Group(), tr = new THREE.Group(), O = {}, L = []; b.add(giro); giro.add(tr); const mat = material(kind);
     for (const [n, pai, x, y, z] of E.ossos) { const o = O[n] = new THREE.Bone(); o.at = new V3(x, y, z); if (pai >= 0) { o.position.copy(o.at).sub(L[pai].at); L[pai].add(o); } else { o.position.copy(o.at); tr.add(o); } o.p0 = o.position.clone(); L.push(o); }
     tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint); // o esqueleto nasce na origem
-    for (const m of [mat, TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; tr.add(s); s.bind(esq, new THREE.Matrix4()); }
-    if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .66 : kind === 'arvore' ? .7 : .58); c.position.y = kind === 'arvore' ? 9 : 5; } O.anca.add(c); }
-    return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
+    for (const m of kind === 'sombra' ? [mat] : [mat, TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; tr.add(s); s.bind(esq, new THREE.Matrix4()); }
+    if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .66 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
+    return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : kind === 'sombra' ? { cab: 124, esc: .86, mag: .92 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
   }
   const fitas = {}, fitaCinto = cor => fitas[cor] ||= new Obra().add(new THREE.TorusGeometry(27.6, 2, 8, 36), cor, 0, 0, 0, { r: [1.5708, 0, 0], s: [1, .82, 1.7], ao: 0 }).add(ovo(8, 7.5, 5), cor, 12, 0, 22, { ao: 0 }).add(ovo(5, 14, 3), cor, 9, -7, 23, { r: [0, 0, -.35], ao: 0 }).add(ovo(5, 14, 3), cor, 15, -7, 22.5, { r: [0, 0, .35], ao: 0 }).geo();
 
@@ -235,6 +252,103 @@ const Figura = (() => {
     const pisca = q.triste ? .7 : (t % 3.7) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.8 + (q.festa ? 3.2 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.4 : 0) + (q.triste ? -.75 : 0) + raiva * .14); } if (FE) O.cabeca.scale.setScalar(1.16), O.boca.rotation.x = boca - .28; else O.boca.scale.set(1 + raiva * .25, 1 + raiva * .7 + (q.festa ? .5 : 0), 1);
     levou(b, q); if (q.sup > 0 && b.mat.sup > b.mat.clarao.value) { b.mat.corClarao.setRGB(1, .97, .84); b.mat.clarao.value = b.mat.sup; }
   }
+  // braços elásticos: corpo mole e esguio. Parado respira e ondula; corre inclinado, a passo largo, com as mãos enormes atrasadas em relação ao corpo
+  // q.braco = { a, d, fase, L, t } enquanto o braço estica; q.escudo e q.chega vão de 0 a 1
+  function direito(O) { for (const l of ['D', 'E']) for (const n of ['braco', 'bm', 'ante', 'am', 'mao']) { const o = O[n + l]; o.position.copy(o.p0); o.scale.set(1, 1, 1); if (n[1] === 'm') o.quaternion.identity(); } }
+  function animaSombra(b, q, dt) {
+    const O = b.O, t = q.t, dm = Math.min(dt, 1), K = 1.05, ST = .3, fa = q.walk * K, s = Math.sin(fa), chega = (v, x, r) => v + (x - v) * (1 - Math.exp(-r * dm)), rumo = q.mv && q.dir !== undefined ? Math.atan2(Math.sin(q.a - q.dir), Math.cos(q.a - q.dir)) : 0, cr = Math.cos(rumo), sr = Math.sin(rumo); direito(O);
+    const br = q.braco, puxa = br && br.fase === 'puxa', R = b.corre = chega(b.corre ?? 0, q.mv && !br ? 1 : 0, 12), G = b.mira = chega(b.mira ?? 0, q.segura > 0 ? 1 : 0, 13), P0 = 1 - R, resp = Math.sin(t * 2), on = f => Math.sin(fa - f) * R, La = 1, Lc = -1, // La: o braço que estica; Lc: a mão que apoia no chão
+      Q = b.agacha = chega(b.agacha ?? 0, (q.mv || q.segura > 0 || br && !puxa) && !(q.escudo > 0) && !q.festa && !q.triste ? 1 : 0, 11), cic = fa / 6.2832, ond = f => Math.cos((cic - f) * 6.2832) * R;
+    b.giro.position.set(0, 0, 0); b.tr.position.set(0, 0, 0); b.tr.rotation.set(0, 0, 0); b.tr.scale.set(1, 1, 1); b.mat.gosma.set(0, 0, 0, 0);
+    const curva1 = Math.max(-1, Math.min(1, Math.atan2(Math.sin(b.ry - (b.ry0 ?? b.ry)), Math.cos(b.ry - (b.ry0 ?? b.ry))) / Math.max(dt, .008) / 9)); b.ry0 = b.ry; b.vira = chega(b.vira ?? 0, curva1, 9);
+    // predador: anca baixa, peito quase deitado. O corpo cai para a mão que pousa (ponto .5 do ciclo) e as pernas empurram-no a seguir
+    const N = 1 - Q; let hx = N * Math.sin(t * .95) * 1.6 + ond(.55) * -3, hy = N * (-7 + resp * .4) + Q * (-34 + resp * .5 * P0) + ond(.02) * 3.2 + R * Math.cos(fa * 2 + .5) * 1.6, hz = N * -3 + Q * -15 - ond(.35) * 2, inc = N * .1 + Q * .9 + ond(.5) * .07, ry = on(0) * .12, rz = N * Math.sin(t * .95) * -.02 + ond(.55) * .07 - b.vira * .2 * R, px = N * (.17 + resp * .018) + Q * (.36 + resp * .012 * P0) + ond(.6) * .06, py = ond(.47) * .3, pz = N * Math.sin(t * .95 + .7) * .03,
+      cx = -.02 - Q * .06 + ond(.62) * .05, cy = P0 * N * Math.sin(t * .6) * .16, cz = N * Math.sin(t * .95 + 1.3) * .045 + ond(.65) * -.05, ar = 0, brilho = 1 + .12 * Math.sin(t * 2.4) + G * .5, mole = [0, 0];
+    // mãos no espaço do peito: [pulso, dedos, costas da mão, cotovelo]
+    const M = {}; for (const L of [-1, 1]) {
+      const a = Math.sin(t * .95 + (L < 0 ? .9 : 2)), w = ond(.1) * 7;
+      // de pé: braços caídos. Agachado: o braço livre vai para trás e para fora, com as garras abertas
+      M[L] = [mis([L * (37 + a * .8), -19 + a * .9, 9], [L * (39 + w * .3), -13 + w * .5, -7 - w * .8], Q), mis([L * .1, -1, .1 + a * .05], [L * .5, -.55, -.65 - w * .02], Q), mis([L * .5, .1, .85], [L * .6, .8, -.1], Q), mis([L, .05, -.35], [L, .35, -.5], Q)];
+    }
+    // mão de apoio, em coordenadas do chão: pousa à frente aberta, fica parada enquanto o corpo passa por cima, e volta por um arco baixo
+    let apoio = Q, chaoM; {
+      const STm = .17, c = ((cic - .45) % 1 + 1) % 1, Zm = STm * Math.PI * 32.9 / K, v = -2 * Zm * (1 - STm) / STm; let z, y = 0, sol = 0; if (c < STm) { const m = c / STm; z = Zm - 2 * Zm * m; sol = m; } else { const m = (c - STm) / (1 - STm), m2 = m * m, m3 = m2 * m; z = -Zm * (2 * m3 - 3 * m2 + 1) + v * .45 * (m3 - 2 * m2 + m) + Zm * (3 * m2 - 2 * m3) + v * .45 * (m3 - m2); y = Math.sin(Math.PI * m) ** 1.1 * 21; sol = m < .5 ? 1 : 1 - S((m - .5) / .45); }
+      const e = S(sol) * R; chaoM = [[Lc * 26 + sr * z * R, 20 + (y + e * 5) * R, 25 + cr * z * R], [Lc * .12, -.42 - e * .4 - y * .012 * R, .9 - e * .35], [Lc * .1, .9, .42 + e * .35], [Lc, .25, -.55]];
+    }
+    const dobraM = { '-1': .16 + .07 * Math.sin(t * 1.3) + Q * -.06, 1: .2 + .07 * Math.sin(t * 1.3 + 1.4) + Q * .16 };
+    // passada larga: o pé assente recua à velocidade do corpo; no ar o joelho sobe e o pé pesado passa para a frente
+    const pes = {}, Z = ST * Math.PI * 32.9 / K; for (const L of [-1, 1]) {
+      const a = (((fa / 6.2832 + (L < 0 ? 0 : .5)) % 1) + 1) % 1; let z, y, i; if (a < ST) { const m = a / ST; z = Z - 2 * Z * m; i = m < .25 ? -.3 * (1 - m * 4) : m > .45 ? S((m - .45) / .55) * .75 : 0; y = i > 0 ? i * 10 : 0; } else { const m = (a - ST) / (1 - ST); z = -Z + 2 * Z * S(m) - Math.sin(m * 6.2832) * 6; y = Math.sin(m * Math.PI) ** .9 * 19 + 7.5 * (1 - m) ** 2; i = .75 * (1 - S(m)) + .55 * Math.sin(m * Math.PI) - .3 * S(m); }
+      pes[L] = [L * (19.5 + Q * 3 - R * 7) + sr * z * R, 12 + y * R, -2 + R * cr * z + P0 * (L === Lc ? -5 - Q * 12 : 4 + Q * 5), i * R * cr, L * (.12 - .08 * R)];
+    }
+    const leva = (o, i, v, k) => { o[i] = Array.isArray(o[i]) ? mis(o[i], v, k) : o[i] + (v - o[i]) * k; }, mete = (L, m, k) => { for (let i = 0; i < 4; i++) leva(M[L], i, m[i], k); };
+    if (G > .001) { // aponta: a mão de apoio fica no chão e o braço que vai sair abre-se todo para o lado, a recuar como uma fisga enquanto o traço cresce
+      const T = lim(q.forca || 0), tr = Math.sin(t * 9) * .5 * T; py += (.12 + .2 * T) * G; mete(La, [[La * (57 + tr), 12 + 5 * T, 6 - 20 * T], [La * .95, .22, .25 - .3 * T], [La * -.2, .95, -.15], [La * .2, .5, -.9]], G); dobraM[La] = dobraM[La] * (1 - G) + (.08 - .22 * T) * G;
+    }
+    const th = br ? Math.atan2(Math.sin(1.5708 - br.a - b.ry), Math.cos(1.5708 - br.a - b.ry)) : 0;
+    if (br) {
+      if (!puxa) { // lança: o corpo todo atira o ombro para a frente e aguenta o peso do braço
+        const v = br.fase === 'volta' ? 1 - S(br.t / .22) * .75 : S(br.t / .07); py = py * (1 - v) + -La * .62 * v; ry = ry * (1 - v) - La * .2 * v; hz += 6 * v; inc -= .16 * Q * v; cy *= 1 - v; cz *= 1 - v;
+        mete(La, [[La * 19, 17, 41], [0, .05, 1], [La * .15, 1, 0], [La, -.6, 0]], v); dobraM[La] = br.fase === 'vai' ? -.12 : .5;
+        pes[-La] = mis(pes[-La], [-La * 21, 12, 8, 0, -La * -.1], v); pes[La] = mis(pes[La], [La * 20, 16, -28, .4, La * .3], v);
+      } else { // puxado: o corpo estica-se atrás do braço, quase deitado, com as pernas a reboque
+        const v = S(br.t / .09); apoio *= 1 - v; const o = Math.sin(br.t * 26) * .12; ar = 13 * v; py = py * (1 - v) - La * .45 * v; ry *= 1 - v; inc = inc * (1 - v) + .92 * v; px = px * (1 - v) + .16 * v; hy = hy * (1 - v) - 13 * v; hz = hz * (1 - v) - 16 * v; cx -= .1 * v; cy *= 1 - v; rz *= 1 - v;
+        mete(La, [[La * 19, 24, 38], [0, .3, 1], [La * .15, 1, -.3], [La, -.6, 0]], v); mete(-La, [[-La * 37, 6, -23], [-La * .5, .1, -.9], [-La * .7, .8, .1], [-La, 0, -1]], v); dobraM[La] = .8; dobraM[-La] = .7;
+        for (const L of [-1, 1]) pes[L] = mis(pes[L], [L * 9, 32 + L * La * 4, -68 + L * La * 7, 1.15 + o * L, 0], v); b.tr.scale.z = 1 + .1 * v;
+      }
+    }
+    if (q.chega > 0) { // chega: aterra com os pés à frente e a outra mão entra em arco, com o peso todo
+      apoio *= S((q.chega - .5) / .5); const u = q.chega, c = S(u / .3), B = 1 - S((u - .5) / .5), L = -La; ar = 8 * (1 - S(u / .28)); inc = inc * (1 - B) + (.92 - .5 * S(u / .5)) * B; px = px * (1 - B) + (.16 + .3 * c) * B; hy = hy * (1 - B) + (-13 - 7 * Math.sin(Math.PI * lim(u / .8))) * B; hz = hz * (1 - B) + (-16 + 12 * c) * B; py = py * (1 - B) + (-La * .45 + La * 1.05 * c) * B; cy *= 1 - B; ry *= 1 - B;
+      const w = -1.9 + 2.9 * c; mete(L, [[L * (22 - 20 * c + 14 * Math.sin(Math.PI * c)), 20 + 8 * Math.sin(Math.PI * c) - 14 * c, -20 + 58 * c], [L * (.3 - .9 * c), .2 - .5 * c, -.6 + 1.6 * c], [L * .8, .6, .2], [L, .3, -.4]], B); mete(La, [[La * 30, 4, 22 - 30 * c], [La * .2, -.2, .9], [La * .5, .8, 0], [La, -.2, -.6]], B); dobraM[L] = .7 - .3 * c;
+      for (const l of [-1, 1]) pes[l] = mis(pes[l], [l * 16, 12 + 13 * (1 - S(u / .22)), l === La ? -16 : 15 - 40 * (1 - S(u / .22)), .3 * (1 - c), l * .15], B);
+    }
+    // escudo: os braços abrem, varrem para a frente e juntam-se; a massa das mãos abre-se numa cúpula, empurra e volta a derreter para dentro delas
+    { const u = q.escudo || 0, e = O.escudo; if (u > 0) {
+      const V = S(u / .1) * (1 - S((u - .72) / .28)); apoio *= 1 - V; const jn = S((u - .06) / .2), emp = S((u - .16) / .16) - .35 * S((u - .45) / .3), B = 1 - V; inc = inc * B + (-.06 + .42 * emp) * V; px = px * B + (-.14 + .3 * emp) * V; hy = hy * B + (-5 - 7 * emp) * V; hz = hz * B + (-7 + 17 * emp) * V; py *= B; ry *= B; cx = cx * B - .08 * V; cy *= B;
+      for (const L of [-1, 1]) { mete(L, [mis([L * 44, 12, -4], [L * 11, 0, 27], jn), mis([L, .2, .2], [L * -.12, 1, -.35], jn), mis([0, 1, -.3], [L * .25, .1, -1], jn), [L, -.1, -.5]], V); dobraM[L] = .1 + .4 * jn; pes[L] = mis(pes[L], L > 0 ? [17, 12, 14, 0, .1] : [-17, 14, -20, .2, -.25], V); }
+      const n = S((u - .14) / .17), m = S((u - .58) / .3), k = 1.12 * n * (1 + .13 * Math.sin(lim((u - .24) / .3) * Math.PI * 2) * (1 - lim((u - .24) / .3))) * (1 - m); e.scale.set(Math.max(.001, k * (1 - .25 * m)), Math.max(.001, k * (1 + .1 * Math.sin(m * Math.PI))), Math.max(.001, k)); e.position.set(0, 78 + 4 * n + 4 * m, 36 + 24 * S((u - .16) / .16) - 24 * m + hz * .5); e.rotation.set(.12 - .16 * emp, 0, 0); brilho += 1.1 * n * (1 - m);
+    } else e.scale.set(.001, .001, .001); }
+    if (q.pulinho > 0) { const v = Math.sin(Math.PI * lim(q.pulinho)); inc += .2 * v; hy -= 4 * v; for (const L of [-1, 1]) { M[L][0][1] += 12 * v; M[L][0][0] += L * 5 * v; pes[L][1] += (L < 0 ? 20 : 12) * v; pes[L][2] += (L < 0 ? 8 : -12) * v; pes[L][3] += (L < 0 ? .1 : .7) * v; } }
+    if (q.pulinho > 0 || q.voo > 0 || q.festa || q.triste) apoio = 0;
+    if (q.festa) { const h = Math.abs(Math.sin(t * 4.6)), g = Math.sin(t * 9.2); ar = h * 16; hy = -7 + h * 5; inc = -.06; px = -.12; cx = -.14; cz = Math.sin(t * 4.6) * .16; rz = Math.sin(t * 4.6) * .08; for (const L of [-1, 1]) { M[L] = [[L * (36 + g), 40 + g * L * 3, 6], [L * .25, 1, .1], [L * .5, .2, -1], [L, -.6, -.2]]; dobraM[L] = .1 + .5 * h; pes[L][1] = 12 + ar + h * 3; pes[L][2] = -2 - h * 7 * L; pes[L][3] = h * .6; } brilho = 1.6; }
+    if (q.triste) { inc = .2; px = .34; cx = .36; cy = Math.sin(t * 1.3) * .16; hy = -6; brilho = .35; for (const L of [-1, 1]) M[L] = [[L * 27, -22, 12], [0, -1, .1], [L * .7, .1, .7], [L, 0, -.4]]; }
+    if (q.hurt > 0 && !br && !(q.escudo > 0) && !(q.chega > 0)) { const h = Math.min(1, q.hurt / .15); inc -= h * .22; px -= h * .12; hy -= h * 4; cx -= h * .22; hz -= h * 5; for (const L of [-1, 1]) { M[L][0][2] += h * 11; M[L][0][0] += L * h * 4; } }
+    if (q.voo > 0) { const v = Math.sin(q.voo / .4 * Math.PI); ar += v * 46; b.tr.rotation.z = v * .35; for (const L of [-1, 1]) { pes[L][1] += v * 50; pes[L][3] += v * .5; M[L][0][1] += v * 16; } }
+    if (q.lobby) { const l = q.lobby; cx += l.cx; cy += l.cy; cz += l.cz; hy += l.hy; px += l.px; py += l.py; brilho *= l.luz; } b.mat.brilho.value = Math.max(0, brilho);
+    const A = O.anca, P = O.peito, C = O.cabeca; A.position.set(hx, A.p0.y + hy + ar, hz); A.rotation.set(inc, ry - (b.torce || 0) * .35, rz); P.rotation.set(px, py - (b.torce || 0) * .65, pz - rz * 1.4); const sq = 1 + P0 * resp * .012; P.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); rel(A); rel(P, A);
+    for (const L of [-1, 1]) { const l = L < 0 ? 'D' : 'E'; if (L === Lc && apoio > .001) { const m = M[L], e = P.rel, d3 = a => new V3(...a).normalize().transformDirection(e).toArray(); mao(O, L, mis(new V3(...m[0]).applyMatrix4(e).toArray(), chaoM[0], apoio), mis(d3(m[1]), chaoM[1], apoio), mis(d3(m[2]), chaoM[2], apoio), mis(d3(m[3]), chaoM[3], apoio), true); } else mao(O, L, ...M[L], false); O['dedos' + l].rotation.z = -L * dobraM[L]; pe(O, L, ...pes[L]); }
+    { // a cabeça orienta-se pelo chão e não pelo tronco: assim, por mais que ele se incline ou torça, olha sempre a direito para onde deve
+      q3.setFromEuler(eq.set(cx + (inc + px) * .12 - (q.cima ? .3 : 0), cy - (b.olha || 0) - (b.torce || 0) + ry * .3 + py * .15, cz, 'YXZ')); q1.setFromRotationMatrix(mm.extractRotation(P.rel)).invert(); C.quaternion.copy(q1.multiply(q3)); }
+    // lenço: ondula sozinho e vai para trás com a velocidade; mola nas subidas e descidas
+    const m = b.mola, y = A.position.y, d = Math.min(dt, .05); if (m.ant === null || dt > .2) m.y = m.v = 0; else { m.v += (m.ant - y) * 8 - m.y * 170 * d - m.v * 10 * d; m.y += m.v * d; } m.ant = y; const o = Math.max(-4, Math.min(5, m.y)), vt = b.vento = chega(b.vento ?? 0, puxa ? 1.3 : q.mv ? 1 : 0, 6), on2 = f => Math.sin(t * (3 + vt * 6) - f) * (.09 + vt * .1);
+    O.fita1.rotation.set(0, .1 + vt * .55 + on2(0) * .6, o * .05 + .05 + on2(.5) * .5, 'YXZ'); O.fita2.rotation.set(on2(1) * .5, vt * .4 + on2(1.1), o * .07 - .06 + on2(1.6)); O.fita3.rotation.set(on2(2) * .6, vt * .25 + on2(2.2) * 1.5, o * .09 - .1 + on2(2.7) * 1.4);
+    O.gema.scale.setScalar(1 + .05 * Math.sin(t * 2.4) + .12 * G); const pis = q.triste ? .5 : (t % 4.4) < .14 ? Math.abs((t % 4.4) / .07 - 1) : 1; O.olhoD.scale.set(1, Math.max(.05, pis), 1); O.olhoE.scale.set(1, Math.max(.05, pis), 1);
+    levou(b, q);
+  }
+  // aparecimento, tirado do GIF do Jorge: poça, monte com um gancho, vulto alto, acendem-se os olhos e a gema, as pernas separam-se, a cabeça sacode-se e ele estica-se a olhar para o lado. T em segundos
+  const NASCE = 3.8;
+  function nasce(b, q, T, dt) {
+    const c = (...K) => curva(T, K), luz = T < 1.62 ? 0 : c([1.62, 0], [1.74, 1.5], [1.8, .5], [1.95, 1.7], [2.4, 1]), sac = S((T - 2.55) / .1) * (1 - S((T - 2.95) / .15));
+    anima(b, { ...q, atk: 0, hurt: 0, festa: false, lobby: { luz, cx: c([2, .1], [2.3, .42], [2.75, .46], [3.05, -.16], [3.45, -.14], [3.8, 0]), cy: Math.sin((T - 2.55) * 30) * .3 * sac + c([2.9, 0], [3.12, .62], [3.45, .6], [3.8, 0]), cz: Math.sin((T - 2.55) * 30 + 1) * .1 * sac, hy: c([1.8, -5], [2.4, -4], [2.75, -5], [3.1, 1.4], [3.45, 1.2], [3.8, 0]), px: c([1.8, .16], [2.7, .14], [3.08, -.14], [3.45, -.12], [3.8, 0]), py: c([2.9, 0], [3.15, .16], [3.45, .15], [3.8, 0]) } }, dt);
+    const { sx, sy } = massa(T); b.tr.scale.set(sx, sy, sx);
+    b.mat.gosma.set(1 - S((T - 1.28) / .4), 1 - S((T - 1.6) / .4), T * 4.4, 0);
+  }
+  const raio = Y => raio0(Y * .861), raio0 = y => 8 + 40 * Math.exp(-y * .03) + 15 * Math.exp(-(((y - 88) / 20) ** 2)) + 5 * Math.exp(-(((y - 118) / 13) ** 2)) - 6 * S((y - 118) / 18);
+  function massa(T) {
+    const c = (...K) => curva(T, K), sy = c([0, .015], [.28, .06], [.4, .07], [.72, .36], [.86, .33], [1.22, .66], [1.32, .64], [1.66, 1.05], [1.85, .975], [2.05, 1]), sx = c([0, .5], [.3, 1.18], [.7, 1], [1.2, .98], [1.62, .93], [1.85, 1.03], [2.05, 1]); return { sx, sy };
+  }
+  // depois de ligar os movimentos: o braço que está a esticar vai mesmo até onde as regras dizem que está a mão. A massa é a mesma, por isso afina com a distância, e ondula como borracha
+  const w1 = new V3(), w2 = new V3(), w3 = new V3(), bX = new V3(), bY = new V3(), bZ = new V3();
+  function estica(b, q) {
+    const O = b.O, br = q.braco; b.mat.fio.uSp.value.y = 0; if (!br) return; const L = br.L, l = L < 0 ? 'D' : 'E', B = O['braco' + l], A = O['ante' + l], bm = O['bm' + l], am = O['am' + l], H = O['mao' + l], e = b.scale.x || 1, th = Math.atan2(Math.sin(1.5708 - br.a - b.ry), Math.cos(1.5708 - br.a - b.ry)), D = br.d / e - 15;
+    O.anca.updateMatrix(); O.peito.updateMatrix(); mP2.multiplyMatrices(O.anca.matrix, O.peito.matrix); mi.copy(mP2).invert(); B.updateMatrix(); A.updateMatrix(); H.updateMatrix(); w1.setFromMatrixPosition(mm.multiplyMatrices(B.matrix, A.matrix).multiply(H.matrix)); // onde está o pulso agora
+    const alt = br.fase === 'puxa' ? 66 : 62, k = S((D - 24) / 46), cm = Math.cos(th), sm = Math.sin(th); w2.set(sm * D, alt, cm * D).applyMatrix4(mi); w2.lerpVectors(w1, w2, k).sub(B.position); const T = w2.length(); if (T < 43) return;
+    q2.setFromRotationMatrix(mm); const w0 = S((T - 42) / 12); bX.copy(w2).normalize().multiplyScalar(L); bY.set(0, 1, 0).transformDirection(mi); bY.addScaledVector(bX, -bY.dot(bX)).normalize(); bZ.crossVectors(bX, bY); mm.makeBasis(bX, bY, bZ); q1.setFromRotationMatrix(mm); B.quaternion.slerp(q1, w0); A.quaternion.slerp(qI.identity(), w0);
+    const f = Math.max(.56, 1 / Math.sqrt(T / 42)), onda = br.fase === 'vai' ? Math.min(15, T * .05) : br.fase === 'puxa' ? 12 * Math.exp(-br.t * 16) : Math.min(26, T * .08), fs = br.t * (br.fase === 'volta' ? 27 : 34), g = 1 + .12 * w0;
+    bm.position.x = am.position.x = L * T * .25; A.position.set(L * T * .5, 0, 0); H.position.set(L * T * .5, 0, 0); bm.scale.set(1, f, f); am.scale.set(1, f, f); H.scale.set(g, g, g); H.quaternion.slerp(qI.identity(), w0);
+    const U = b.mat.fio, V = U.uSp.value; V.set(L, w0, onda, fs); U.uSf.value = f; B.updateMatrix(); mm.multiplyMatrices(mP2, B.matrix); U.uS0.value.setFromMatrixPosition(mm); U.uS1.value.set(L * T, 0, 0).applyMatrix4(mm); U.uSY.value.setFromMatrixColumn(mm, 1).normalize(); U.uSZ.value.setFromMatrixColumn(mm, 2).normalize();
+  }
+  const mP2 = new THREE.Matrix4();
   /* ---------- ligar os movimentos ---------- */
   // Inércia: cada pose é calculada como se fosse nova, e aqui nunca se salta para ela. Quando o alvo de um osso dá um salto (mudou o golpe, parou, levou uma pancada), guarda-se a diferença entre onde o osso
   // estava e onde devia estar, com a velocidade que levava, e essa diferença morre numa mola sem ressalto. Sem saltos, a pose passa intacta: a pata que está no chão continua parada.
@@ -267,7 +381,7 @@ const Figura = (() => {
   function liga(b, q, dt) {
     const O = b.O, A = O.anca, T = b.liga ||= { c: {}, vx: 0, vz: 0, ix: 0, iz: 0, jx: 0, jz: 0, roda: 0 }, corta = !(dt > 0) || dt > .2 || T.q === undefined || q.t - T.q > .3 || q.t < T.q, h = Math.max(.004, dt), f = (h * 60) ** 1.4, C = n => T.c[n] ||= {}; T.q = q.t;
     // os cortes só acontecem quando o estado muda (arranca, para, ataca, leva, salta): aí liga-se apertado. No resto do tempo o passo e o golpe passam tal e qual foram desenhados
-    const x01 = v => v > 0 ? 1 : 0, corteG = b.kind === 'obras' && T.atk > 0 && T.atk < .93 && !(q.atk > 0), sinal = '' + x01(q.mv && !(b.kind === 'obras' && q.atk > 0)) + (b.kind === 'obras' ? 0 : x01(q.atk)) + x01(q.hurt) + (b.kind === 'obras' ? 0 : x01(q.sup)) + x01(q.pulo) + x01(q.morde) + x01(q.voo) + x01(q.pulinho) + x01(q.segura) + !!q.festa + !!q.triste + x01(q.dash) + q.lado; if (sinal !== T.sinal || corteG || (q.atk > 0 && Math.abs(q.atk - T.atk) > .5)) T.ev = q.pulo > 0 || q.sup > 0 ? .2 : .07; else T.ev = Math.max(0, (T.ev || 0) - dt); T.sinal = sinal; T.atk = q.atk;
+    const x01 = v => v > 0 ? 1 : 0, corteG = b.kind === 'obras' && T.atk > 0 && T.atk < .93 && !(q.atk > 0), sinal = '' + x01(q.mv && !(b.kind === 'obras' && q.atk > 0)) + (b.kind === 'obras' ? 0 : x01(q.atk)) + x01(q.hurt) + (b.kind === 'obras' ? 0 : x01(q.sup)) + x01(q.pulo) + x01(q.morde) + x01(q.voo) + x01(q.pulinho) + x01(q.segura) + !!q.festa + !!q.triste + x01(q.dash) + x01(q.escudo) + x01(q.chega) + (q.braco ? q.braco.fase : '') + q.lado; if (sinal !== T.sinal || corteG || (q.atk > 0 && Math.abs(q.atk - T.atk) > .5)) T.ev = q.pulo > 0 || q.sup > 0 ? .2 : .07; else T.ev = Math.max(0, (T.ev || 0) - dt); T.sinal = sinal; T.atk = q.atk;
     const gw = q.atk > 0 ? b.kind === 'obras' ? 2 : 1.6 : 1, gl = T.ev > 0 ? 1 : 5, gb = T.ev > 0 ? 1 : 15;
     // peso: ao arrancar inclina-se para a frente, ao travar para trás, e deita-se para dentro nas viragens
     { const e = b.scale.x || 1, X = b.position.x, Z = b.position.z; if (corta || Math.hypot(X - T.x, Z - T.z) > 60) { T.vx = T.vz = T.ix = T.iz = T.jx = T.jz = 0; } else { const vx = (X - T.x) / h, vz = (Z - T.z) / h, k = 1 - Math.exp(-14 * h), ax = (vx - T.vx) * 14, az = (vz - T.vz) * 14; T.vx += (vx - T.vx) * k; T.vz += (vz - T.vz) * k; const c = Math.cos(b.ry), s = Math.sin(b.ry), livre = q.pulo > 0 || q.morde > 0 || q.sup > 0 || q.voo > 0 || b.kind === 'obras' && q.atk > 0 ? 0 : 1, m = .17, g = 1 / 13000, ix = Math.max(-m, Math.min(m, (s * ax + c * az) * g)) * livre, iz = Math.max(-m, Math.min(m, -(c * ax - s * az) * g)) * livre; for (const [n, d, x] of [['ix', 'jx', ix], ['iz', 'jz', iz]]) { T[d] += ((x - T[n]) * 170 - T[d] * 24) * Math.min(h, .04); T[n] += T[d] * Math.min(h, .04); } } T.x = X; T.z = Z; }
@@ -297,7 +411,7 @@ const Figura = (() => {
     const h = K[i + 1][0] - K[i][0], x = (t - K[i][0]) / h, y = 1 - x; return K[i][1] * y * y * (1 + 2 * x) + K[i + 1][1] * x * x * (3 - 2 * x) + h * (g(i) * x * y * y - g(i + 1) * x * x * y);
   }
   function anima(b, q, dt) {
-    pose(b, q, dt); liga(b, q, dt);
+    pose(b, q, dt); liga(b, q, dt); if (b.kind === 'sombra') estica(b, q);
     if (b.encolhe > 0) { // a cabeça do corpo novo começa à altura da do antigo, e só depois vai para o seu tamanho
       const alt = () => { b.updateWorldMatrix(true, true); return va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }; if (b.altoDe) { b.enc = Math.max(-.45, Math.min(.9, b.altoDe / Math.max(1, alt()) - 1)); b.altoDe = 0; } else b.encolhe = Math.max(0, b.encolhe - dt / .38);
       const k = S(b.encolhe); b.tr.scale.multiplyScalar(1 + b.enc * k); if (!(q.sup > 0)) { b.mat.corClarao.setRGB(1, .97, .84); b.mat.clarao.value = Math.max(b.mat.clarao.value, .85 * k); }
@@ -305,7 +419,7 @@ const Figura = (() => {
   }
   function pose(b, q, dt) {
     if (b.kind === 'lobo' || b.kind === 'lobis') return animaLobo(b, q, dt);
-    if (b.kind === 'arvore') return animaArvore(b, q, dt);
+    if (b.kind === 'arvore') return animaArvore(b, q, dt); if (b.kind === 'sombra') return animaSombra(b, q, dt);
     const O = b.O, t = q.t, mv = q.mv, k = q.atk > 0 ? q.atk : 0, seg = q.segura || 0, fa = q.walk * 1.2, s = Math.sin(fa), resp = Math.sin(t * 2.6), rumo = mv && q.dir !== undefined ? Math.atan2(Math.sin(q.a - q.dir), Math.cos(q.a - q.dir)) : 0;
     b.corre = (b.corre ?? 0) + ((mv ? 1 : 0) - (b.corre ?? 0)) * (1 - Math.exp(-14 * Math.min(dt, 1))); b.mira = (b.mira ?? 0) + (Math.min(1, seg) - (b.mira ?? 0)) * (1 - Math.exp(-12 * Math.min(dt, 1))); const R = b.corre, G = q.segura > 0 || b.mira > .03 ? .35 + .65 * b.mira : 0;
     b.giro.position.set(0, 0, 0); b.tr.position.set(0, 0, 0); b.tr.rotation.set(0, 0, 0); b.tr.scale.set(1, 1, 1);
@@ -376,5 +490,5 @@ const Figura = (() => {
     const pisca = q.triste ? .7 : (t % 3.4) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, e = O['palp' + l]; e.scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.6 + (q.festa ? 3.4 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.42 : 0) + (q.triste ? -.75 : 0) + raiva * .1); } O.boca.scale.set(1 + raiva * .2, 1 + raiva * .35 + (q.festa ? .3 : 0), 1);
     levou(b, q);
   }
-  return { cria, anima, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
+  return { cria, anima, massa, raio, nasce, NASCE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
 })();
