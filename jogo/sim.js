@@ -90,7 +90,7 @@ function bordaPoli(P, x, y) { let d = 1e9, bx = 0, by = 0; for (let i = 0, j = P
 function makeMap(id) {
   const m = { id, solids: [], wet: [], carts: [], crates: [], items: [], trucks: [], spawns: [] };
   const S = (type, x, y, w, h, v = 0) => m.solids.push({ type, x, y, w, h, v });
-  if (ZONAS[id]) { const z = ZONAS[id]; Object.assign(m, { zona: true, rapido: CFG.velZona, w: z.w, h: z.h, nome: z.nome, polis: z.polis, esc: z.esc.map((q, k) => ({ ...q, k, partido: 0 })), wet: z.wet, spawns: z.spawns, cartSpots: z.carts, crateSpots: [] }); m.saltos = m.esc.filter(q => q.salta); if (m.saltos.length) m.polis = z.polis.map(q => q.esc >= 0 ? { ...q, e: m.esc[q.esc] } : q); /* cada jogo tem os seus, porque se partem */ if (z.polis.length > 150) m.balde = m.saltos.length ? arruma(m.polis, z.w, z.h) : z.balde ??= arruma(z.polis, z.w, z.h); }
+  if (ZONAS[id]) { const z = ZONAS[id]; Object.assign(m, { zona: true, rapido: CFG.velZona, w: z.w, h: z.h, nome: z.nome, polis: comMaquinas(id, z.polis), esc: z.esc.map((q, k) => ({ ...q, k, partido: 0 })), wet: z.wet, spawns: z.spawns, cartSpots: z.carts, crateSpots: [] }); m.saltos = m.esc.filter(q => q.salta); if (m.saltos.length) m.polis = m.polis.map(q => q.esc >= 0 ? { ...q, e: m.esc[q.esc] } : q); /* cada jogo tem os seus, porque se partem */ if (z.polis.length > 150) m.balde = m.saltos.length ? arruma(m.polis, z.w, z.h) : z.balde ??= arruma(m.polis, z.w, z.h); }
   else { // treino: um ginásio: cada zona serve para testar uma coisa
     m.w = 1700; m.h = 1500; m.nome = 'Treino'; m.trucks = [];
     S('plinto', 750, 900, 200, 60, 0); S('plinto', 1180, 640, 60, 190, 1); S('plinto', 520, 560, 60, 190, 2); S('plinto', 1180, 300, 190, 60, 3); S('plinto', 330, 300, 190, 60, 4); S('banco', 100, 1130, 60, 240, 0); S('banco', 1540, 960, 60, 240, 1);
@@ -184,7 +184,7 @@ function createGame(mapId, entrants, opt = {}) {
   const full = { x0: 0, y0: 0, x1: m.w, y1: m.h };
   g.zone = { ...full }; g.from = full; g.stage = 0; g.zt = cfg.espera; g.closing = false; g.next = nextZone(g, .76);
   if (m.zona) { g.next = { ...full }; g.carts.forEach((c, i) => { c.r = 26; c.a = m.cartSpots[i][2] || 0; }); }
-  if (opt.treino) { g.treino = { ult: 0, tot: 0, l: [] }; g.zt = Infinity; g.stage = 5; g.me.cd = 0; }
+  poeMaquinas(g); if (opt.treino) { g.treino = { ult: 0, tot: 0, l: [] }; g.zt = Infinity; g.stage = 5; g.me.cd = 0; }
   return g;
 }
 const FR = [.76, .55, .36, .2, .02];
@@ -199,18 +199,18 @@ function hit(g, v, dmg, by, kx = 0, ky = 0, src = '') {
   if (!v.alive || g.over || v.poca && src !== 'zona') return; // em poça ninguém lhe acerta
   if (by && by !== v && v.manha === 'capacete' && v.cap <= 0 && dmg > 1) { v.cap = v.c.manhas.capacete.espera; v.toing = .6; v.calm = 0; g.ev.push({ k: 'toing', x: v.x, y: v.y, v, by }); return; } // manha: o capacete aguenta o golpe
   if (by && by !== v && v.manha === 'casca' && v.casca >= 1 && dmg > 1) { dmg *= 1 - v.c.manhas.casca.tapa; v.casca = 0; g.ev.push({ k: 'casca', x: v.x, y: v.y, v }); } // manha: a casca grossa leva com quase tudo e salta
-  if (by) dmg *= by.pw; if (v.fera > 0) dmg *= CFG.fera.aguenta;
+  if (by) dmg *= by.pw * forcaDoces(by); if (v.fera > 0) dmg *= CFG.fera.aguenta;
   if (by && by.ai) dmg *= v.me ? .72 + by.sk * .28 : .52; // entre bots dói menos, para a partida durar
   v.hp -= dmg; v.hurt = .18; v.vx += kx; v.vy += ky; v.calm = 0;
   if (v.box > 0 && by) { v.box = 0; g.ev.push({ k: 'unbox', x: v.x, y: v.y }); }
-  if (by && by !== v) { v.by = by; v.byT = g.t; if (!(by.fera > 0)) by.charge = Math.min(CFG.supers, by.charge + dmg / by.c.nec); }
+  if (by && by !== v) { v.by = by; v.byT = g.t; if (!(by.fera > 0)) by.charge = Math.min(CFG.supers, by.charge + dmg / forcaDoces(by) / by.c.nec); }
   if (src !== 'zona') g.ev.push({ k: 'hit', x: v.x, y: v.y, n: Math.round(dmg), v, by, crit: !!g.crit });
   if (v.reserva && v.hp < v.max * .25 && v.hp > 0) { v.reserva = false; v.hp += v.max * .5; g.ev.push({ k: 'heal', x: v.x, y: v.y, v }); }
   if (g.treino && by === g.me && v !== by) { const T = g.treino; if (T.t !== g.t) T.ult = 0; T.t = g.t; T.ult += dmg; T.tot += dmg; T.l.push([g.t, dmg]); }
   if (v.hp <= 0) kill(g, v, src);
 }
 function kill(g, v, src) {
-  if (v.fera > 0) destransforma(g, v, true); v.sup = v.morde = 0; v.poca = null; liberta(v);
+  if (v.fera > 0) destransforma(g, v, true); v.sup = v.morde = 0; v.poca = null; liberta(v); largaDoces(g, v);
   if (g.treino) { const by = v.by && g.t - v.byT < 6 ? v.by : null; if (by) by.kills++; v.caiu = (v.caiu || 0) + 1; v.alive = false; v.hp = 0; v.volta = v.me ? 1.6 : 2.2; g.ev.push({ k: 'ko', x: v.x, y: v.y, v, by: v.by, src }); return; } // no treino toda a gente volta
   v.alive = false; v.hp = 0; v.place = g.alive--; v.diedAt = g.t;
   const by = v.by && g.t - v.byT < 6 && v.by !== v ? v.by : null;
@@ -607,6 +607,7 @@ function step(g, dt, inp) {
     if (s.life > 0) for (const c of g.carts) if (hyp(c.x - s.x, c.y - s.y) < 34) { launch(c, a, 260, s.by); s.life = 0; g.ev.push({ k: 'puff', x: s.x, y: s.y }); break; }
   }
   for (const f of g.fendas) { f.t += dt; if (!f.fez && f.t >= f.t0) levanta(g, f); }
+  if (g.maquinas.length) doces(g, dt);
   for (const it of g.items) {
     it.t += dt; if (it.t > .35) for (const p of g.ps) if (p.alive && !it.got && hyp(p.x - it.x, p.y - it.y) < p.r + 22) {
       if (it.k === 'sandes' && p.hp >= p.max - 1) continue; it.got = true; g.ev.push({ k: 'item', p, it: it.k, x: p.x, y: p.y });
@@ -651,7 +652,7 @@ function think(g, p, dt) {
     if (!inZone(g.zone, p.x, p.y, 30) || (late && !inNext)) { to = mid(safe); A.flee = false; }
     else {
       let bd = best ? 240 : 800;
-      for (const it of g.items) { if (!within(it) || (it.k === 'sandes' && p.hp > p.max * .85)) continue; const d = hyp(it.x - p.x, it.y - p.y) * (it.k === 'sandes' && p.hp < p.max * .5 ? .5 : 1); if (d < bd) { bd = d; to = [it.x, it.y]; } }
+      for (const it of g.doces.length ? g.items.concat(g.doces) : g.items) { if (!within(it) || (it.k === 'sandes' && p.hp > p.max * .85)) continue; const d = hyp(it.x - p.x, it.y - p.y) * (it.k === 'sandes' && p.hp < p.max * .5 ? .5 : 1); if (d < bd) { bd = d; to = [it.x, it.y]; } }
       if (!to && !best) { bd = 750; for (const c of g.crates) { if (!within(c)) continue; const d = hyp(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; to = [c.x, c.y]; A.crate = c; } } }
       if (best) A.alvo = null; if (!to && !best) { if (A.alvo && A.wander && A.alvoT > 0) ; else if (!A.wander || hyp(A.wander[0] - p.x, A.wander[1] - p.y) < 90 || !inZone(safe, ...A.wander) || Math.random() < .04) { const ao = q => m.balde ? hyp((q.b ? (q.b[0] + q.b[2]) / 2 : q.x) - p.x, (q.b ? (q.b[1] + q.b[3]) / 2 : q.y) - p.y) : 0, perto3 = L => m.balde ? L.sort((a, b) => ao(a) - ao(b)).slice(0, 4) : L; /* no mapa grande procura por ali perto, em vez de o atravessar todo */ const E = m.esc?.length && Math.random() < .25 ? pick(perto3(m.esc.filter(q => !q.partido && !q.quem))) : null, e = E?.b, o = m.zona && !e && Math.random() < .6 ? pick(perto3(g.ps.filter(q => q !== p && q.alive))) : null; A.alvo = E?.salta ? E : null; A.alvoT = 0; A.wander = e ? [(e[0] + e[2]) / 2, (e[1] + e[3]) / 2] : o ? [o.x, o.y] : [rnd(safe.x0, safe.x1), rnd(safe.y0, safe.y1)]; } to = A.wander; }
     }

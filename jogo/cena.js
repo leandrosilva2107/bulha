@@ -4,7 +4,7 @@ const luzes = (sc, sombra) => {
   if (sombra) { s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -.0006; s.shadow.normalBias = 1.5; s.shadow.radius = 2; } return s;
 };
 const Cena = (() => {
-  let torrV, terra, R, sc, cam, sol, g, bon, D = 1000, W, H, dpr, carr, cx, itens, emp, tiros, part, feras = [], atual = [], luas = [], anel, aros = [], zonaM, proxM, coroa, voam = [], caixas, fen, tijolos, plantas = [], tmp = new THREE.Object3D(), col = new THREE.Color(), v = new V3(), chao, foco = { x: 0, z: 0 };
+  let torrV, terra, R, sc, cam, sol, g, bon, D = 1000, W, H, dpr, carr, cx, itens, emp, tiros, part, feras = [], atual = [], luas = [], anel, aros = [], circ, zonaM, proxM, coroa, voam = [], caixas, fen, tijolos, plantas = [], tmp = new THREE.Object3D(), col = new THREE.Color(), v = new V3(), chao, foco = { x: 0, z: 0 };
   const PITCH = CFG.camara.inclina * Math.PI / 180, FOV = CFG.camara.abre, FEC = 1.06, plano = (geo, cor, op) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; return m; };
   const saltito = p => { const u = Math.min(1, p.pulinho.t / p.pulinho.dur); return 4 * u * (1 - u) * 74 + (p.pulinho.q ? u : 1 - u) * 26 * (u < 1 ? 1 : 0); }; // salto para dentro (ou para fora) de um arbusto, caixote ou cesto
   const longe = (x, y, p) => Math.abs(p.x - x) > vista[0] + 90 || Math.abs(p.y - y) > vista[1] + 90; // fora do ecrã: não se desenha o boneco (num mapa grande são muitos)
@@ -46,7 +46,8 @@ const Cena = (() => {
     tijolos = lote(G3.tijolo(), 900, novoMat(), LINHAF); tijolos[0].setColorAt(0, col.set('#fff')); plantas = [0, 1, 2, 3].map(() => { const q = new THREE.Group(), p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), zonar(new THREE.MeshBasicMaterial({ map: planta() }))); p.position.y = 2.6; p.renderOrder = 1; q.add(p); for (let i = 0; i < 2; i++) { const r = new Obra().add(cil(8, 8, 78, 14), '#3f73e8', 0, 8, 0, { r: [1.5708, 0, 0], ao: .15 }).malha(MAT, LINHAF); q.add(r); } q.visible = false; sc.add(q); return q; });
     criaRasgos(); criaRastos();
      part = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshToonMaterial({ gradientMap: grad }), 280); part.setColorAt(0, col.set('#fff')); part.frustumCulled = false; part.count = 0; sc.add(part);
-    anel = plano(new THREE.RingGeometry(31, 37, 32), '#ffd21f', 1); anel.position.y = 2; anel.renderOrder = 2; sc.add(anel); Mira.cria(sc);
+    anel = plano(new THREE.RingGeometry(31, 37, 32), '#ffd21f', 1); anel.position.y = 2; anel.renderOrder = 2; sc.add(anel); Mira.cria(sc); Doces.cria(sc, g); circ = g.maquinas.length ? g.ps.map(() => Doces.circulo(sc, 40)) : null; // onde há rebuçados, o círculo de cada um diz quantos tem
+
     // círculo vermelho e suave por baixo de cada adversário
     aros = g.ps.map(p => { if (p === g.me) return null; const q = plano(new THREE.CircleGeometry(44, 40), '#ff3d2e', .13), b = new THREE.Mesh(new THREE.RingGeometry(43.5, 46.5, 48), new THREE.MeshBasicMaterial({ color: '#ff3d2e', transparent: true, opacity: .9, depthWrite: false })); q.add(b); q.position.y = 1.9; q.scale.setScalar(Math.max(.7, p.c.raio / 26)); q.renderOrder = b.renderOrder = 1; q.visible = false; sc.add(q); return q; });
     zonaM = [0, 1, 2, 3].map(() => { const q = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55, depthWrite: false })); sc.add(q); return q; }); proxM = new THREE.InstancedMesh(new THREE.BoxGeometry(34, 3, 7), new THREE.MeshBasicMaterial({ color: '#fff' }), 260); proxM.frustumCulled = false; sc.add(proxM); proxM.chave = '';
@@ -75,8 +76,9 @@ const Cena = (() => {
     if (m.zona) Zona.desenha(g, dt); fendas(); raizame(t); murar(dt); poceia(dt, t, camx, camy); rastos(t); rasgos(me.alive ? o.salto : null, o.now, dt);
     { const L = g.ps.filter(p => p.kind === 'lobo' && p.alive && p.fera > 0 && p.sup > 0); luas.forEach((q, i) => { const p = L[i]; q.visible = !!p; if (!p) return; const k = 1 - p.sup / CFG.fera.vira, sv = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, e = sv(k / .5); q.quaternion.copy(cam.quaternion); const ld = q.ld = k < .05 || !q.ld ? (Math.cos(p.aim) < -.1 ? -1 : 1) : q.ld, w = .15 + 1.0 * e; q.position.set(p.x + ld * (24 + 78 * Math.cos(1.45 - w)), 60 + 150 * Math.sin(w), p.y - 70); q.scale.setScalar(66 + 6 * e); q.material.uniforms.g.value = -.5 + k * .5; q.material.uniforms.o.value = sv(k / .26) * sv((1 - k) / .24); }); } // lua cheia atrás do lobo enquanto se transforma
     poe([part], o.parts, (p, T, n) => { T.position.set(p.x, Math.max(3, p.h), p.y); const s = p.r * Math.min(1, p.t * 3.5); T.scale.set(s, s, s); T.rotation.set(p.t * 9, p.t * 7, 0); part.setColorAt(n, col.set(p.c)); }); part.instanceColor.needsUpdate = true;
-    aros.forEach((q, i) => { if (!q) return; const p = g.ps[i]; q.visible = p.alive && (atual[i].visible || !!p.poca && !longe(camx, camy, p)); if (q.visible) { q.position.x = p.x; q.position.z = p.y; } });
-    anel.visible = me.alive; anel.position.set(me.x, 2, me.y); if (me.alive) miras(me, o); else Mira.limpa();
+    if (circ) circ.forEach((q, i) => { const p = g.ps[i]; q.visible = p.alive && (p === me || atual[i].visible || !!p.poca && !longe(camx, camy, p)); if (q.visible) Doces.pinta(q, p, dt); }); Doces.desenha(g, t, dt, cam, q => longe(camx, camy, q));
+    aros.forEach((q, i) => { if (!q || circ) return; const p = g.ps[i]; q.visible = p.alive && (atual[i].visible || !!p.poca && !longe(camx, camy, p)); if (q.visible) { q.position.x = p.x; q.position.z = p.y; } });
+    anel.visible = me.alive && !circ; anel.position.set(me.x, 2, me.y); if (me.alive) miras(me, o); else Mira.limpa();
     const li = g.leader; coroa.visible = !!li && !(li.box > 0); if (li) { coroa.position.set(li.x, (li.c.alt || (li.c.recarga ? 138 : 120)) + 8 + Math.sin(t * 4) * 3, li.y); coroa.rotation.y = t * 2; }
     pinta(); afina(dt);
   }
