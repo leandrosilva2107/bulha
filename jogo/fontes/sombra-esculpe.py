@@ -8,8 +8,8 @@ def cY(y): return y*CK+CO
 E.ALTO=166
 E.OSSOS=[('raiz',None,(0,0,0)),('anca','raiz',(0,84,0)),('peito','anca',(0,99,0)),('cabeca','peito',(0,125,0)),('olhoD','cabeca',(-6.2,cY(120.4),11.5)),('olhoE','cabeca',(6.2,cY(120.4),11.5)),
 ('gema','peito',(0,109.5,10)),('fita1','peito',(7,123,-9)),('fita2','fita1',(18,126,-15)),('fita3','fita2',(28,125,-19)),
-('bracoD','peito',(-21,115.5,0)),('bmD','bracoD',(-31,115.5,0)),('anteD','bracoD',(-42,115.5,0)),('amD','anteD',(-52,115.5,0)),('maoD','anteD',(-63,115.5,0)),('dedosD','maoD',(-79,115.5,0)),
-('bracoE','peito',(21,115.5,0)),('bmE','bracoE',(31,115.5,0)),('anteE','bracoE',(42,115.5,0)),('amE','anteE',(52,115.5,0)),('maoE','anteE',(63,115.5,0)),('dedosE','maoE',(79,115.5,0)),
+('bracoD','peito',(-21,115.5,0)),('bmD','bracoD',(-31,115.5,0)),('anteD','bracoD',(-42,115.5,0)),('amD','anteD',(-52,115.5,0)),('maoD','anteD',(-63,115.5,0)),('dedosD','maoD',(-79,115.5,0)),('pontaD','dedosD',(-90,114.5,0)),('polD','maoD',(-69,113.4,10)),
+('bracoE','peito',(21,115.5,0)),('bmE','bracoE',(31,115.5,0)),('anteE','bracoE',(42,115.5,0)),('amE','anteE',(52,115.5,0)),('maoE','anteE',(63,115.5,0)),('dedosE','maoE',(79,115.5,0)),('pontaE','dedosE',(90,114.5,0)),('polE','maoE',(69,113.4,10)),
 ('escudo','raiz',(0,104,0)),('coxaD','anca',(-7,81,0)),('canelaD','coxaD',(-11,51,1.5)),('peD','canelaD',(-18,12,-2)),('coxaE','anca',(7,81,0)),('canelaE','coxaE',(11,51,1.5)),('peE','canelaE',(18,12,-2))]
 E.NO={n:i for i,(n,_,_) in enumerate(E.OSSOS)}
 def cad(p,P,k=1.5):
@@ -114,7 +114,8 @@ def pBr(p):
         h=np.ones(len(p)) if i==0 else ss(n[i-1],n[i],x)
         if i<4: h=h*(1-ss(n[i],n[i+1],x))
         w[b]=h*s
-    d=ss(76,85,x)*(1-ss(10,14,Z(p))*ss(90,78,x)); w['dedosE']=w['maoE']*d; w['maoE']=w['maoE']*(1-d); return W(p,peito=1-s+1e-6,**w)
+    m=w['maoE']; lz=np.interp(x,[66,74,80,95],[10,11.8,15.9,16.9]); o=ss(lz-1,lz+1.5,Z(p))*ss(66,73,x); d=ss(75,83,x)*(1-o); e=ss(86,93.5,x) # três nós: base dos dedos, meio dos dedos e polegar, para poder fechar o punho
+    w['maoE']=m*(1-o-d+0); w['polE']=m*o; w['dedosE']=m*d*(1-e); w['pontaE']=m*d*e; return W(p,peito=1-s+1e-6,**w)
 def pPe(p):
     y=Y(p); a=ss(86,74,y); c=ss(61,42,y); e=ss(25,12,y); return W(p,anca=1-a+1e-6,coxaE=a*(1-c),canelaE=a*c*(1-e),peE=a*c*e)
 def pFi(p): x=X(p); a=ss(12,20,x); b=ss(22,30,x); s=ss(6,10,x); return W(p,peito=1-s+1e-6,fita1=s*(1-a),fita2=s*a*(1-b),fita3=s*a*b)
