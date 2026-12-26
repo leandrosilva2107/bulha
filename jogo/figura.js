@@ -103,7 +103,7 @@ const Figura = (() => {
     }
     if (q.festa) { const h = Math.abs(Math.sin(t * 5)); ar = h * 15; rz = Math.sin(t * 5) * .16; hy = -2 + h * 3; rD = -.75 + Math.sin(t * 10) * .18; rE = .75 - Math.sin(t * 10) * .18; }
     if (q.triste) { inc = .2; rD = .5; rE = -.5; hy = -2; cima = .25; }
-    if (q.hurt > 0) { const h = Math.min(1, q.hurt / .15); inc -= h * .22; hz -= h * 4; tor += h * .12 * Math.sin(t * 60); }
+    if (q.hurt > 0) { const h = Math.min(1, q.hurt / .15); inc -= h * .22; hz -= h * 4; tor += h * .1; }
     if (q.voo > 0) { const v = Math.sin(q.voo / .4 * Math.PI); ar += v * 46; b.tr.rotation.z = v * .3; }
     const A = O.anca; A.position.set(ladoX, A0.y + hy + ar, hz); A.rotation.set(inc * .5, tor * .3 + quad - (b.torce || 0) * .35, rz * .6); O.peito.rotation.set(inc * .4, tor * .4 - quad * .85 - (b.torce || 0) * .65, rz * .3);
     // mola: a copa e a cabeça atrasam-se em relação ao corpo
@@ -157,7 +157,7 @@ const Figura = (() => {
       }
     } else for (const l of ['D', 'E']) O['braco' + l].glide = 0;
     if (k > 0) { // puxa a mão atrás, rasga em meia-lua à frente e recolhe
-      const L = L0, i = L > 0 ? 1 : 0; const puxa = S(k / .2), v = lim((k - .2) / .32), corte = 1 - (1 - v ** 1.25) ** 2.2, fim = S((k - .66) / .34), V = puxa * (1 - fim), th = 1.75 - 2.75 * corte;
+      const L = L0, i = L > 0 ? 1 : 0; const puxa = S(k / .2), v = lim((k - .15) / .36), corte = 1 - (1 - v ** 1.9) ** 2.1, fim = S((k - .66) / .34), V = puxa * (1 - fim), th = 1.75 - 2.75 * corte;
       if (Q < 1) { const p = (1 - Q) * E; inc += .5 * p; px += .1 * p; hy -= 4 * p; hz -= 3 * p; }
       hz += (-4 * (1 - corte) + 10 * corte) * V; hy -= (2 + 3 * corte) * V; inc += (.02 + .2 * corte) * V; py = py * (1 - V) + L * (.75 - 1.5 * corte) * V; cabY = cabY * (1 - V) - L * (.35 - .6 * corte) * V; cabX -= .1 * V; raiva = Math.max(raiva, V); hx += -L * 3 * corte * V;
       const m = [L * (6 + Math.sin(th) * 24), 14 + Math.sin(v * Math.PI) * 3 + (1 - corte) * 7, 3 + Math.cos(th) * 23], A = M[L]; A[0] = mis(A[0], m, V); A[1] = mis(A[1], [L * Math.sin(th), -.12, Math.cos(th)], V); A[2] = mis(A[2], [L * Math.cos(th), .3, -Math.sin(th)], V); A[3] = [L, .35, -.5]; dobraD[i] = .45 - .35 * V * (1 - corte) + .25 * V * corte;
@@ -209,16 +209,79 @@ const Figura = (() => {
     const pisca = q.triste ? .7 : (t % 3.7) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.8 + (q.festa ? 3.2 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.4 : 0) + (q.triste ? -.75 : 0) + raiva * .14); } if (FE) O.cabeca.scale.setScalar(1.16), O.boca.rotation.x = boca - .28; else O.boca.scale.set(1 + raiva * .25, 1 + raiva * .7 + (q.festa ? .5 : 0), 1);
     levou(b, q); if (q.sup > 0 && b.mat.sup > b.mat.clarao.value) { b.mat.corClarao.setRGB(1, .97, .84); b.mat.clarao.value = b.mat.sup; }
   }
+  /* ---------- ligar os movimentos ---------- */
+  // Inércia: cada pose é calculada como se fosse nova, e aqui nunca se salta para ela. Quando o alvo de um osso dá um salto (mudou o golpe, parou, levou uma pancada), guarda-se a diferença entre onde o osso
+  // estava e onde devia estar, com a velocidade que levava, e essa diferença morre numa mola sem ressalto. Sem saltos, a pose passa intacta: a pata que está no chão continua parada.
+  // As pernas ligam-se pela posição do pé e voltam a dobrar-se depois do corpo, para o pé não escorregar.
+  // ritmo da mola de cada osso: o corpo reage primeiro, os braços depois, o rabo no fim
+  const INERCIA = { anca: 24, peito: 21, cabeca: 19, copa: 15, bracoD: 21, bracoE: 21, anteD: 19, anteE: 19, maoD: 18, maoE: 18, dedosD: 20, dedosE: 20, rabo1: 15, rabo2: 13, rabo3: 12, martelo: 26 }, eq = new THREE.Euler(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new V3(), vb = new V3(), vc = new V3(), vd = new V3(), U1 = new V3(1, 1, 1), mA = new THREE.Matrix4(), mB = new THREE.Matrix4(), mC = new THREE.Matrix4(), qI = new THREE.Quaternion();
+  const logq = (q, o) => { const s = q.w < 0 ? -1 : 1, n = Math.hypot(q.x, q.y, q.z); if (n < 1e-7) return o.set(0, 0, 0); return o.set(q.x, q.y, q.z).multiplyScalar(s * 2 * Math.atan2(n, q.w * s) / n); }, expq = (v, o) => { const a = v.length(); if (a < 1e-7) return o.identity(); const k = Math.sin(a / 2) / a; return o.set(v.x * k, v.y * k, v.z * k, Math.cos(a / 2)); };
+  const morre = (o, v, w, h) => { const e = Math.exp(-w * h); for (const k of ['x', 'y', 'z']) { const j = v[k] + o[k] * w, x = o[k]; o[k] = e * (x + j * h); v[k] = e * (v[k] - j * w * h); } }, trava = (v, m) => { const l = v.length(); if (l > m) v.multiplyScalar(m / l); return v; };
+  // canal de posição: x é o alvo e sai já ligado. lim = quanto pode mudar de rumo num quadro antes de contar como salto
+  function ligaP(c, x, w, lim, h, corta) {
+    if (corta || !c.t) { Object.assign(c, { t: x.clone(), v: new V3(), s: x.clone(), sv: new V3(), o: new V3(), ov: new V3(), n: 0 }); return x; }
+    vc.copy(x).sub(c.t).divideScalar(h); vd.copy(vc).sub(c.v); if (c.n < 1 ? vd.length() * h > lim : c.n < 4 && (vc.length() - c.v.length()) * h > lim * 1.6) { trava(c.sv, 300); c.o.copy(c.s).addScaledVector(c.sv, h * .6).sub(x); c.ov.set(0, 0, 0); c.n++; }
+    else { if (c.n) { c.o.copy(c.s).addScaledVector(c.sv, h).sub(x); trava(c.ov.copy(c.sv).sub(vc), 260); c.n = 0; } else morre(c.o, c.ov, w, h); c.v.copy(vc); }
+    c.t.copy(x); x.add(c.o); c.sv.copy(x).sub(c.s).divideScalar(h); c.s.copy(x); return x;
+  }
+  // canal de rotação: o mesmo, com quaterniões
+  function ligaR(c, r, w, lim, h, corta) {
+    if (corta || !c.t) { Object.assign(c, { t: r.clone(), v: new V3(), s: r.clone(), sv: new V3(), o: new V3(), ov: new V3(), n: 0 }); return r; }
+    logq(qa.copy(r).multiply(qb.copy(c.t).invert()), vc).divideScalar(h); vd.copy(vc).sub(c.v); if (c.n < 1 ? vd.length() * h > lim : c.n < 4 && (vc.length() - c.v.length()) * h > lim * 1.6) { trava(c.sv, 16); expq(va.copy(c.sv).multiplyScalar(h * .6), qa); logq(qa.multiply(c.s).multiply(qb.copy(r).invert()), c.o); c.ov.set(0, 0, 0); c.n++; }
+    else { if (c.n) { expq(va.copy(c.sv).multiplyScalar(h), qa); logq(qa.multiply(c.s).multiply(qb.copy(r).invert()), c.o); trava(c.ov.copy(c.sv).sub(vc), 13); c.n = 0; } else morre(c.o, c.ov, w, h); c.v.copy(vc); }
+    c.t.copy(r); if (c.o.lengthSq() > 1e-10) r.premultiply(expq(c.o, qa)).normalize(); logq(qa.copy(r).multiply(qb.copy(c.s).invert()), c.sv).divideScalar(h); c.s.copy(r); return r;
+  }
+  // para onde aponta o joelho ou o cotovelo; com o membro quase esticado não se sabe, e fica o último
+  const polo = (c, J, corta, x, y, z) => { const n = J.length(); if (n < 1.5 && c.j && !corta) return J.copy(c.j); if (n < .3) J.set(x, y, z); J.normalize(); (c.j ||= new V3()).copy(J); return J; };
+  // o cotovelo (ou joelho) roda à volta do braço sempre a partir de onde estava, com uma velocidade máxima: assim nunca salta para o outro lado
+  function roda(c, d, J, max, corta) {
+    d.normalize(); J.addScaledVector(d, -J.dot(d)); if (J.lengthSq() < 1e-4) { if (!c.e) return J.set(0, .2, 1); J.copy(c.e).addScaledVector(d, -c.e.dot(d)); } J.normalize(); if (corta || !c.e) { (c.e ||= new V3()).copy(J); c.d = (c.d || new V3()).copy(d); return J; }
+    vc.copy(c.e).applyQuaternion(qa.setFromUnitVectors(c.d, d)); vc.addScaledVector(d, -vc.dot(d)).normalize(); const a = Math.atan2(vd.crossVectors(vc, J).dot(d), vc.dot(J)); if (Math.abs(a) > max) J.copy(vc).applyQuaternion(qa.setFromAxisAngle(d, Math.sign(a) * max)); c.e.copy(J); c.d.copy(d); return J;
+  }
+  function liga(b, q, dt) {
+    const O = b.O, A = O.anca, T = b.liga ||= { c: {}, vx: 0, vz: 0, ix: 0, iz: 0, jx: 0, jz: 0, roda: 0 }, corta = !(dt > 0) || dt > .2 || T.q === undefined || q.t - T.q > .3 || q.t < T.q, h = Math.max(.004, dt), f = (h * 60) ** 1.4, C = n => T.c[n] ||= {}; T.q = q.t;
+    // os cortes só acontecem quando o estado muda (arranca, para, ataca, leva, salta): aí liga-se apertado. No resto do tempo o passo e o golpe passam tal e qual foram desenhados
+    const x01 = v => v > 0 ? 1 : 0, sinal = '' + x01(q.mv) + x01(q.atk) + x01(q.hurt) + x01(q.sup) + x01(q.pulo) + x01(q.morde) + x01(q.voo) + x01(q.pulinho) + x01(q.segura) + !!q.festa + !!q.triste + x01(q.dash) + q.lado; if (sinal !== T.sinal || (q.atk > 0 && Math.abs(q.atk - T.atk) > .5)) T.ev = q.pulo > 0 || q.sup > 0 ? .2 : .07; else T.ev = Math.max(0, (T.ev || 0) - dt); T.sinal = sinal; T.atk = q.atk;
+    const gw = q.atk > 0 ? b.kind === 'obras' ? 2 : 1.6 : 1, gl = T.ev > 0 ? 1 : 5, gb = T.ev > 0 ? 1 : 15;
+    // peso: ao arrancar inclina-se para a frente, ao travar para trás, e deita-se para dentro nas viragens
+    { const e = b.scale.x || 1, X = b.position.x, Z = b.position.z; if (corta || Math.hypot(X - T.x, Z - T.z) > 60) { T.vx = T.vz = T.ix = T.iz = T.jx = T.jz = 0; } else { const vx = (X - T.x) / h, vz = (Z - T.z) / h, k = 1 - Math.exp(-14 * h), ax = (vx - T.vx) * 14, az = (vz - T.vz) * 14; T.vx += (vx - T.vx) * k; T.vz += (vz - T.vz) * k; const c = Math.cos(b.ry), s = Math.sin(b.ry), livre = q.pulo > 0 || q.morde > 0 || q.sup > 0 || q.voo > 0 ? 0 : 1, m = .17, g = 1 / 13000, ix = Math.max(-m, Math.min(m, (s * ax + c * az) * g)) * livre, iz = Math.max(-m, Math.min(m, -(c * ax - s * az) * g)) * livre; for (const [n, d, x] of [['ix', 'jx', ix], ['iz', 'jz', iz]]) { T[d] += ((x - T[n]) * 170 - T[d] * 24) * Math.min(h, .04); T[n] += T[d] * Math.min(h, .04); } } T.x = X; T.z = Z; }
+    // pés, joelhos e raízes: onde a pose os quer, no espaço do corpo
+    A.updateMatrix(); mA.copy(A.matrix); const pes = []; if (O.coxaD) for (const l of ['D', 'E']) { const c = O['coxa' + l], j = O['canela' + l], p = O['pe' + l]; c.updateMatrix(); j.updateMatrix(); p.updateMatrix(); const o = new V3().setFromMatrixPosition(mB.multiplyMatrices(mA, c.matrix)), J = new V3().setFromMatrixPosition(mB.multiply(j.matrix)), P = new V3().setFromMatrixPosition(mB.multiply(p.matrix)), r = new THREE.Quaternion().setFromRotationMatrix(mC.extractRotation(mB)), e = P.clone().sub(o).normalize(); J.sub(o); J.addScaledVector(e, -J.dot(e)); pes.push({ l, P, r, J: polo(C('jo' + l), J, corta, 0, .2, 1) }); }
+    else for (const l of ['D', 'E', 'T']) { const p = O['pe' + l]; if (!p) continue; pes.push({ l, raiz: 1, P: p.position.clone().applyMatrix4(mA), r: A.quaternion.clone().multiply(p.quaternion) }); }
+    // mãos e cotovelos, da mesma maneira: a mão faz o caminho dela no espaço do corpo, e o braço dobra-se para lá chegar
+    const maos = []; O.peito.updateMatrix(); const mP = new THREE.Matrix4().multiplyMatrices(mA, O.peito.matrix); if (O.maoD) for (const l of ['D', 'E']) { const c = O['braco' + l], j = O['ante' + l], p = O['mao' + l]; c.updateMatrix(); j.updateMatrix(); const pm = p.matrix.compose(p.position, p.quaternion, U1), o = new V3().setFromMatrixPosition(mB.multiplyMatrices(mP, c.matrix)), J = new V3().setFromMatrixPosition(mB.multiply(j.matrix)), P = new V3().setFromMatrixPosition(mB.multiply(pm)), r = new THREE.Quaternion().setFromRotationMatrix(mC.extractRotation(mB)), e = P.clone().sub(o).normalize(); J.sub(o); J.addScaledVector(e, -J.dot(e)); maos.push({ l, P, r, J: polo(C('co' + l), J, corta, l === 'D' ? -1 : 1, -.4, -.6) }); }
+    ligaP(C('ancaP'), A.position, 24 * gw, gl * 2.6 * f, h, corta); for (const n in INERCIA) if (O[n] && !(maos.length && /^(braco|ante|mao)/.test(n))) ligaR(C(n), O[n].quaternion, INERCIA[n] * gw, gl * (n[0] === 'r' ? .2 : n[0] === 'b' || n[2] === 't' ? .085 : n[0] === 'm' ? .12 : .1) * f, h, corta);
+    for (const n of ['bracoD', 'bracoE']) if (O[n] && O.maoD) ligaP(C(n + 'P'), O[n].position, 24 * gw, gl * 2 * f, h, corta);
+    if (T.ix || T.iz) { A.quaternion.premultiply(qa.setFromEuler(eq.set(T.ix * .65, 0, T.iz * .65))); O.peito.quaternion.premultiply(qa.setFromEuler(eq.set(T.ix * .35, 0, T.iz * .35))); O.cabeca.quaternion.premultiply(qa.setFromEuler(eq.set(-T.ix * .7, 0, -T.iz * .7))); }
+    if (maos.length) { A.updateMatrix(); O.peito.updateMatrix(); mP.multiplyMatrices(A.matrix, O.peito.matrix); mi.copy(mP).invert(); qI.copy(A.quaternion).multiply(O.peito.quaternion).invert(); for (const F of maos) { const n = 'mao' + F.l; ligaP(C(n), F.P, 22 * gw, gb * 4 * f, h, corta); ligaR(C(n + 'R'), F.r, 20 * gw, gb * .2 * f, h, corta); roda(C('co' + F.l), vd.copy(F.P).sub(vb.copy(O['braco' + F.l].position).applyMatrix4(mP)).clone(), F.J, 13 * h, corta); const o = O[n], w = dobra(O['braco' + F.l], O['ante' + F.l], o, vb.copy(F.P).applyMatrix4(mi), va.copy(F.J).applyQuaternion(qI)); o.quaternion.copy(w).invert().multiply(qI).multiply(F.r); } }
+    // parado a rodar: dá passinhos em vez de escorregar com os dois pés
+    const gira = Math.abs(b.vry || 0); T.roda += gira * h; T.passo = (T.passo || 0) + ((!q.mv && !(q.pulo > 0) && !(q.sup > 0) ? lim((gira - .8) / 3) : 0) - (T.passo || 0)) * (1 - Math.exp(-16 * h));
+    A.updateMatrix(); mi.copy(A.matrix).invert(); for (const [i, F] of pes.entries()) {
+      const c = C('pe' + F.l), y0 = F.P.y; ligaP(c, F.P, (F.raiz ? 26 : 23) * gw, (F.raiz && !q.mv ? Math.min(gl, 2) : gl) * 3.6 * f, h, corta); ligaR(C('peR' + F.l), F.r, 22, gl * .3 * f, h, corta);
+      c.piso = Math.min(c.piso ?? y0, y0); F.P.y = Math.max(F.P.y, c.piso); if (!F.raiz) { const anda = Math.hypot(c.o.x, c.o.z); F.P.y += Math.min(6, anda * .28) + 5 * T.passo * Math.max(0, Math.sin(T.roda * 3.6 + i * Math.PI)); } // a mudar de sítio, o pé levanta-se
+      const o = O['pe' + F.l]; if (F.raiz) { o.position.copy(F.P).applyMatrix4(mi); o.quaternion.copy(A.quaternion).invert().multiply(F.r); continue; }
+      roda(C('jo' + F.l), F.P.clone().sub(vb.copy(O['coxa' + F.l].position).applyMatrix4(A.matrix)), F.J, 13 * h, corta); qI.copy(A.quaternion).invert(); const w = dobra(O['coxa' + F.l], O['canela' + F.l], o, vb.copy(F.P).applyMatrix4(mi), va.copy(F.J).applyQuaternion(qI)); o.quaternion.copy(w).invert().multiply(qI).multiply(F.r);
+    }
+  }
+  // quando o lobo troca de corpo (evolução), o corpo novo começa na pose do antigo e vai do tamanho antigo para o seu
+  function herda(n, b) { const T = b.liga; if (!T) return; const d = n.liga = { ...T, c: {}, sinal: '' }; for (const k in T.c) { const c = T.c[k], o = d.c[k] = {}; for (const i in c) o[i] = c[i]?.clone ? c[i].clone() : c[i]; } n.vry = b.vry; n.torce = b.torce; n.olha = b.olha; n.base = b.base; n.ergue = 0; n.x0 = undefined; n.encolhe = 1; b.updateWorldMatrix(true, true); n.altoDe = va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }
   function anima(b, q, dt) {
+    pose(b, q, dt); liga(b, q, dt);
+    if (b.encolhe > 0) { // a cabeça do corpo novo começa à altura da do antigo, e só depois vai para o seu tamanho
+      const alt = () => { b.updateWorldMatrix(true, true); return va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }; if (b.altoDe) { b.enc = Math.max(-.45, Math.min(.9, b.altoDe / Math.max(1, alt()) - 1)); b.altoDe = 0; } else b.encolhe = Math.max(0, b.encolhe - dt / .38);
+      const k = S(b.encolhe); b.tr.scale.multiplyScalar(1 + b.enc * k); if (!(q.sup > 0)) { b.mat.corClarao.setRGB(1, .97, .84); b.mat.clarao.value = Math.max(b.mat.clarao.value, .85 * k); }
+    }
+  }
+  function pose(b, q, dt) {
     if (b.kind === 'lobo' || b.kind === 'lobis') return animaLobo(b, q, dt);
     if (b.kind === 'arvore') return animaArvore(b, q, dt);
     const O = b.O, t = q.t, mv = q.mv, k = q.atk > 0 ? q.atk : 0, seg = q.segura || 0, fa = q.walk * 2, s = Math.sin(fa), resp = Math.sin(t * 2.6), rumo = mv && q.dir !== undefined ? Math.atan2(Math.sin(q.a - q.dir), Math.cos(q.a - q.dir)) : 0;
     b.corre = (b.corre ?? 0) + ((mv ? 1 : 0) - (b.corre ?? 0)) * (1 - Math.exp(-14 * Math.min(dt, 1))); b.mira = (b.mira ?? 0) + (Math.min(1, seg) - (b.mira ?? 0)) * (1 - Math.exp(-12 * Math.min(dt, 1))); const R = b.corre, G = q.segura > 0 || b.mira > .03 ? .35 + .65 * b.mira : 0;
     b.giro.position.set(0, 0, 0); b.tr.position.set(0, 0, 0); b.tr.rotation.set(0, 0, 0); b.tr.scale.set(1, 1, 1);
     // corpo: [altura da anca, avanço], inclinações
-    let hy = -1.6 + resp * .35 * (1 - R) + R * (Math.cos(fa * 2 + .5) * -2.6 - .4) - G * 2, hz = 0, hx = (1 - R) * Math.sin(t * 1.3) * .8, inc = R * .16 + G * -.1, ry = R * s * .16, rz = R * Math.cos(fa) * -.05, py = R * -s * .4 + G * -.42, px = R * .1 + resp * .015, cabX = -.05 - R * .2 + G * .06, cabY = (1 - R) * Math.sin(t * .8) * .16 + R * s * .12 + G * .4, cabZ = (1 - R) * Math.sin(t * 1.3 + .6) * .04 + .05;
+    let hy = -1.6 + resp * .35 * (1 - R) + R * (Math.cos(fa * 2 + .5) * -2.6 - .4) - G * 2, hz = 0, hx = (1 - R) * Math.sin(t * 1.3) * .8, inc = R * .16 + G * -.1, ry = R * s * .16, rz = R * Math.cos(fa) * -.075, py = R * -Math.sin(fa - .45) * .42 + G * -.42, px = R * .1 + resp * .015, cabX = -.05 - R * .2 + G * .06, cabY = (1 - R) * Math.sin(t * .8) * .16 + R * Math.sin(fa - .8) * .1 + G * .4, cabZ = (1 - R) * Math.sin(t * 1.3 + .6) * .04 + .05 + R * Math.cos(fa - .7) * .05;
     // mãos no espaço do peito, com o peito em (0,40,0)
-    const bal = s * R; let mD = mis(mis([-37, 8 + resp * .6, 12], [-33 - bal * 1.5, 11 + Math.abs(bal) * 3, 12 + bal * 6], R), [-37, 30, -8], G), fD = mis(mis([-.75, -.15, .7], [-.55, .3, .85], R), [-.5, .75, .1], G), uD = mis(mis([-.42, 1, .12], [-.28, .8, -.62 + bal * .16], R), [-.15, .75, -.75], G), pD = [-.7, -.6, -.6], livre = false;
+    const bal = Math.sin(fa - .75) * R; let mD = mis(mis([-37, 8 + resp * .6, 12], [-33 - bal * 1.5, 11 + Math.abs(bal) * 3, 12 + bal * 6], R), [-37, 30, -8], G), fD = mis(mis([-.75, -.15, .7], [-.55, .3, .85], R), [-.5, .75, .1], G), uD = mis(mis([-.42, 1, .12], [-.28, .8, -.62 + bal * .16], R), [-.15, .75, -.75], G), pD = [-.7, -.6, -.6], livre = false, dupla = null;
     let mE = mis(mis([37, 7 - resp * .6, 13], [32, 5 + Math.abs(bal) * 3, 9 - bal * 14], R), [33, 12, 17], G), fE = mis([.7, -.1, .75], [.35, -.3, .95], R), uE = mis([.22, 1, .25], [.3, .9, .4 - bal * .3], R), pE = [.7, -.6, -.6];
     // pés
     const pes = {}; for (const L of [-1, 1]) {
@@ -228,12 +291,12 @@ const Figura = (() => {
     let ar = 0, incP = 0, raiva = G * .7;
     if (q.pulinho > 0) { const v = Math.sin(Math.PI * lim(q.pulinho)); inc += .22 * v; hy -= 3 * v; mD[1] += 9 * v; mE[1] += 12 * v; for (const L of [-1, 1]) { pes[L][1] += (L < 0 ? 15 : 9) * v; pes[L][2] += (L < 0 ? 6 : -9) * v; pes[L][3] += (L < 0 ? .1 : .7) * v; } } // saltinho: encolhe as pernas
     if (k > 0) { // encolhe-se, dá o saltinho de rabo no ar, assenta os pés e martela
-      const enc = S(k / .16) * (1 - S((k - .16) / .1)), voo = Math.sin(lim((k - .16) / .34) * Math.PI), sobe = S(k / .3), cai = lim((k - .46) / .13) ** 1.7, fim = S((k - .8) / .2), imp = cai * (1 - fim), treme = cai >= 1 ? Math.exp(-(k - .59) * 16) * Math.sin((k - .59) * 90) : 0, V = 1 - fim;
+      const enc = S(k / .16) * (1 - S((k - .16) / .1)), voo = Math.sin(lim((k - .16) / .34) * Math.PI), sobe = S(k / .3), cai = lim((k - .43) / .13) ** 1.7, fim = S((k - .8) / .2), imp = cai * (1 - fim), treme = cai >= 1 ? Math.exp(-(k - .59) * 16) * Math.sin((k - .59) * 90) : 0, V = 1 - fim;
       ar = voo * 19; hy = hy * fim - enc * 6 + voo * 5 - imp * 6.5 + treme * 1.2 + -1.6 * V * .5; hz = -enc * 5 - voo * 9 + imp * 7; hx *= fim; inc = inc * fim + enc * .45 + voo * .62 + imp * .5; px = px * fim - voo * .75 * (1 - cai) + imp * .42 + enc * .1; py = py * fim - sobe * (1 - cai) * .5 + imp * .38; ry *= fim; rz *= fim; cabX = cabX * fim - enc * .25 - voo * .1 - imp * .62; cabY = cabY * fim + sobe * (1 - cai) * .35 - imp * .3; raiva = Math.max(raiva, V);
-      const alto = [-36, 41, -10], fa1 = [-.25, .85, -.1], ua = [-.1, .25, -1], pi = lim((k - .46) / .13);
+      const alto = [-36, 41, -10], fa1 = [-.25, .85, -.1], ua = [-.1, .25, -1], pi = lim((k - .43) / .13);
       if (pi <= 0) { const m = S(k / .28); mD = mis(mD, alto, m); fD = mis(fD, fa1, m); uD = mis(uD, ua, m); } else { // arco por cima da cabeça até ao chão
-        const a = 2.9 - 3.05 * cai, m = S(pi * 1.4); livre = true; const g = mis([-35, 82 + ar, 0], [-13, 32 + treme * 2, 37], cai); g[1] += Math.sin(cai * Math.PI) * 9; mD = g; uD = [0, Math.sin(a), Math.cos(a)]; fD = [-.25 * (1 - m), -Math.cos(a), Math.sin(a) + .02]; pD = [-1, .1, -.2];
-        if (fim > 0) { livre = false; const l = mis([-22, 0, 31], [-37, 8, 12], fim); l[1] += Math.sin(fim * 3.14) * 6; mD = l; fD = mis([-.1, -.75, .5], [-.75, -.15, .7], fim); uD = mis([0, .3, 1], [-.28, 1, .12], fim); } }
+        const a = 2.9 - 3.05 * cai, m = S(pi * 1.4), noP = (m, f, u, p, w) => dupla = [m, f, u, p, w]; livre = true; if (pi < .5) noP(alto, fa1, ua, pD, S(pi / .5)); const g = mis([-35, 82 + ar, 0], [-13, 32 + treme * 2, 37], cai); g[1] += Math.sin(cai * Math.PI) * 9; mD = g; uD = [0, Math.sin(a), Math.cos(a)]; fD = [-.25 * (1 - m), -Math.cos(a), Math.sin(a) + .02]; pD = [-1, .1, -.2];
+        if (fim > 0) { const l = mis([-22, 0, 31], [-37, 8, 12], fim); l[1] += Math.sin(fim * 3.14) * 6; noP(l, mis([-.1, -.75, .5], [-.75, -.15, .7], fim), mis([0, .3, 1], [-.28, 1, .12], fim), [-.7, -.6, -.6], 1 - S(k > .8 ? (k - .8) / .12 : 0)); } }
       mE = mis(mis(mE, [36, 20, -8], Math.max(voo, imp * .9)), mE, fim); uE = mis(uE, [.8, .8, -.2], V * Math.max(voo, imp)); fE = mis(fE, [1, 0, .1], V * Math.max(voo, imp));
       for (const L of [-1, 1]) { const p = pes[L]; p[1] += ar + voo * 7; p[2] += -voo * 13 + imp * (L < 0 ? -7 : 5); p[0] += L * imp * 4; p[3] += voo * .9; }
     }
@@ -250,6 +313,8 @@ const Figura = (() => {
     if (q.voo > 0) { const v = Math.sin(q.voo / .4 * Math.PI); ar += v * 46; b.tr.rotation.z = v * .35; for (const L of [-1, 1]) { pes[L][1] += v * 46 + v * 5; pes[L][3] += v * .5; } }
     // aplica
     const A = O.anca, P = O.peito, C = O.cabeca; A.position.set(hx, 28 + hy + ar, hz); A.rotation.set(inc, ry + rumo * -.3 * R * Math.cos(rumo) - (b.torce || 0) * .35, rz); P.rotation.set(px, py + rumo * .3 * R * Math.cos(rumo) - (b.torce || 0) * .65, -rz * 1.5); const sq = 1 + (1 - R) * resp * .012; P.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); rel(A); rel(P, A);
+    if (dupla) { // o martelo passa do peito para o chão (e volta) sem corte: mistura as duas posições no espaço do corpo
+      const e = P.rel, w = dupla[4], d3 = a => new V3(...a).normalize().transformDirection(e).toArray(); mD = mis(new V3(...dupla[0]).applyMatrix4(e).toArray(), mD, w); fD = mis(d3(dupla[1]), fD, w); uD = mis(d3(dupla[2]), uD, w); pD = mis(d3(dupla[3]), pD, w); }
     mao(O, -1, mD, fD, uD, pD, livre); mao(O, 1, mE, fE, uE, pE, false); for (const L of [-1, 1]) pe(O, L, ...pes[L]);
     C.rotation.set(cabX - inc * .75 - px * .8 - (q.cima ? .46 : 0), cabY - py * .85 - (b.olha || 0), cabZ - rz * .5, 'YXZ'); C.position.y = C.p0.y + 1.5;
     // capacete, bolsas e orelhas ficam para trás e balançam
@@ -259,5 +324,5 @@ const Figura = (() => {
     const pisca = q.triste ? .7 : (t % 3.4) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, e = O['palp' + l]; e.scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.6 + (q.festa ? 3.4 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.42 : 0) + (q.triste ? -.75 : 0) + raiva * .1); } O.boca.scale.set(1 + raiva * .2, 1 + raiva * .35 + (q.festa ? .3 : 0), 1);
     levou(b, q);
   }
-  return { cria, anima, carrega: Promise.resolve(), tem: k => !!ESC[k] };
+  return { cria, anima, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
 })();

@@ -66,7 +66,8 @@ function tronco(b, q, dt) {
 }
 function animaBoneco(b, q, dt = 1 / 60) {
   if (b.fig) q = tronco(b, q, dt);
-  const alvo = Math.PI / 2 - q.a; b.ry += Math.atan2(Math.sin(alvo - b.ry), Math.cos(alvo - b.ry)) * (1 - Math.exp(-18 * dt)); b.giro.rotation.set(0, b.ry, 0); b.giro.position.y = 0;
+  const alvo = Math.PI / 2 - q.a, falta = Math.atan2(Math.sin(alvo - b.ry), Math.cos(alvo - b.ry));
+  if (!b.fig) b.ry += falta * (1 - Math.exp(-18 * dt)); else if (dt > .2) { b.ry += falta; b.vry = 0; } else { const w = 27, e = Math.exp(-w * dt), x = -falta, j = (b.vry || 0) + x * w; b.ry += falta + e * (x + j * dt); b.vry = e * ((b.vry || 0) - j * w * dt); } /* começa a rodar e trava devagar, em vez de arrancar de repente */ b.giro.rotation.set(0, b.ry, 0); b.giro.position.y = 0;
   if (b.alvo) return animaAlvo(b, q, dt);
   return Figura.anima(b, q, dt);
 }
