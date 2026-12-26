@@ -28,7 +28,7 @@ const CFG = {
   // super da árvore: nasce = segundos de aviso; prende = quanto tempo segura; livre = depois disso não pode ser preso logo outra vez
   raizes: { alcance: 420, raio: 88, nasce: .55, prende: 1.7, dano: 20, livre: 1.5 },
   supers: 3, // quantos supers se podem guardar
-  parede: { larg: 190, maior: 320, grossa: 30, vida: 220, dura: 8, sobe: .5, dano: 15, estilhaco: [150, 32] },
+  parede: { larg: 243, maior: 378, grossa: 30, vida: 220, dura: 8, sobe: .5, dano: 15, estilhaco: [150, 32] },
   fase1: { medalhas: [10, 8, 6, 4, 0, -1, -2, -3, -4, -5], passam: 4, espera: 22, pausa: 9, fecho: 8 },
   final: { medalhas: [30, 22, 18, 15, 12, 10, 8, 6, 4, 2], espera: 30, pausa: 20, fecho: 12 },
   bonusLider: 3,
@@ -263,7 +263,7 @@ function hitCrate(g, c, dmg) {
 function launch(c, a, f, by) { c.vx += Math.cos(a) * f; c.vy += Math.sin(a) * f; c.by = by; }
 
 // Martelada: salto (SALTO segundos), bate aos BATE, a racha corre pelo chão e só magoa na bola do fim
-const SALTO = .56, BATE = .33, RACHA = 950;
+const SALTO = .72, BATE = .38, RACHA = 950;
 function chega(m, x, y, a, d) { return hyp(clamp(x + Math.cos(a) * d, 20, m.w - 20) - x, clamp(y + Math.sin(a) * d, 20, m.h - 20) - y); } // passa por baixo de tudo, só não sai do mapa
 const raioBola = (c, k) => c.bola[0] + (c.bola[1] - c.bola[0]) * clamp(k, 0, 1);
 const forcaBola = (c, k) => Math.round(c.golpe[0] + (c.golpe[1] - c.golpe[0]) * clamp(k, 0, 1));

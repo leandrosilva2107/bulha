@@ -221,7 +221,7 @@ function events() {
     else if (e.k === 'levanta' && s) { const v = e.by === g.me ? 1 : .35; tone(85, 38, .3, 'sawtooth', .13 * v); hiss(.28, 380, .3 * v); burst(e.x, e.y, 14, g.treino ? ['#e9b56f', '#8d5426', '#fff'] : ['#a59dc8', '#7d749e', '#fff'], 300, 120); if (v === 1) shake = Math.max(shake, .2); }
     else if (e.k === 'cura' && s) { if (e.v === g.me) { Golpes.texto(e.x, e.y, 178, '+' + e.n, '#7be35a'); tone(620, 880, .12, 'sine', .06); } burst(e.x, e.y, e.v === g.me ? 7 : 3, ['#6ed04f', '#dcffd2'], 110, 70); }
     else if (e.k === 'toing' && s) { Golpes.texto(e.x, e.y, 178, 'TOING!', '#fff'); tone(1500, 900, .35, 'sine', .16); tone(2250, 1400, .3, 'triangle', .07); burst(e.x, e.y, 6, ['#ffd21f', '#fff'], 200, 90); }
-    else if (e.k === 'parede' && s) { const v = e.p === g.me ? 1 : .4; hiss(.18, 2600, .12 * v); for (let i = 0; i < 5; i++) { tone(230 + i * 60, 150 + i * 50, .07, 'square', .07 * v, .5 + i * .085); } tone(620, 930, .16, 'triangle', .14 * v, .98); }
+    else if (e.k === 'parede' && s) { const v = e.p === g.me ? 1 : .4; hiss(.18, 2600, .12 * v); for (let i = 0; i < 6; i++) { tone(230 + i * 60, 150 + i * 50, .07, 'square', .07 * v, .5 + i * .085); } tone(620, 930, .16, 'triangle', .14 * v, .98); }
     else if (e.k === 'ergue' && s) { burst(e.x, e.y, 14, ['#e8d9c5', '#fff', '#d9533c'], 260, 40); if (e.by === g.me) shake = Math.max(shake, .14); }
     else if (e.k === 'tijolo' && s) { hiss(.07, 800, .16); burst(e.x, e.y, 4, ['#d9533c', '#e8d9c5'], 180); }
     else if (e.k === 'cai' && s) { hiss(.35, 420, .3); burst(e.x, e.y, 16, ['#d9533c', '#e8d9c5', '#fff'], e.w.explode ? 420 : 240, 60); if (e.w.explode) { tone(110, 35, .4, 'sawtooth', .2); shake = Math.max(shake, .3); } }

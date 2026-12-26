@@ -265,6 +265,11 @@ const Figura = (() => {
   }
   // quando o lobo troca de corpo (evolução), o corpo novo começa na pose do antigo e vai do tamanho antigo para o seu
   function herda(n, b) { const T = b.liga; if (!T) return; const d = n.liga = { ...T, c: {}, sinal: '' }; for (const k in T.c) { const c = T.c[k], o = d.c[k] = {}; for (const i in c) o[i] = c[i]?.clone ? c[i].clone() : c[i]; } n.vry = b.vry; n.torce = b.torce; n.olha = b.olha; n.base = b.base; n.ergue = 0; n.x0 = undefined; n.encolhe = 1; b.updateWorldMatrix(true, true); n.altoDe = va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }
+  // curva suave que passa por pontos [tempo, valor] sem passar dos extremos (para gestos feitos de várias partes)
+  function curva(t, K) {
+    const n = K.length - 1; if (t <= K[0][0]) return K[0][1]; if (t >= K[n][0]) return K[n][1]; let i = 0; while (t > K[i + 1][0]) i++; const m = j => (K[j + 1][1] - K[j][1]) / (K[j + 1][0] - K[j][0]), g = j => { if (j < 1 || j >= n) return 0; const a = m(j - 1), b = m(j); return a * b <= 0 ? 0 : 2 * a * b / (a + b); };
+    const h = K[i + 1][0] - K[i][0], x = (t - K[i][0]) / h, y = 1 - x; return K[i][1] * y * y * (1 + 2 * x) + K[i + 1][1] * x * x * (3 - 2 * x) + h * (g(i) * x * y * y - g(i + 1) * x * x * y);
+  }
   function anima(b, q, dt) {
     pose(b, q, dt); liga(b, q, dt);
     if (b.encolhe > 0) { // a cabeça do corpo novo começa à altura da do antigo, e só depois vai para o seu tamanho
@@ -290,15 +295,21 @@ const Figura = (() => {
     }
     let ar = 0, incP = 0, raiva = G * .7;
     if (q.pulinho > 0) { const v = Math.sin(Math.PI * lim(q.pulinho)); inc += .22 * v; hy -= 3 * v; mD[1] += 9 * v; mE[1] += 12 * v; for (const L of [-1, 1]) { pes[L][1] += (L < 0 ? 15 : 9) * v; pes[L][2] += (L < 0 ? 6 : -9) * v; pes[L][3] += (L < 0 ? .1 : .7) * v; } } // saltinho: encolhe as pernas
-    if (k > 0) { // encolhe-se, dá o saltinho de rabo no ar, assenta os pés e martela
-      const enc = S(k / .16) * (1 - S((k - .16) / .1)), voo = Math.sin(lim((k - .16) / .34) * Math.PI), sobe = S(k / .3), cai = lim((k - .43) / .13) ** 1.7, fim = S((k - .8) / .2), imp = cai * (1 - fim), treme = cai >= 1 ? Math.exp(-(k - .59) * 16) * Math.sin((k - .59) * 90) : 0, V = 1 - fim;
-      ar = voo * 19; hy = hy * fim - enc * 6 + voo * 5 - imp * 6.5 + treme * 1.2 + -1.6 * V * .5; hz = -enc * 5 - voo * 9 + imp * 7; hx *= fim; inc = inc * fim + enc * .45 + voo * .62 + imp * .5; px = px * fim - voo * .75 * (1 - cai) + imp * .42 + enc * .1; py = py * fim - sobe * (1 - cai) * .5 + imp * .38; ry *= fim; rz *= fim; cabX = cabX * fim - enc * .25 - voo * .1 - imp * .62; cabY = cabY * fim + sobe * (1 - cai) * .35 - imp * .3; raiva = Math.max(raiva, V);
-      const alto = [-36, 41, -10], fa1 = [-.25, .85, -.1], ua = [-.1, .25, -1], pi = lim((k - .43) / .13);
-      if (pi <= 0) { const m = S(k / .28); mD = mis(mD, alto, m); fD = mis(fD, fa1, m); uD = mis(uD, ua, m); } else { // arco por cima da cabeça até ao chão
-        const a = 2.9 - 3.05 * cai, m = S(pi * 1.4), noP = (m, f, u, p, w) => dupla = [m, f, u, p, w]; livre = true; if (pi < .5) noP(alto, fa1, ua, pD, S(pi / .5)); const g = mis([-35, 82 + ar, 0], [-13, 32 + treme * 2, 37], cai); g[1] += Math.sin(cai * Math.PI) * 9; mD = g; uD = [0, Math.sin(a), Math.cos(a)]; fD = [-.25 * (1 - m), -Math.cos(a), Math.sin(a) + .02]; pD = [-1, .1, -.2];
-        if (fim > 0) { const l = mis([-22, 0, 31], [-37, 8, 12], fim); l[1] += Math.sin(fim * 3.14) * 6; noP(l, mis([-.1, -.75, .5], [-.75, -.15, .7], fim), mis([0, .3, 1], [-.28, 1, .12], fim), [-.7, -.6, -.6], 1 - S(k > .8 ? (k - .8) / .12 : 0)); } }
-      mE = mis(mis(mE, [36, 20, -8], Math.max(voo, imp * .9)), mE, fim); uE = mis(uE, [.8, .8, -.2], V * Math.max(voo, imp)); fE = mis(fE, [1, 0, .1], V * Math.max(voo, imp));
-      for (const L of [-1, 1]) { const p = pes[L]; p[1] += ar + voo * 7; p[2] += -voo * 13 + imp * (L < 0 ? -7 : 5); p[0] += L * imp * 4; p[3] += voo * .9; }
+    if (k > 0) { // martelada. Num só gesto: encolhe-se, dá impulso, o rabo sobe e o corpo tomba para a frente no ar, e cai a martelar o chão. T em segundos; bate aos .38 (BATE em sim.js)
+      const T = k * .72, fim = S((T - .53) / .19), V = S(T / .08) * (1 - fim), cv = (...K) => curva(T, K), u = lim((T - .1) / .28), pi = lim((T - .245) / .135), cai = pi ** 1.7, tau = T - .38, salta = tau > 0 ? Math.exp(-15 * tau) * Math.sin(Math.min(Math.PI, tau * 34)) : 0, B = 1 - V;
+      ar = 108 * u * (1 - u);
+      hy = hy * B + cv([0, 0], [.085, -10], [.14, 2], [.25, 9], [.35, 5], [.425, -6.5], [.5, -3], [.57, -4], [.72, 0]); hz = cv([0, 0], [.085, -5], [.15, 0], [.27, -9], [.38, -8], [.5, -9], [.72, 0]); hx = hx * B + cv([0, 0], [.09, -1.5], [.38, 1.5], [.55, 1], [.72, 0]);
+      inc = inc * B + cv([0, 0], [.085, .4], [.145, .34], [.25, 1.12], [.35, 1.28], [.42, 1.14], [.55, .98], [.72, 0]); px = px * B + cv([0, 0], [.085, .24], [.16, -.16], [.255, -.34], [.31, -.2], [.395, .4], [.55, .3], [.72, 0]);
+      py = py * B + cv([0, 0], [.12, -.2], [.25, -.48], [.395, .36], [.55, .26], [.72, 0]); ry *= B; rz = rz * B + cv([0, 0], [.24, .07], [.4, -.05], [.72, 0]); cabX = cabX * B + cv([0, 0], [.085, -.12], [.2, -.22], [.33, -.2], [.42, -.55], [.55, -.45], [.72, 0]); cabY = cabY * B + cv([0, 0], [.25, .34], [.4, -.26], [.55, -.18], [.72, 0]); raiva = Math.max(raiva, V);
+      const alto = [-35, 40, -9], fa1 = [-.25, .85, -.1], ua = [-.1, .25, -1], noP = (m, f, u, p, w) => dupla = [m, f, u, p, w];
+      if (pi <= 0) { const m = S((T - .015) / .19); mD = mis(mD, alto, m); mD[0] -= Math.sin(m * Math.PI) * 5; fD = mis(fD, fa1, m); uD = mis(uD, ua, m); } else { // arco por cima da cabeça até ao chão
+        const a = 2.9 - 3.05 * cai, m = S(pi * 1.4); livre = true; const g = mis([-34, 80 + ar, -2], [-13, 32, 37], cai); g[1] += Math.sin(cai * Math.PI) * 9 + salta * 6; mD = g; uD = [0, Math.sin(a) + salta * .25, Math.cos(a)]; fD = [-.25 * (1 - m), -Math.cos(a), Math.sin(a) + .02]; pD = [-1, .1, -.2]; if (pi < .5) noP(alto, fa1, ua, [-.7, -.6, -.6], S(pi / .5));
+        if (fim > 0) { const l = mis([-22, 0, 31], [-37, 8, 12], fim); l[1] += Math.sin(fim * 3.14) * 6; noP(l, mis([-.1, -.75, .5], [-.75, -.15, .7], fim), mis([0, .3, 1], [-.28, 1, .12], fim), [-.7, -.6, -.6], 1 - S((T - .53) / .11)); } }
+      const e = cv([0, 0], [.08, .12], [.24, 1], [.38, .8], [.54, .55], [.72, 0]); mE = mis(mE, [37, 21, -7], e); uE = mis(uE, [.8, .8, -.2], e); fE = mis(fE, [1, 0, .1], e); // o outro braço abre para o equilibrar
+      for (const L of [-1, 1]) { // os pés empurram o chão, encolhem-se atrás e abrem para cair; no fim voltam ao sítio um de cada vez
+        const d = L < 0 ? 0 : .014, Q = T - d, r = S((T - (L < 0 ? .6 : .53)) / .12), w = 1 - r, c2 = (...K) => curva(Q, K); pes[L] = mis(pes[L], [L * 20.5, 9, -2, 0, L * -.05], V); const p = pes[L];
+        p[1] += ar + c2([0, 0], [.1, 0], [.235, 15], [.35, 2], [.375, 0]) + Math.sin(r * Math.PI) * 3.5; p[2] += c2([0, 0], [.1, 0], [.235, -14], [.375, L < 0 ? -6 : 5]) * w; p[0] += L * c2([0, 0], [.1, 0], [.375, 4.5]) * w; p[3] += c2([0, 0], [.06, 0], [.12, .55], [.235, 1.05], [.34, .05], [.375, 0]);
+      }
     }
     O.planta.scale.setScalar(1); { const f = q.forca || 0; b.forca = (b.forca ?? 0) + (f - (b.forca ?? 0)) * (1 - Math.exp(-16 * Math.min(dt, 1))); const e = b.forca; O.martelo.scale.setScalar(1 + e * .45 + (e > .97 && q.segura > 0 ? Math.sin(t * 26) * .035 : 0)); } // o martelo incha enquanto se carrega
     if (q.sup > 0 && !k) { // super: levanta a planta, atira-a ao chão e puxa a parede para cima com os braços
