@@ -239,7 +239,7 @@ function events() {
     else if (e.k === 'super' && e.p.kind === 'sombra') { }
     else if (e.k === 'derrete' && s) { const v = e.p === g.me ? 1 : .4; tone(320, 70, .36, 'triangle', .17 * v); hiss(.32, 420, .12 * v); }
     else if (e.k === 'monta' && s) { const v = e.p === g.me ? 1 : .6; tone(70, 210, .28, 'triangle', .16 * v); }
-    else if (e.k === 'emerge' && s) { const v = e.p === g.me ? 1 : .5; tone(180, 48, .24, 'triangle', .26 * v); hiss(.18, 700, .2 * v); burst(e.x, e.y, 9, ['#2a1c44', '#1c1230', '#3d2a60'], 210, 120); if (e.p === g.me) shake = Math.max(shake, .1); }
+    else if (e.k === 'emerge' && s) { const v = e.p === g.me ? 1 : .5; tone(180, 48, .24, 'triangle', .26 * v); hiss(.18, 700, .2 * v); for (let i = 0; i < 10; i++) { const a = i * .628; poeira(e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70, a, 1, 120); } if (e.p === g.me) shake = Math.max(shake, .1); }
     else if (e.k === 'super' && e.p.kind === 'arvore') { if (s) { tone(60, 130, .5, 'triangle', .16); hiss(.45, 340, .13); } }
     else if (e.k === 'super' && e.p.kind === 'lobo') { } // o uivo trata disto
     else if (e.k === 'super' && e.p.kind === 'obras') { if (s) hiss(.2, 1900, e.p === g.me ? .12 : .05); }

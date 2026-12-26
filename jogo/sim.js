@@ -18,7 +18,7 @@ const CFG = {
       manhas: { casca: { nome: 'Casca grossa', txt: 'Parada durante 3 segundos, ganha uma casca. O golpe seguinte tira-lhe só um quarto da vida que devia tirar', preco: 200, espera: 3, tapa: .75 } } },
     // manha e ponto fraco: por decidir com o Jorge. elastico: dois ataques com a mesma barra. A segurar e apontar, o traço cresce até `alcance` (em `carga` segundos) e o braço estica; ao tocar, puxa-o até lá. dano: de perto e no máximo de longe. Um toque: escudada
     sombra: { nome: 'Yipsilon', papel: 'Puxa-se até ti', vida: 220, vel: 214, dano: 26, alcance: 430, cad: .42, raio: 24, alt: 176, elastico: true, longe: [22, 54], minimo: 130, escudada: 26, empurra: 1070, carga: .85, gasta: .5, recarga: 2.8, nec: 165,
-      ataque: 'Braço elástico: segura e aponta, e o traço cresce. O braço estica, agarra e puxa-te até lá. De mais longe, dói mais. Um só toque: junta os braços num escudo e empurra quem está à frente', super: 'Poça: derrete e desliza pelo chão, por baixo de paredes e móveis. Ninguém lhe acerta. Guia-o com o polegar: sai debaixo de quem apanhar e atira-o ao ar. Toca outra vez para sair antes', fraco: 'Por decidir' },
+      ataque: 'Braço elástico: segura e aponta, e o traço cresce. O braço estica, agarra e puxa-te até lá. De mais longe, dói mais. Um só toque: junta os braços num escudo e empurra quem está à frente', super: 'A Gosma: derrete e anda pelo chão mais depressa, por baixo de tudo, sem que ninguém lhe acerte. Quando o tempo acaba levanta-se com o escudo em meia bola, que empurra e magoa quem estiver em cima', fraco: 'Por decidir' },
   },
   // bonecos do treino, pela ordem da cor
   alvos: [{ vida: 200, raio: 26, vel: 90, alt: 112 }, { vida: 5000, raio: 50, vel: 60, alt: 205 }, { vida: 200, raio: 26, vel: 130, alt: 122 }, { vida: 200, raio: 26, vel: 90, alt: 125, alcance: 430, cad: 1.3 }, { vida: 75, raio: 17, vel: 90, alt: 76 }].map(a => ({ nec: Infinity, dano: 0, cad: 1, alcance: 0, ...a })),
@@ -31,7 +31,7 @@ const CFG = {
   // super da árvore: nasce = segundos de aviso; prende = quanto tempo segura; livre = depois disso não pode ser preso logo outra vez
   raizes: { alcance: 420, raio: 88, nasce: .55, prende: 1.7, dano: 20, livre: 1.5 },
   // super do Elástico: segundos a derreter, tempo máximo debaixo do chão, quantas vezes mais depressa do que a andar, distância a que apanha alguém, aviso antes de sair, tamanho da saída, dano e força com que atira para o lado
-  poca: { derrete: .36, dura: 2.6, mais: 1.62, toca: 34, avisa: .3, raio: 78, dano: 44, atira: 620, tonto: .4, sai: .5 },
+  poca: { derrete: .75, dura: 3.6, mais: 1.6, avisa: .28, raio: 74, dano: 44, atira: 640, tonto: .42, sai: 1.05 },
   supers: 3, // quantos supers se podem guardar
   parede: { larg: 243, maior: 378, grossa: 30, vida: 220, dura: 8, sobe: .5, dano: 15, estilhaco: [150, 32] },
   fase1: { medalhas: [10, 8, 6, 4, 0, -1, -2, -3, -4, -5], passam: 4, espera: 22, pausa: 9, fecho: 8 },
@@ -430,16 +430,15 @@ function ondeSai(g, p) { if (chaoLivre(g, p.x, p.y, p.r)) return [p.x, p.y]; for
 function escorre(g, p, mx, my, dt) {
   const q = p.poca, P = CFG.poca; q.de ??= [p.x, p.y]; q.t += dt; p.moved = 0; p.vx = p.vy = 0; p.calm = Math.min(p.calm, 1.5); p.esc = -1;
   if (q.fase === 'desce') { if (q.t >= P.derrete) { q.fase = 'corre'; q.t = 0; } return; }
-  if (q.fase === 'corre') {
-    if (p.ai) { let b = null, m = 620; for (const o of g.ps) if (o !== p && o.alive && !(o.dentro >= 0) && !o.poca) { const d = hyp(o.x - p.x, o.y - p.y) - (o === p.ai.tgt ? 200 : 0); if (d < m) { m = d; b = o; } } const w = b ? hyp(b.x - p.x, b.y - p.y) || 1 : 1; [mx, my] = b ? [(b.x - p.x) / w, (b.y - p.y) / w] : [0, 0]; if (!b && q.t > .5) q.ja = true; }
-    const l = hyp(mx, my), V = p.sp * P.mais; if (l > .15) q.a = Math.atan2(my, mx); const k = 1 - Math.exp(-8 * dt); q.vx += (Math.cos(q.a) * V - q.vx) * k; q.vy += (Math.sin(q.a) * V - q.vy) * k;
+  if (q.fase === 'corre') { // o tempo é sempre o mesmo: anda por onde quiser até ele acabar
+    if (p.ai) { let b = null, m = 620; for (const o of g.ps) if (o !== p && o.alive && !(o.dentro >= 0) && !o.poca) { const d = hyp(o.x - p.x, o.y - p.y) - (o === p.ai.tgt ? 200 : 0); if (d < m) { m = d; b = o; } } const w = b ? hyp(b.x - p.x, b.y - p.y) : 0; [mx, my] = w > 14 ? [(b.x - p.x) / w, (b.y - p.y) / w] : [0, 0]; }
+    const l = Math.min(1, hyp(mx, my)), V = l > .15 ? p.sp * P.mais * l : 0; if (l > .15) q.a = Math.atan2(my, mx); const k = 1 - Math.exp(-7 * dt); q.vx += (Math.cos(q.a) * V - q.vx) * k; q.vy += (Math.sin(q.a) * V - q.vy) * k;
     p.x = clamp(p.x + q.vx * dt, p.r, g.m.w - p.r); p.y = clamp(p.y + q.vy * dt, p.r, g.m.h - p.r); p.aim = p.rumo = q.a;
-    const o = q.t > .12 && g.ps.find(o => o !== p && o.alive && !(o.dentro >= 0) && !o.pulo && !o.pulinho && !o.poca && !(o.voo > 0) && hyp(o.x - p.x, o.y - p.y) < P.toca + o.r * .5);
-    if (o || q.ja && q.t > .15 || q.t >= P.dura) { q.fase = 'monta'; q.t = 0; q.x0 = p.x; q.y0 = p.y; [q.x1, q.y1] = ondeSai(g, p); q.dm = P.avisa + Math.max(0, hyp(q.x1 - q.x0, q.y1 - q.y0) - 60) / (V * 1.4); g.ev.push({ k: 'monta', p }); }
+    if (q.t >= P.dura) { q.fase = 'monta'; q.t = 0; q.x0 = p.x; q.y0 = p.y; q.vx = q.vy = 0; [q.x1, q.y1] = ondeSai(g, p); q.dm = P.avisa + Math.max(0, hyp(q.x1 - q.x0, q.y1 - q.y0) - 60) / (p.sp * P.mais * 1.4); g.ev.push({ k: 'monta', p }); }
     return;
   }
   { const k = Math.min(1, q.t / (q.dm - P.avisa * .45)), e = k * k * (3 - 2 * k); p.x = q.x0 + (q.x1 - q.x0) * e; p.y = q.y0 + (q.y1 - q.y0) * e; }
-  if (q.t < q.dm) return; p.poca = null; p.sai = P.sai; p.cd = .25; g.ev.push({ k: 'emerge', p, by: p, x: p.x, y: p.y }); pushOut(g.m, p, 1);
+  if (q.t < q.dm) return; p.poca = null; p.sai = P.sai; p.cd = .7; g.ev.push({ k: 'emerge', p, by: p, x: p.x, y: p.y });
   for (const o of g.ps) if (o !== p && o.alive && !o.pulo && !o.poca && !(o.dentro >= 0) && hyp(o.x - p.x, o.y - p.y) < P.raio + o.r * .4 && segClear(soMapa(g.m), p.x, p.y, o.x, o.y)) { const d = hyp(o.x - p.x, o.y - p.y), a = d > 4 ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; hit(g, o, P.dano, p, Math.cos(a) * P.atira, Math.sin(a) * P.atira); if (o.alive && !o.pulinho && !(o.preso > 0)) { o.lanca = P.tonto; o.voo = .4; o.golpe = o.rasgo = o.braco = null; o.salto = 0; } }
   for (const c of g.crates) if (hyp(c.x - p.x, c.y - p.y) < P.raio + 10) hitCrate(g, c, P.dano); for (const c of g.carts) if (hyp(c.x - p.x, c.y - p.y) < P.raio + 10) launch(c, Math.atan2(c.y - p.y, c.x - p.x), 420, p);
 }
@@ -447,7 +446,7 @@ function superAtk(g, p, a, dist = 330) {
   if (p.charge < 1 || !p.alive || p.pulinho || p.poca || p.c.nec === Infinity || p.preso > 0) return false;
   if (p.kind === 'obras' && (p.golpe || p.sup > 0)) return false; if (p.kind === 'lobo' && (p.fera > 0 || p.sup > 0) || p.kind === 'arvore' && p.sup > 0) return false;
   p.charge = Math.max(0, p.charge - 1); p.aim = a; p.box = 0; g.ev.push({ k: 'super', p });
-  if (p.kind === 'sombra') { if (p.dentro >= 0) { liberta(p); p.jaSaiu = SALTINHO.espera; } p.poca = { t: 0, fase: 'desce', a, vx: 0, vy: 0, ja: false }; p.braco = null; p.escudo = p.chega = p.atk = p.hurt = 0; p.vx = p.vy = 0; p.bateu = true; g.ev.push({ k: 'derrete', p }); }
+  if (p.kind === 'sombra') { if (p.dentro >= 0) { liberta(p); p.jaSaiu = SALTINHO.espera; } p.poca = { t: 0, fase: 'desce', a, vx: 0, vy: 0 }; p.braco = null; p.escudo = p.chega = p.atk = p.hurt = 0; p.vx = p.vy = 0; p.bateu = true; g.ev.push({ k: 'derrete', p }); }
   else if (p.kind === 'obras') parede(g, p, a, clamp(dist * .52, 75, 260));
   else if (p.kind === 'lobo') transforma(g, p);
   else if (p.kind === 'arvore') { const R = CFG.raizes, d = clamp(dist, 70, R.alcance); p.sup = .95; g.raizes.push({ x0: p.x, y0: p.y, x: clamp(p.x + Math.cos(a) * d, 30, g.m.w - 30), y: clamp(p.y + Math.sin(a) * d, 30, g.m.h - 30), r: R.raio, t: 0, by: p, fez: false, presos: [], sem: Math.random() * 1000 | 0 }); }
@@ -545,7 +544,7 @@ function step(g, dt, inp) {
     if (p.c.recarga) p.stam = Math.min(1, p.stam + dt / p.c.recarga); if (p.rasgo && (p.rasgo.t -= dt) <= 0) rasga(g, p); if (p.golpe && p.salto < SALTO - BATE) bate(g, p);
     p.calm += dt; cura(g, p, dt);
     let mx = 0, my = 0;
-    if (p.poca && inp && !p.ai && p.kind !== 'alvo') { if (inp.bate || inp.super) p.poca.ja = true; inp.bate = null; inp.super = false; } // em poça, qualquer dos botões fá-lo sair já
+    if (p.poca && inp && !p.ai && p.kind !== 'alvo') { inp.bate = null; inp.super = false; } // em gosma não ataca
     if (p.kind === 'alvo') { [mx, my] = alvo(g, p); if (p.calm > 3) p.hp = p.max; } else if (p.ai) [mx, my] = think(g, p, dt);
     else if (inp) {
       mx = inp.mx; my = inp.my; const l = hyp(mx, my); if (l > 1) { mx /= l; my /= l; }
@@ -563,7 +562,7 @@ function step(g, dt, inp) {
     if (p.morde > .2) sp *= .3; // está agarrado a morder
     const fixo = p.dentro >= 0; if (fixo) { dentroDele(g, p, mx, my, dt); mx = my = 0; } if (p.preso > 0 || fixo) { sp = 0; p.vx = p.vy = 0; }
     if (p.lanca > 0) { p.lanca -= dt; mx = my = 0; } // atirado pelo escudo: voa e não manda em si
-    if (p.box > 0) sp *= .75; if (p.braco) sp *= .2; else if (p.escudo > .2 || p.chega > .12 || p.sai > .2) sp *= .35; else if (p.salto > 0) sp *= passoSalto(p); else if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
+    if (p.box > 0) sp *= .75; if (p.braco) sp *= .2; else if (p.escudo > .2 || p.chega > .12) sp *= .35; else if (p.sai > 0) sp *= p.sai > CFG.poca.sai * .42 ? 0 : .6; else if (p.salto > 0) sp *= passoSalto(p); else if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
     { const T = p.salto > 0 ? SALTO - p.salto : -1, no = p.golpe && T >= IMPULSO && !fixo && !(p.preso > 0), v = no ? p.golpe.v : 0, k = 1 - Math.exp(-(T >= IMPULSO && T < .54 ? 34 : T >= 0 ? 20 : p.lanca > 0 ? 3.2 : wet ? 2.2 : 13) * dt); if (no && !p.golpe.foi) { p.golpe.foi = true; g.ev.push({ k: 'impulso', x: p.x, y: p.y, p }); } p.vx += (mx * sp + (v ? Math.cos(p.golpe.a) * v : 0) - p.vx) * k; p.vy += (my * sp + (v ? Math.sin(p.golpe.a) * v : 0) - p.vy) * k; }
     if (p.morde > .2) p.aim = p.mordeA;
     if (p.escudo > 0 && !p.bateu && p.escudo < ESCUDO - EMPURRA) escudada(g, p); if (p.braco && !p.pulinho && bracos(g, p, dt)) { p.moved = 0; if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; }
