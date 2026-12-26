@@ -1,6 +1,6 @@
 // Rebuçados: o que se apanha na partida para ficar mais forte. Cada um dá sempre a mesma força e a mesma vida, contadas sobre os valores base, e quem cai larga os que tinha.
 // Máquinas: encostadas a paredes e móveis. Têm 1 rebuçado, que só sai à pancada (`golpes`, seja de quem for); `cada` segundos depois de sair, há outro
-const DOCES = { forca: .1, vida: .1, golpes: 3, cada: 30, raio: 28, cai: 62 };
+const DOCES = { forca: .05, vida: .05, golpes: 3, cada: 30, raio: 28, cai: 62 };
 const MAQUINAS = { mercado: [[1244, 1972], [5276, 4412], [2452, 4524], [3588, 364], [4836, 2188], [3124, 2692], [732, 4404], [4196, 3524], [1732, 3236], [2492, 820], [2556, 1924], [3988, 4452], [5084, 3548], [1684, 4068], [3396, 1764], [988, 3444], [1868, 2508], [4044, 2844], [1516, 4780], [2412, 3156], [4916, 2900], [1884, 1852], [2980, 4204], [4852, 4796]] };
 // cor do círculo debaixo dos pés, a partir de quantos rebuçados
 const CIRCULO = [[0, '#ffffff'], [1, '#7fdcc0'], [3, '#5cc4f2'], [5, '#5b86f5'], [8, '#9a68f0'], [10, '#e45fd0'], [15, '#ff4f78'], [20, '#ffb300'], [30, '#ff7326'], [40, '#e8213f']];

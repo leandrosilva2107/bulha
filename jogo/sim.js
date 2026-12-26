@@ -184,7 +184,7 @@ function createGame(mapId, entrants, opt = {}) {
   const full = { x0: 0, y0: 0, x1: m.w, y1: m.h };
   g.zone = { ...full }; g.from = full; g.stage = 0; g.zt = cfg.espera; g.closing = false; g.next = nextZone(g, .76);
   if (m.zona) { g.next = { ...full }; g.carts.forEach((c, i) => { c.r = 26; c.a = m.cartSpots[i][2] || 0; }); }
-  poeMaquinas(g); if (opt.treino) { g.treino = { ult: 0, tot: 0, l: [] }; g.zt = Infinity; g.stage = 5; g.me.cd = 0; }
+  poeMaquinas(g); poeSafe(g); if (opt.treino) { g.treino = { ult: 0, tot: 0, l: [] }; g.zt = Infinity; g.stage = 5; g.me.cd = 0; }
   return g;
 }
 const FR = [.76, .55, .36, .2, .02];
@@ -196,12 +196,13 @@ function nextZone(g, f) {
 const inZone = (z, x, y, p = 0) => x > z.x0 + p && x < z.x1 - p && y > z.y0 + p && y < z.y1 - p;
 
 function hit(g, v, dmg, by, kx = 0, ky = 0, src = '') {
-  if (!v.alive || g.over || v.poca && src !== 'zona') return; // em poça ninguém lhe acerta
+  if (!v.alive || g.over || v.intoca > 0 || v.poca && src !== 'zona') return; // em poça ninguém lhe acerta
   if (by && by !== v && v.manha === 'capacete' && v.cap <= 0 && dmg > 1) { v.cap = v.c.manhas.capacete.espera; v.toing = .6; v.calm = 0; g.ev.push({ k: 'toing', x: v.x, y: v.y, v, by }); return; } // manha: o capacete aguenta o golpe
   if (by && by !== v && v.manha === 'casca' && v.casca >= 1 && dmg > 1) { dmg *= 1 - v.c.manhas.casca.tapa; v.casca = 0; g.ev.push({ k: 'casca', x: v.x, y: v.y, v }); } // manha: a casca grossa leva com quase tudo e salta
-  if (by) dmg *= by.pw * forcaDoces(by); if (v.fera > 0) dmg *= CFG.fera.aguenta;
+  if (by) dmg *= by.pw * forcaDoces(by) * (by.abuso > 0 ? DROP.abuso.forca : 1); if (v.fera > 0 && src !== 'zona') dmg *= CFG.fera.aguenta;
   if (by && by.ai) dmg *= v.me ? .72 + by.sk * .28 : .52; // entre bots dói menos, para a partida durar
-  v.hp -= dmg; v.hurt = .18; v.vx += kx; v.vy += ky; v.calm = 0;
+  { const e = Math.min(v.extra || 0, dmg); if (e) v.extra -= e; v.hp -= dmg - e; } v.hurt = .18; // a linha a mais gasta-se primeiro e não volta
+  v.vx += kx; v.vy += ky; v.calm = 0;
   if (v.box > 0 && by) { v.box = 0; g.ev.push({ k: 'unbox', x: v.x, y: v.y }); }
   if (by && by !== v) { v.by = by; v.byT = g.t; if (!(by.fera > 0)) by.charge = Math.min(CFG.supers, by.charge + dmg / forcaDoces(by) / by.c.nec); }
   if (src !== 'zona') g.ev.push({ k: 'hit', x: v.x, y: v.y, n: Math.round(dmg), v, by, crit: !!g.crit });
@@ -210,7 +211,9 @@ function hit(g, v, dmg, by, kx = 0, ky = 0, src = '') {
   if (v.hp <= 0) kill(g, v, src);
 }
 function kill(g, v, src) {
+  if (v.revive && !g.ganhou) return levantaSe(g, v);
   if (v.fera > 0) destransforma(g, v, true); v.sup = v.morde = 0; v.poca = null; liberta(v); largaDoces(g, v);
+  if (g.safe) { const by = v.by && v.by !== v && g.t - v.byT < 6 ? v.by : null; if (by) { by.kills++; if (by.alive) by.hp = Math.min(by.max, by.hp + by.max * .15); } v.place = g.ps.reduce((n, p) => n + !!p.alive, 0); v.alive = false; v.hp = 0; v.volta = 0; g.ev.push({ k: 'ko', x: v.x, y: v.y, v, by, src }); if (v.place === 2) { g.ganhou = g.ps.find(p => p.alive); g.ganhou.place = 1; g.ev.push({ k: 'ganhou', v: g.ganhou }); } return; } // com safe, quem cai fica de fora até ao fim
   if (g.treino) { const by = v.by && g.t - v.byT < 6 ? v.by : null; if (by) by.kills++; v.caiu = (v.caiu || 0) + 1; v.alive = false; v.hp = 0; v.volta = v.me ? 1.6 : 2.2; g.ev.push({ k: 'ko', x: v.x, y: v.y, v, by: v.by, src }); return; } // no treino toda a gente volta
   v.alive = false; v.hp = 0; v.place = g.alive--; v.diedAt = g.t;
   const by = v.by && g.t - v.byT < 6 && v.by !== v ? v.by : null;
@@ -518,7 +521,7 @@ function solta(m, p, dt) {
 // A vida volta aos poucos, só com a barra cheia. Mirar e usar o super não travam; só trava carregar um ataque que cresce ao segurar (personagens com `carga`)
 function cura(g, p, dt) {
   const C = CFG.cura; if (p.carrega || p.golpe) p.calm = Math.min(p.calm, C.espera - .6);
-  if (p.kind === 'alvo' || p.hp >= p.max || p.calm < C.espera || (p.c.recarga ? p.stam < 1 : p.cd > 0) || !inZone(g.zone, p.x, p.y)) { p.pulso = 0; return; }
+  if (p.kind === 'alvo' || p.hp >= p.max || p.calm < C.espera || (p.c.recarga ? p.stam < 1 : p.cd > 0) || !inZone(g.zone, p.x, p.y) || foraDaSafe(g, p)) { p.pulso = 0; return; }
   if ((p.pulso -= dt) > 0) return; p.pulso = C.cada; const n = Math.min(p.max - p.hp, p.max * C.parte); p.hp += n; g.ev.push({ k: 'cura', x: p.x, y: p.y, v: p, n: Math.ceil(n) });
 }
 // numa zona, quem cai volta no sítio mais longe dos outros
@@ -539,7 +542,7 @@ function step(g, dt, inp) {
   if (m.transito) transito(g, dt); if (m.esc) remonta(g, dt);
   paredes(g, dt); raizes(g, dt); for (const q of g.garras) q.t += dt; g.garras = g.garras.filter(q => q.t < .4); for (const q of g.quedas) q.t += dt; g.quedas = g.quedas.filter(q => q.t < .9);
   for (const p of g.ps) {
-    if (!p.alive) { if (p.volta > 0 && (p.volta -= dt) <= 0) { Object.assign(p, { alive: true, hp: p.max, stam: p.c.recarga ? 1 : 0, rasgo: null, vx: 0, vy: 0, golpe: null, salto: 0, hurt: 0, voo: 0, calm: 9, by: null, cap: 0, toing: 0, sup: 0, mapa: 0, braco: null, escudo: 0, chega: 0, preso: 0, livre: 0, casca: 0, poca: null, sai: 0, lanca: 0 }); [p.x, p.y] = m.zona ? nasce(g, p) : p.casa; if (p.ai) p.ai = { ...p.ai, tgt: null, path: [], wander: null, seen: 0 }; g.ev.push({ k: 'volta', x: p.x, y: p.y }); } continue; }
+    if (!p.alive) { if (p.volta > 0 && (p.volta -= dt) <= 0) { Object.assign(p, { alive: true, hp: p.max, stam: p.c.recarga ? 1 : 0, rasgo: null, vx: 0, vy: 0, golpe: null, salto: 0, hurt: 0, voo: 0, calm: 9, by: null, cap: 0, toing: 0, sup: 0, mapa: 0, braco: null, escudo: 0, chega: 0, preso: 0, livre: 0, casca: 0, poca: null, sai: 0, lanca: 0 }); [p.x, p.y] = m.zona ? nasce(g, p) : p.casa; if (p.ai) p.ai = { ...p.ai, cab: null, alvo: null, tgt: null, path: [], wander: null, seen: 0 }; g.ev.push({ k: 'volta', x: p.x, y: p.y }); } continue; }
     for (const k of ['cd', 'boost', 'box', 'hurt', 'atk', 'salto', 'voo', 'cap', 'toing', 'sup', 'mapa', 'morde', 'preso', 'livre', 'nota', 'escudo', 'chega', 'sai']) if (p[k] > 0) p[k] -= dt;
     if (m.esc) { if (p.atk > 0 || p.hurt > 0) p.nota = .9; p.esc = p.dentro >= 0 ? p.dentro : m.esc.findIndex(q => !q.partido && !q.salta && p.x > q.b[0] && p.x < q.b[2] && p.y > q.b[1] && p.y < q.b[3] && noPoli(q.P, p.x, p.y) < 0); }
     if (p.fera > 0 && !(p.sup > 0) && !p.pulo && (p.fera -= dt) <= 0) destransforma(g, p);
@@ -547,7 +550,7 @@ function step(g, dt, inp) {
     p.calm += dt; cura(g, p, dt);
     let mx = 0, my = 0;
     if (p.poca && inp && !p.ai && p.kind !== 'alvo') { inp.bate = null; inp.super = false; } // em gosma não ataca
-    if (p.kind === 'alvo') { [mx, my] = alvo(g, p); if (p.calm > 3) p.hp = p.max; } else if (p.ai) [mx, my] = think(g, p, dt);
+    if (p.kind === 'alvo') { [mx, my] = alvo(g, p); if (p.calm > 3) p.hp = p.max; } else if (p.ai) [mx, my] = g.maquinas.length ? Bots.pensa(g, p, dt) : think(g, p, dt);
     else if (inp) {
       mx = inp.mx; my = inp.my; const l = hyp(mx, my); if (l > 1) { mx /= l; my /= l; }
       if (inp.fire && p.cd <= 0) { let a = inp.aim; if (a == null) { const o = autoAim(g, p, p.c.alcance * 1.1); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; } attack(g, p, a); }
@@ -557,9 +560,9 @@ function step(g, dt, inp) {
       if (inp.super) { let a = inp.superAim, d = inp.superDist; if (a == null && p.kind === 'obras') { const o = autoAim(g, p, 520); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; d = 220; } else if (a == null) { const o = autoAim(g, p, 520); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; d = o ? hyp(o.x - p.x, o.y - p.y) : 330; } superAtk(g, p, a, d); inp.super = false; }
     }
     if (!p.alive) continue;
-    if (p.poca) { escorre(g, p, mx, my, dt); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; }
+    if (p.poca) { escorre(g, p, mx, my, dt); foraDaZona(g, p, dt); continue; }
     let wet = m.wet.some(([x, y, a, b]) => ((p.x - x) / a) ** 2 + ((p.y - y) / b) ** 2 < 1), sp = p.sp * (p.boost > 0 ? 1.35 : 1);
-    if (p.fera > 0) sp *= CFG.fera.mais;
+    if (p.fera > 0) sp *= CFG.fera.mais; if (p.abuso > 0) sp *= DROP.abuso.vel;
     if (p.manha === 'faro' && p.fera > 0 && (mx || my)) { const o = presa(g, p); if (o && o.hp < o.max * .5) { const dx = o.x - p.x, dy = o.y - p.y; if (mx * dx + my * dy > .5 * hyp(dx, dy) * hyp(mx, my)) sp *= p.c.manhas.faro.mais; } }
     if (p.morde > .2) sp *= .3; // está agarrado a morder
     const fixo = p.dentro >= 0; if (fixo) { dentroDele(g, p, mx, my, dt); mx = my = 0; } if (p.preso > 0 || fixo) { sp = 0; p.vx = p.vy = 0; }
@@ -567,13 +570,13 @@ function step(g, dt, inp) {
     if (p.box > 0) sp *= .75; if (p.braco) sp *= .2; else if (p.escudo > .2 || p.chega > .12) sp *= .35; else if (p.sai > 0) sp *= p.sai > CFG.poca.sai * .42 ? 0 : .6; else if (p.salto > 0) sp *= passoSalto(p); else if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
     { const T = p.salto > 0 ? SALTO - p.salto : -1, no = p.golpe && T >= IMPULSO && !fixo && !(p.preso > 0), v = no ? p.golpe.v : 0, k = 1 - Math.exp(-(T >= IMPULSO && T < .54 ? 34 : T >= 0 ? 20 : p.lanca > 0 ? 3.2 : wet ? 2.2 : 13) * dt); if (no && !p.golpe.foi) { p.golpe.foi = true; g.ev.push({ k: 'impulso', x: p.x, y: p.y, p }); } p.vx += (mx * sp + (v ? Math.cos(p.golpe.a) * v : 0) - p.vx) * k; p.vy += (my * sp + (v ? Math.sin(p.golpe.a) * v : 0) - p.vy) * k; }
     if (p.morde > .2) p.aim = p.mordeA;
-    if (p.escudo > 0 && !p.bateu && p.escudo < ESCUDO - EMPURRA) escudada(g, p); if (p.braco && !p.pulinho && bracos(g, p, dt)) { p.moved = 0; if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; }
-    const sx = p.x, sy = p.y; if (p.pulinho) { saltinho(g, p, dt); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; } if (p.pulo) { const q = p.pulo, k = Math.min(1, (q.t += dt) / CFG.fera.voa); p.x = q.x0 + (q.x1 - q.x0) * k; p.y = q.y0 + (q.y1 - q.y0) * k; p.vx = p.vy = 0; p.aim = q.a; p.moved = 0; if (k >= 1) dentada(g, p); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; } p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.escudo > 0 && !p.bateu && p.escudo < ESCUDO - EMPURRA) escudada(g, p); if (p.braco && !p.pulinho && bracos(g, p, dt)) { p.moved = 0; foraDaZona(g, p, dt); continue; }
+    const sx = p.x, sy = p.y; if (p.pulinho) { saltinho(g, p, dt); foraDaZona(g, p, dt); continue; } if (p.pulo) { const q = p.pulo, k = Math.min(1, (q.t += dt) / CFG.fera.voa); p.x = q.x0 + (q.x1 - q.x0) * k; p.y = q.y0 + (q.y1 - q.y0) * k; p.vx = p.vy = 0; p.aim = q.a; p.moved = 0; if (k >= 1) dentada(g, p); foraDaZona(g, p, dt); continue; } p.x += p.vx * dt; p.y += p.vy * dt;
     if (mx || my) { p.rumo = Math.atan2(my, mx); p.walk += dt * sp / 26; if (p.atk <= 0 && !(p.sup > .35)) p.aim = Math.atan2(my, mx); }
     if (p.mira != null && p.atk <= 0 && !(p.sup > .35)) p.aim = p.mira; // a mirar: vira-se para o alvo, mesmo a andar para outro lado
     for (const c of g.crates) { const d = hyp(p.x - c.x, p.y - c.y), R = p.r + c.r - 4; if (d < R && d > 0) { p.x = c.x + (p.x - c.x) / d * R; p.y = c.y + (p.y - c.y) / d * R; } }
     if (fixo) { p.x = m.esc[p.dentro].x; p.y = m.esc[p.dentro].y; } else { pushOut(m, p, 1); if (m.polis) solta(m, p, dt); if (m.saltos?.length) querEntrar(g, p, mx, my, dt); } p.moved = hyp(p.x - sx, p.y - sy) / dt; if (p.manha === 'casca' && p.casca < 1) { p.casca = mx || my || p.moved > 40 ? 0 : p.casca + dt / p.c.manhas.casca.espera; if (p.casca >= 1) { p.casca = 1; g.ev.push({ k: 'pronta', x: p.x, y: p.y, v: p }); } }
-    if (!inZone(g.zone, p.x, p.y)) { p.out = (p.out || 0) + dt; p.calm = Math.min(p.calm, 2); hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); } else p.out = 0;
+    if (foraDaZona(g, p, dt)) { p.out = (p.out || 0) + dt; p.calm = Math.min(p.calm, 2); } else p.out = 0;
   }
   for (let i = 0; i < g.ps.length; i++) for (let j = i + 1; j < g.ps.length; j++) {
     const a = g.ps[i], b = g.ps[j]; if (!a.alive || !b.alive || a.pulo || b.pulo || a.poca || b.poca || a.pulinho || b.pulinho || a.dentro >= 0 || b.dentro >= 0) continue; const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy), R = (a.r + b.r) * .9;
@@ -608,7 +611,7 @@ function step(g, dt, inp) {
     if (s.life > 0) for (const c of g.carts) if (hyp(c.x - s.x, c.y - s.y) < 34) { launch(c, a, 260, s.by); s.life = 0; g.ev.push({ k: 'puff', x: s.x, y: s.y }); break; }
   }
   for (const f of g.fendas) { f.t += dt; if (!f.fez && f.t >= f.t0) levanta(g, f); }
-  if (g.maquinas.length) doces(g, dt);
+  if (g.maquinas.length) doces(g, dt); if (g.safe) safe(g, dt);
   for (const it of g.items) {
     it.t += dt; if (it.t > .35) for (const p of g.ps) if (p.alive && !it.got && hyp(p.x - it.x, p.y - it.y) < p.r + 22) {
       if (it.k === 'sandes' && p.hp >= p.max - 1) continue; it.got = true; g.ev.push({ k: 'item', p, it: it.k, x: p.x, y: p.y });
@@ -634,7 +637,7 @@ function newTreino(kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true
 
 // zona: quem joga e cinco bots, que voltam sempre. Não conta para medalhas
 function newZona(id, kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true) {
-  const S = shuffle(ZONAS[id].spawns), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).slice(0, ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 19 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
+  const quantos = ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 10 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5 /* 10 bots, pedido do Jorge para os testes */, S = Bots.espalha(ZONAS[id].spawns, quantos + 1), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
 }
 
 function think(g, p, dt) {
