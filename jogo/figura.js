@@ -29,7 +29,7 @@ const Figura = (() => {
     }
   }
   // Acabamento comum às personagens: tira as arestas pequenas da malha, amacia as normais e junta manchas de cor parecidas, sem borrar as fronteiras entre cores nem encolher as formas
-  const LISO = { obras: [2, 2, 3], lobo: [3, 3, 6], lobis: [1, 1, 1], arvore: [4, 3, 6], sombra: [1, 2, 0] }; // [passagens na forma, nas normais, na cor]
+  const LISO = { obras: [2, 2, 3], lobo: [1,1,1], lobis: [1, 1, 1], arvore: [4, 3, 6], sombra: [1, 2, 0] }; // [passagens na forma, nas normais, na cor]
   function alisa(E, P, N, S1, I, kind) {
     const n = P.length / 3, id = new Int32Array(n), mapa = new Map(), viz = [], C = b64(E.c, Uint8Array), dono = []; let m = 0;
     for (let i = 0; i < n; i++) { const k = P[i * 3] + ',' + P[i * 3 + 1] + ',' + P[i * 3 + 2]; let a = mapa.get(k); if (a === undefined) { mapa.set(k, a = m++); viz.push(new Set()); dono.push(i); } id[i] = a; }
@@ -107,7 +107,7 @@ const Figura = (() => {
     for (const [n, pai, x, y, z] of E.ossos) { const o = O[n] = new THREE.Bone(); o.at = new V3(x, y, z); if (pai >= 0) { o.position.copy(o.at).sub(L[pai].at); L[pai].add(o); } else { o.position.copy(o.at); tr.add(o); } o.p0 = o.position.clone(); L.push(o); }
     tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint, leve); // o esqueleto nasce na origem
     for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
-    if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .66 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
+    if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .57 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
     return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : kind === 'sombra' ? { cab: 124, esc: .86, mag: .92 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
   }
   const fitas = {}, fitaCinto = cor => fitas[cor] ||= new Obra().add(new THREE.TorusGeometry(27.6, 2, 8, 36), cor, 0, 0, 0, { r: [1.5708, 0, 0], s: [1, .82, 1.7], ao: 0 }).add(ovo(8, 7.5, 5), cor, 12, 0, 22, { ao: 0 }).add(ovo(5, 14, 3), cor, 9, -7, 23, { r: [0, 0, -.35], ao: 0 }).add(ovo(5, 14, 3), cor, 15, -7, 22.5, { r: [0, 0, .35], ao: 0 }).geo();
@@ -270,7 +270,7 @@ const Figura = (() => {
     const m = b.mola, y = A.position.y, d = Math.min(dt, .05); if (m.ant === null || dt > .2) m.y = m.v = 0; else { m.v += (m.ant - y) * 9 - m.y * 380 * d - m.v * 11 * d; m.y += m.v * d; } m.ant = y; const o = Math.max(-3, Math.min(4, m.y)), tique = (t % 4.3) < .22 ? Math.sin((t % 4.3) / .22 * 6.283) * .25 : 0;
     O.orelhaD.rotation.set(-R * .42 - o * .05 - raiva * .28, 0, .04 + tique + (q.triste ? .5 : 0)); O.orelhaE.rotation.set(-R * .34 - o * .09 - raiva * .2, 0, -.04 - o * .05 - (q.triste ? .5 : 0));
     const onda = (f, k) => Q > .5 && !q.festa ? on(f) * k * .5 - b.vira * .5 : q.festa ? Math.sin(t * 17 - f) * .4 : on(f) * k + P0 * Math.sin(t * 2.1 - f) * .2; O.rabo1.rotation.set((.1 + R * .25) * (1 - Math.max(Q, g4) * (1 - T4)) - Math.max(Q, g4) * (1 - T4) * (inc + .12 - .22 * ci(1, .62) * (1 - g4)) + o * .06 - (q.triste ? .7 : 0), onda(.4, .3), 0); O.rabo2.rotation.set(-Q * (.1 - .26 * ci(1, .76)) + o * .08, onda(1.2, .38), 0); O.rabo3.rotation.set(Q * (.16 + .3 * ci(1, .9)) + o * .1, onda(2, .45), 0);
-    const pisca = q.triste ? .7 : (t % 3.7) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.8 + (q.festa ? 3.2 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.4 : 0) + (q.triste ? -.75 : 0) + raiva * .14); } if (FE) O.cabeca.scale.setScalar(1.16), O.boca.rotation.x = boca - .28; else O.boca.scale.set(1 + raiva * .25, 1 + raiva * .7 + (q.festa ? .5 : 0), 1);
+    const pisca = q.triste ? .7 : (t % 3.7) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.8 + (q.festa ? 3.2 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.4 : 0) + (q.triste ? -.75 : 0) + raiva * .14); } if (FE) O.cabeca.scale.setScalar(1.16), O.boca.rotation.x = boca - ESC_LOBIS.aberta; else O.boca.scale.set(1 + raiva * .25, 1 + raiva * .7 + (q.festa ? .5 : 0), 1);
     levou(b, q); if (q.sup > 0 && b.mat.sup > b.mat.clarao.value) { b.mat.corClarao.setRGB(1, .97, .84); b.mat.clarao.value = b.mat.sup; }
   }
   // braços elásticos: corpo mole e esguio. Parado respira e ondula; corre inclinado, a passo largo, com as mãos enormes atrasadas em relação ao corpo

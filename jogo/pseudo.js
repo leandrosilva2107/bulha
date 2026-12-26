@@ -87,7 +87,7 @@ const Pseudo = (() => {
     const on = Math.sin(T * 2.2); O.orelhaD.rotation.set(-P.o * .5, 0, .04 + P.o * .12); O.orelhaE.rotation.set(-P.o * .46, 0, -.04 - P.o * .12);
     O.rabo1.rotation.set(-(P.ar0 * .85) + P.r, on * .09 + (P.rab || 0), 0); O.rabo2.rotation.set(P.r * .5, Math.sin(T * 2.2 - .7) * .13 + (P.rab || 0) * 1.3, 0); O.rabo3.rotation.set(P.r * .4, Math.sin(T * 2.2 - 1.4) * .17 + (P.rab || 0) * 1.6, 0);
     for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(Math.max(.01, lim(P.ol))); O['sob' + l].position.y = O['sob' + l].p0.y - P.ra * 1.8; O['sob' + l].rotation.z = L * P.ra * .14; }
-    if (fera) O.boca.rotation.x = P.g - .28; else O.boca.scale.set(1 + P.ra * .12, 1 + P.ra * .3, 1);
+    if (fera) O.boca.rotation.x = P.g - ESC_LOBIS.aberta; else O.boca.scale.set(1 + P.ra * .12, 1 + P.ra * .3, 1);
   }
   const FIM = TP.fim, gira = T => n => { const y = VIRA * (1 - S2(...GIRO.corpo, T)); return GIRO[n] ? VIRA * (1 - S2(...GIRO[n], T)) - y : 0; };
 
