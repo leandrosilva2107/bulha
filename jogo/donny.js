@@ -107,10 +107,20 @@ const Donny = (() => {
     const farpa = (l, a) => [[-a * .5, -l * .32], [-a * .15, -l * .5], [a * .1, -l * .36], [a * .42, -l * .44], [a * .5, l * .2], [a * .22, l * .33], [a * .12, l * .5], [-a * .16, l * .3], [-a * .34, l * .38], [-a * .55, l * .1]];
     const lasca = new Obra().add(placa(farpa(32, 11), 3.4), '#9a5232', 0, 0, -1.6, { ao: 0 }).add(placa(farpa(29, 9), 2.4), '#e2a768', 0, 0, 1.2, { ao: 0, linha: false }).add(caixa(.7, 15, .5, .2), '#b97a42', -1.6, 0, 2.5, { ao: 0, linha: false }).add(caixa(.7, 11, .5, .2), '#b97a42', 1.5, 2, 2.5, { ao: 0, linha: false }).geo(), terra = new Obra().add(ovo(2, 1.6, 1.8, 2.2), '#ffffff', 0, 0, 0, { ao: .2 }).geo(), folha = new Obra().add(placa([[0, 0], [5, 3.6], [11, 4.6], [17, 2.8], [21, 0], [17, -2.8], [11, -4.6], [5, -3.6]], 1.6), '#ffffff', 0, 0, 0, { r: [-1.57, 0, 0], ao: 0 }).add(caixa(18, .8, .9, .3), '#8f9f86', 10, 1.2, 0, { ao: 0, linha: false }).geo();
     const cf = new THREE.Color(PAL.arvore[tint][2]), FOLHA = [.72, 1, .55].map(k => cf.clone().multiplyScalar(k)); // na cor das folhas dele
-    const sk = pele[0].skeleton, osso = {}; for (const n of ['peito', 'cabeca']) osso[n] = sk.boneInverses[sk.bones.indexOf(b.O[n])]; return b.entrada = { osso, FOLHA, cinto: O_cinto(b), U, gr, geo, R, casca, lascas: lote(lasca, 16, 1), terra: lote(terra, 150), folhas: lote(folha, 40, 1), mola: { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }, T: -1 };
+    const sk = pele[0].skeleton, osso = {}; for (const n of ['peito', 'cabeca']) osso[n] = sk.boneInverses[sk.bones.indexOf(b.O[n])]; return b.entrada = { osso, FOLHA, cinto: O_cinto(b), U, gr, geo, R, casca, lascas: lote(lasca, 16, 1), terra: lote(terra, 150), folhas: lote(folha, 40, 1), maca: [lote(pedaco(3, true, 4.6, 3, 2.1), 14, 0), lote(pedaco(8, false, 2.9, 2.3, 1.7), 8, 0)], trinca: [], mola: { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }, T: -1 };
   }
 
-  const tj = new THREE.Object3D(), corT = new THREE.Color(), BARRO = ['#6b4028', '#8a5636', '#a9714a', '#59331f'].map(c => new THREE.Color(c)), BRANCO = new THREE.Color('#ffffff'), CREME = new THREE.Color('#fff0c4'), VERM = new THREE.Color('#e0203a');
+  const tj = new THREE.Object3D(), corT = new THREE.Color(), BARRO = ['#6b4028', '#8a5636', '#a9714a', '#59331f'].map(c => new THREE.Color(c)), BRANCO = new THREE.Color('#ffffff'), SUMO = new THREE.Color('#ffe7a0');
+  const TRINCA = [[5.8, 7, 9], [5.96, 4, 4], [6.21, 3, 3], [6.46, 2, 3]]; // cada dentada: [quando, quantas lascas, quantas gotas]
+  // um pedaço de maçã: casca vermelha curva por fora (se tiver), polpa clara e irregular por dentro
+  function pedaco(semente, casca, comp, larg, grosso) {
+    const P = [], C = [], A = 11, F = 3, cor = h => new THREE.Color(h), V1 = cor('#d3142c'), V2 = cor('#ee3a3f'), B1 = cor('#fff3cf'), B2 = cor('#f3d793'), q = new THREE.Color(), beira = i => .78 + .34 * acaso((i % A) * 5 + semente);
+    const pt = (f, i, dentro) => { const a = i / A * 6.2832, d = f / F, x = Math.cos(a) * comp * d * beira(i), y = Math.sin(a) * larg * d * beira(i), z = -(x * x + y * y) / 22; return [x, y, dentro ? z - grosso * (.22 + .78 * (1 - d * d)) * (.75 + .5 * acaso((i % A) * 3 + f * 7 + semente)) : casca ? z : z + grosso * .7 * (1 - d * d) * (.7 + .6 * acaso((i % A) * 11 + f * 5 + semente))]; };
+    const tri = (a, b, c, k) => { P.push(...a, ...b, ...c); for (const p of [a, b, c]) { k(p); C.push(q.r, q.g, q.b); } };
+    const fora = p => casca ? q.copy(V1).lerp(V2, .5 + .5 * Math.sin(p[0] * 2.1 + semente)) : q.copy(B1).lerp(B2, .25), polpa = p => q.copy(B1).lerp(B2, lim(Math.hypot(p[0] / comp, p[1] / larg) - .15) * .9);
+    for (let i = 0; i < A; i++) { for (let f = 0; f < F; f++) for (const de of [0, 1]) { const a = pt(f, i, de), b = pt(f + 1, i, de), c = pt(f + 1, i + 1, de), d = pt(f, i + 1, de), k = de ? polpa : fora; if (de) { tri(a, c, b, k); if (f) tri(a, d, c, k); } else { tri(a, b, c, k); if (f) tri(a, c, d, k); } } const a = pt(F, i, 0), b = pt(F, i + 1, 0), c = pt(F, i + 1, 1), d = pt(F, i, 1); tri(a, d, c, polpa); tri(a, c, b, polpa); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); g.setAttribute('sn', g.attributes.normal); return g;
+  }
   const poe = (L, i, x, y, z, rx, ry, rz, sx, sy, sz, cor) => { tj.position.set(x, y, z); tj.rotation.set(rx, ry, rz); tj.scale.set(sx, sy, sz); tj.updateMatrix(); for (const m of L) m.setMatrixAt(i, tj.matrix); L[0].setColorAt(i, cor || BRANCO); };
   const mostra = (L, n) => { for (const m of L) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } if (L[0].instanceColor) L[0].instanceColor.needsUpdate = true; };
 
@@ -137,21 +147,28 @@ const Donny = (() => {
     D.geo.setDrawRange(0, n * N * K * 6); for (const k of ['position', 'normal', 'color']) D.geo.attributes[k].needsUpdate = true;
   }
 
-  function desenhaBocados(D, T, boca) {
+  function desenhaBocados(D, T) {
     let n = 0, m = 0, f = 0;
     // terra: um montinho em cada buraco e torrões que saltam e caem
     D.R.forEach((R, i) => {
       if (R.rebento && T > 1.6) return; const p = R.P[0], y0 = R.fora ? CHAO : 0, k = salta(T - R.at + .06, .16) * (1 - S2(TP.abre + .1 + R.some * 3, TP.abre + .6 + R.some * 3, T)); if (T < R.at - .06 || k < .01) return;
       for (let j = 0; j < 6; j++) { const a = j * 1.047 + acaso(i * 9 + j), q = R.r * (.75 + acaso(i + j * 3) * .35), s = R.r * (.34 + .2 * acaso(i * 5 + j)) * k; poe(D.terra, n++, p.x + Math.cos(a) * q, y0 + s * .25, p.z + Math.sin(a) * q, a, a * 2, 0, s, s * .8, s, BARRO[(i + j) % 4]); }
       for (let j = 0; j < 3; j++) { const t = T - R.at - .03 * j, vy = 95 + acaso(i * 3 + j) * 95, y = y0 + vy * t - 260 * t * t; if (t < 0 || y < y0) continue; const a = acaso(i * 7 + j * 2) * 6.28, v = 22 + acaso(i + j) * 38, s = 1.3 + acaso(i * 2 + j) * 1.6; poe(D.terra, n++, p.x + Math.cos(a) * v * t, y, p.z + Math.sin(a) * v * t, t * 9, t * 7, 0, s, s, s, BARRO[(i * 2 + j) % 4]); } });
-    // migalhas e sumo da maçã quando a trinca
-    if (boca) for (let j = 0; j < 14; j++) { const t = T - TP.come - .06 - (j > 8 ? .32 : 0), a = (acaso(j * 3) - .5) * 2.8, q = 45 + acaso(j * 5) * 60, y = boca.y + (50 + acaso(j * 7) * 60) * t - 250 * t * t, s = (.75 + acaso(j) * .8) * (1 - S((t - .5) / .3)); if (t > 0 && t < .8 && y > 1) poe(D.terra, n++, boca.x + Math.sin(a) * q * t, y, boca.z + 3 + Math.cos(a) * q * t, t * 11, t * 8, 0, s, s, s, j % 3 ? CREME : VERM); }
+    // sumo: gotinhas que saem com cada dentada e desaparecem logo
+    TRINCA.forEach(([at, , gotas], q) => { const o = D.trinca[q]; if (o) for (let j = 0; j < gotas; j++) { const t = T - at - acaso(j + q * 7) * .03, a = (acaso(j * 3 + q) - .5) * 2.4, vel = 38 + acaso(j * 5 + q) * 46, s = (.32 + .34 * acaso(j * 2 + q)) * S(t * 30) * (1 - S((t - .22) / .2)); if (t > 0 && t < .42) poe(D.terra, n++, o.x + Math.sin(a) * (7 + vel * t), o.y + (18 + acaso(j * 7 + q) * 48) * t - 250 * t * t, o.z + Math.cos(a) * vel * t, 0, 0, a, s, s * 1.5, s, SUMO); } });
     mostra(D.terra, n);
     // madeiras: saltam do chão com as raízes, dão a volta ao tronco e encaixam nele
     for (let i = 0; i < 12; i++) {
       const at = TP.racha + .22 + i * .072, t = (T - at) / (.74 + .1 * acaso(i)), some = S2(TP.torce[0] + .12 + i * .02, TP.abre + .04, T); if (t <= 0 || some >= 1) continue; const a0 = i * 2.4 + .5, d = 70 + acaso(i * 3) * 22, h = 12 + (i * 41 % 72), k = lim(t), a = a0 + 1.9 * sai(k), R = mis(d, 27, S(k)) - some * 12, y = mis(-14, h, sai(k)) + Math.sin(k * Math.PI) * 34, q = S(k * 5) * (.62 + .45 * acaso(i * 5)) * (1 - some * .7), g = (1 - S(k)) * 9, bate = 1 + .25 * abana(T - at - .8, 22, 9);
       poe(D.lascas, m++, Math.cos(a) * R, y, Math.sin(a) * R, .12 + g * .6, Math.PI / 2 - a + g * .4, (acaso(i * 11) - .5) * .7 + g * .3, q * bate, q, q);
     } mostra(D.lascas, m);
+    // lascas de maçã: saltam dos lábios a rodar, caem com peso, dão um saltinho na base e ficam pousadas um instante
+    const c = [0, 0]; let e = 0; TRINCA.forEach(([at, quantas], q) => { const o = D.trinca[q]; for (let j = 0; j < quantas; j++) {
+      const i = e++, t = T - at - acaso(i * 3 + 1) * .05; if (!o || t <= 0) continue; const pele = i % 3 !== 2, tam = (pele ? .7 : .55) + .32 * acaso(i * 7 + 2), a = ((j + .5) / quantas - .5) * 2.7 + (acaso(i * 5) - .5) * .6, vel = 50 + 30 * acaso(i * 11 + 4), vy = 52 + 64 * acaso(i * 13 + 6), chao = .5 + tam * .6, x0 = o.x + Math.sin(a) * 9, z0 = o.z + Math.cos(a) * 2;
+      const cai = (vy + Math.sqrt(vy * vy + 1000 * (o.y - chao))) / 500, vb = .25 * (500 * cai - vy), pula = vb / 250, tb = t - cai, k = lim(tb / (pula * 1.5)), anda = t < cai ? t : cai + pula * .5 * sai(k), y = t < cai ? o.y + vy * t - 250 * t * t : chao + Math.max(0, vb * tb - 250 * tb * tb);
+      const some = S((T - 7.05 - acaso(i * 17) * .4) / .28), s = tam * S(t / .07) * (1 - some); if (some >= 1) continue; const falta = Math.max(0, cai + pula - t), gira = (acaso(i * 19) < .5 ? -1 : 1) * (7 + 6 * acaso(i * 23));
+      const L = D.maca[pele ? 0 : 1], m = pele ? 0 : 1; poe(L, c[m]++, x0 + Math.sin(a) * vel * anda, y, z0 + Math.cos(a) * vel * .56 * anda, (i % 2 ? 1 : -1) * 1.45 + falta * gira, falta * gira * .35, acaso(i * 29) * 6.28, s, s, s);
+    } }); mostra(D.maca[0], c[0]); mostra(D.maca[1], c[1]);
     // folhas: rebentam com a copa, caem quando se sacode e uma salta quando trinca a maçã
     const cai = (at, n, x, y, z, va, vy, s0, fases) => { for (let i = 0; i < n; i++) { const t = T - at - acaso(i + at) * .08; if (t <= 0 || t > 1.5) continue; const a = i / n * 6.283 + acaso(i * 3 + at), v = va * (.6 + .7 * acaso(i * 7 + at)), tr = (1 - Math.exp(-t * 3)) / 3, q = s0 * S(t * 9) * (1 - S((t - 1) / .5)) * (.7 + .5 * acaso(i * 2)); poe(D.folhas, f++, x + Math.cos(a) * v * tr + Math.sin(t * 5 + i) * 4 * t, y + vy * (.6 + .6 * acaso(i)) * tr - 34 * t * t, z + Math.sin(a) * v * tr, Math.sin(t * 6 + i) * .9, a + t * 2, Math.cos(t * 5 + i) * .8, q, q, q, D.FOLHA[i % 3]); } };
     cai(TP.abre + .06, 13, 0, 92, 0, 190, 150, .62); cai(TP.susto + .08, 5, 0, 96, 4, 120, 110, .5);
@@ -159,7 +176,7 @@ const Donny = (() => {
   }
 
   /* ---------- a pose, somada à de parado ---------- */
-  const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), v = new V(), v2 = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), um = new V(1, 1, 1), DENTRO = new V(0, -9.5, 0), BOCA = new V(0, -11, 13), LABIO = new V(0, 60, 41), LINGUA = new V(0, 49, 10), CEU = new V(0, 57, 8), FUNDO = new V(); // meio da maçã a contar do pé; meio da boca a contar da cabeça
+  const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), v = new V(), v2 = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), um = new V(1, 1, 1), DENTRO = new V(0, -9.5, 0), LABIOS = new V(0, 57, 25), LABIO = new V(0, 60, 41), LINGUA = new V(0, 49, 10), CEU = new V(0, 57, 8), FUNDO = new V(); // meio da maçã a contar do pé; meio da boca a contar da cabeça
   // guarda onde estão os pés antes de mexer no tronco; fixa() volta a pô-los lá
   function ondePes(O) { const p = [O.peD, O.peE, O.peT]; O.anca.updateMatrix(); const M = p.map(o => { o.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(O.anca.matrix, o.matrix); }); p.fixa = () => { O.anca.updateMatrix(); M1.copy(O.anca.matrix).invert(); p.forEach((o, i) => M2.multiplyMatrices(M1, M[i]).decompose(o.position, o.quaternion, v2)); }; return p; }
 
@@ -179,7 +196,7 @@ const Donny = (() => {
 
   function entra(b, T, dt, tint = 0, ataca = false) {
     if (T >= TP.fim) { if (b.entrada && !b.entrada.limpo) { const D = b.entrada; D.gr.visible = false; D.U.uN.value.set(200, 0, 0, 0); D.U.uR.value.set(0, 0, 0, 0); D.U.uV.value = D.U.uS.value = 0; b.tr.scale.set(1, 1, 1); D.limpo = true; } parado(b, T - TP.fim, dt, ataca); return; }
-    const D = b.entrada || prepara(b, tint), O = b.O, A = TP.abre, X = TP, L = TP.alivio, d = Math.min(dt, .05); if (T < D.T) { Object.assign(D.mola, { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }); D.sai = null; } D.T = T; D.limpo = false; D.calma = 0; D.gr.visible = T < X.come + 1.6 || (T > X.susto && T < L + 1.8); for (const m of b.tr.children) if (m.isSkinnedMesh) m.visible = T >= X.tronco[0];
+    const D = b.entrada || prepara(b, tint), O = b.O, A = TP.abre, X = TP, L = TP.alivio, d = Math.min(dt, .05); if (T < D.T) { Object.assign(D.mola, { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }); D.sai = null; D.trinca.length = 0; } D.T = T; D.limpo = false; D.calma = 0; D.gr.visible = T < X.come + 1.6 || (T > X.susto && T < L + 1.8); for (const m of b.tr.children) if (m.isSkinnedMesh) m.visible = T >= X.tronco[0];
     const pes = ondePes(O);
 
     // tronco a formar-se
@@ -227,10 +244,10 @@ const Donny = (() => {
     D.U.uN.value.set(frente > 134 ? 200 : frente, veios, torce, via(T, [X.engole, 58], [X.engole + .46, 12])); D.U.uR.value.set(fecha, feliz, S2(X.engole, X.engole + .08, T) * (1 - S2(X.engole + .34, X.engole + .5, T)), mast < 0 ? via(T, [come + .04, 0], [come + .1, 1], [X.mastiga[0], .9], [X.engole + .02, .6], [X.engole + .1, 0]) * (T < X.mastiga[0] ? -1 : 0) : lado * (.55 + .45 * dente));
 
     /* a maçã: sai do ramo no sítio onde está, sobe a rodar, pára um instante no alto e cai na boca */
-    let boca = null; b.tr.updateMatrixWorld(true); M1.copy(b.tr.matrixWorld).invert(); const noCorpo = (o, p) => p.applyMatrix4(o.matrixWorld).applyMatrix4(M1), naBoca = (p, k) => noCorpo(O.peito, p.clone().applyMatrix4(D.osso.peito)).lerp(noCorpo(O.cabeca, p.clone().applyMatrix4(D.osso.cabeca)), k); D.U.uV.value = 0; D.U.uS.value = via(T, [X.susto - .02, 0], [X.susto + .1, 1], [X.nasce[1], .85], [L, .75], [L + .55, 0]);
+    b.tr.updateMatrixWorld(true); M1.copy(b.tr.matrixWorld).invert(); const noCorpo = (o, p) => p.applyMatrix4(o.matrixWorld).applyMatrix4(M1), naBoca = (p, k) => noCorpo(O.peito, p.clone().applyMatrix4(D.osso.peito)).lerp(noCorpo(O.cabeca, p.clone().applyMatrix4(D.osso.cabeca)), k); D.U.uV.value = 0; D.U.uS.value = via(T, [X.susto - .02, 0], [X.susto + .1, 1], [X.nasce[1], .85], [L, .75], [L + .55, 0]);
     if (T >= X.larga) {
       if (!D.sai) { M2.multiplyMatrices(M1, O.maca.matrixWorld).decompose(v, qa, v2); D.sai = { p: DENTRO.clone().applyQuaternion(qa).add(v), q: qa.clone() }; }
-      boca = noCorpo(O.cabeca, BOCA.clone());
+      TRINCA.forEach(([at], q) => { if (T >= at && !D.trinca[q]) D.trinca[q] = naBoca(LABIOS, .5); }); // de onde salta cada dentada
       if (T < come + .07) {
         // cai à frente da cara até aos lábios; depois, com o mesmo balanço, escorrega inteira para dentro, assenta na língua e a boca fecha-se por cima
         const toca = come - .11, w = lim((T - toca) / .14), fim = S2(come + .02, come + .07, T), labio = naBoca(LABIO, .5), u0 = lim((T - X.larga) / (toca - X.larga)), u = u0 + 1.2 * u0 * (1 - u0) ** 3, h = 4 * u * (1 - u), est = 1 + .13 * Math.abs(1 - 2 * u) * (1 - S(w * 1.5)), e = 1 - .4 * S(fim * 1.6 - .6); // o que encolhe já está tapado pelos lábios
@@ -241,7 +258,7 @@ const Donny = (() => {
         const [a, z] = X.nasce, k = lim((T - a) / (z - a)); O.maca.position.copy(O.maca.p0); O.maca.scale.setScalar(k <= 0 ? .001 : k < 1 ? mis(.001, .3, S(k * 5)) + .58 * S((k - .18) / .82) + .035 * Math.sin(k * 26) * S(k * 3) : 1 + .26 * Math.exp(-(T - z) * 7) * Math.sin((T - z) * 19 + .35) - .12 * Math.exp(-(T - z) * 14)); D.U.uV.value = 1 - S((k - .62) / .38);
       }
     } else O.maca.position.copy(O.maca.p0);
-    if (D.gr.visible) { desenhaRaizes(D, T, torce); desenhaBocados(D, T, boca); }
+    if (D.gr.visible) { desenhaRaizes(D, T, torce); desenhaBocados(D, T); }
   }
   // câmara do ecrã inicial: chega-se ao chão, abre quando ele rebenta e quando atira, e treme um pouco nas pancadas. perto = 1 é a distância normal
   function camara(T) {
