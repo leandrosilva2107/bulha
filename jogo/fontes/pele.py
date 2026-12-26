@@ -1,5 +1,5 @@
 # Motor das esculturas contínuas: junta volumes (músculos, roupa) num corpo só, faz crescer madeixas de pelo e reparte os pesos dos ossos pela vizinhança. Usado por lobisomem2-esculpe.py e lobo2-esculpe.py
-import sys
+import sys,os
 from esculpe import *
 E=sys.modules["esculpe"]
 VOL=[];CX={};EXTRA=dict(fura=None,pinta=None,longe=(),lim=((-92,-1.5,-60),(92,125,34)),fino=None) # quem esculpe preenche isto
@@ -108,6 +108,7 @@ def grava(fich,const,quem,mais,capn,faces=27000,h=.5):
         if nm in E.SEMAO: o=o*0
         o=np.nan_to_num(o)
         n=np.nan_to_num(n);c=np.nan_to_num(c);w=np.nan_to_num(w)+1e-9;v=np.nan_to_num(v);V.append(v);N.append(np.c_[n*127,np.full(len(v),l*100)]);T.append(t+n0);n0+=len(v); ix=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,ix,1); ww/=ww.sum(1,keepdims=True); q=np.round(ww*255); q[:,0]+=255-q.sum(1); I.append(ix);Wt.append(q); Co.append(np.c_[c,np.full(len(v),g*255),(1-np.clip(o,0,1))*255])
+    if os.environ.get('PARTES'): np.savez(fich+'.npz',v=np.concatenate(V),n=np.concatenate(N)[:,:3]/127.,part=np.concatenate([np.full(len(x[0]),k) for k,x in L]))
     V=np.concatenate(V);Cc=np.concatenate(Co); assert len(V)<65536; b=lambda a,t:base64.b64encode(np.ascontiguousarray(np.concatenate(a) if isinstance(a,list) else a).round().astype(t).tobytes()).decode(); cap=[0,sum(len(x[0]) for k,x in L if k in capn)]
     D=dict(ossos=[[n,-1 if q is None else NO[q],*map(float,c)] for n,q,c in E.OSSOS],cap=cap,**mais,p=b(V*200,'<i2'),n=b(N,'i1'),c=b(np.clip(Cc[:,:4],0,255),'u1'),o=b(Cc[:,4],'u1'),j=b(I,'u1'),w=b(Wt,'u1'),i=b(T,'<u2'))
     open(fich,'w').write('// Escultura 3D '+quem+'\nconst '+const+' = '+json.dumps(D)+';\n'); print('verts',len(V),'tris',sum(len(t) for t in T),{k:sum(len(x[2]) for x in R[k]) for k in ordem})

@@ -187,8 +187,8 @@ def poe():
      'dentesC':pt(dentC,'#fff8ea','cabeca',900,.26,l=.25,g=.5),'dentesB':pt(dentB,'#fff8ea','boca',760,.26,l=.25,g=.5),
      'nariz':pt(narina,'#14111a','cabeca',300,.32,l=.4,g=1),
      'olho':pt(lambda p:olhS(p),lambda p:mix(mix(tile('#ffb800',p),hx('#fff3a0'),ss(3.4,.8,ln((p-A((5.6,95.2,14.6)))*A((1,1,.2))))),hx('#c26a00'),ss(3.4,4.6,ln((p-A((5.9,95,14.6)))*A((1,1.2,.2))))),'cabeca',260,.32,l=0,m=1,g=.9),
-     'pupila':pt(lambda p:ell(p,(5.3,95,14.9),(.7,1.7,1.1)),'#120408','cabeca',70,.25,l=0,m=1),'brilho':pt(lambda p:ell(p,(6.3,95.9,15),(.5,.45,.5)),'#ffffff','cabeca',24,.2,l=0,m=1),
-     'palp':pt(lambda p:olhS(p,.5),ESC,'palpE',90,.5,l=0,m=1),
+     'pupila':pt(lambda p:smax(olhS(p,.25),ln((p-A((5.3,95,14)))*A((1,.42,.2)))-.7,.1),'#120408','cabeca',70,.25,l=0,m=1),'brilho':pt(lambda p:smax(olhS(p,.4),ln((p-A((6.3,95.9,14)))*A((1,1,.2)))-.5,.1),'#ffffff','cabeca',24,.2,l=0,m=1),
+     'palp':pt(lambda p:olhS(p,.85),ESC,'palpE',90,.5,l=0,m=1),
      'sobr':pt(lambda p:cad(p*A((1,1,1)),[(1.7,95.4,17.4,1.1),(5.6,97.5,16.4,1.75),(10.6,100.7,12.4,1.45),(15,104.6,7,.3)],1.2),lambda p:mix(tile(ESC,p),hx(PELO),ss(9,13,X(p))*.5),'sobE',210,.4,l=.6,m=1),
      'orelhaEs':pt(orelF(OE),cOrel(OE),'orelhaE',760,.42),'orelhaDi':pt(orelF(OD),cOrel(OD),'orelhaD',860,.42)})
     for i,G in enumerate(GMAO): T['garra%d'%i]=pt(garra(G),lambda p,G=G:mix(tile('#f7ecd6',p),hx('#8d7a78'),ss(3.2,0,ln(p-A(G[0][:3])))*.85),'dedosE' if i<3 else 'maoE',170,.32,m=1,g=.8,l=.7)

@@ -8,10 +8,12 @@ PELO,ESC,MEIO,CLARO,CREME,PATA,GAR='#35607e','#1f3a52','#4c7f9e','#9cc3d6','#eee
 PELE,PELE2,LAR='#d98f62','#a85c40','#ff7a2c'
 w1=lambda n:(lambda p:W(p,**{n:1}))
 # ---------- corpo de rapaz ----------
-def cabeca(p):
-    q=ab(p); d=smin(ell(p,(0,93,-.5),(16.6,15.5,16.6)),ell(p,(0,82.6,4.6),(11.8,8.6,12)),5); d=smin(d,ell(q,(7.6,84.4,10.4),(4.6,4.2,4.8)),3)      # crânio, maxilar, maçãs do rosto
-    d=smin(d,ell(p,(0,76.6,12.2),(5,3.5,4.6)),3); d=smin(d,cone(q,(3.4,75.8,11.4),(10.6,81,2.4),2.5,2.6),2.4)                                    # queixo e linha do maxilar
-    d=smin(d,ell(p,(.4,79.3,16.4),(3.9,1.15,1.7)),1.2); return smin(d,ell(p,(.4,82.3,16.8),(4.6,1.1,1.5)),1.2)                                     # lábios
+def cabeca(p): # a cara vê-se do nariz para baixo: faces lisas que afinam até um queixo bem marcado
+    q=ab(p); d=smin(ell(p,(0,97,-1.5),(15.4,13.6,15.4)),ell(p,(0,87,3.2),(11.2,10.6,12.8)),5); d=smin(d,ell(q,(6.6,88.4,9),(4.4,3.4,4.6)),3)       # crânio, cara, maçãs do rosto
+    d=smin(d,cad(q,[(0,75.8,12,2.7),(2.4,76.2,11.4,2.5),(6.6,80,6.2,2.3),(9.2,86.6,0,2.3)],1.6),1.8); d=smin(d,ell(p,(0,76.2,13.4),(3.1,2.7,2.9)),1.6)   # queixo e linha do maxilar
+    d=smin(d,ell(p,(0,82.6,13.4),(5.4,3.6,3)),2.4); d=smin(d,ell(p,(0,80.4,15.2),(3,1,1.2)),1.2)                                                  # boca e lábio de baixo
+    return smax(d,-(np.sqrt((Y(p)-BOCA(X(p)))**2+(Z(p)-16.6)**2+np.maximum(np.abs(X(p)-.5)-4.4,0)**2)-.75),.5)                                    # o risco da boca
+BOCA=lambda x:82.1+.10*x+.012*x*x # meio sorriso, a subir para um lado
 def pescoco(p): return smin(cone(p,(0,64,-1.4),(0,80,-.4),6.5,6.2),cone(ab(p),(2.2,68.6,5.4),(6,79,1.4),1.3,1.5),1.4)
 def torax(p):
     q=ab(p); d=smin(ell(p,(0,65,-.4),(12.4,9.4,8.6)),cone(q,(3,71,-2.6),(12.4,70,-1),4.8,4.4),3.4); d=smin(d,ell(rot(q,(5.4,66.4,5.3),rz=-.12),(0,0,0),(5.9,4.1,3.3)),1.2)
@@ -27,11 +29,10 @@ def anteF(p): return smin(cad(p,[(26,68.6,0,3.7),(30.5,68.6,0,4.7),(39,68,0,3.9)
 def coxaF(p): d=cad(p,[(7.6,45,-.4,6.2),(9.2,36,1.4,5.8),(10.4,27.4,2.4,4.6)],2.4); d=smin(d,ell(rot(p,(9.6,35.4,4.6),rx=-.12),(0,0,0),(3.6,7,2.9)),1.4); return smin(d,ell(p,(10.6,27,5.6),(2.7,2.9,2)),1.2)
 def canelaF(p): return smin(cad(p,[(10.5,26.5,1.8,4.3),(11.4,18,-.6,4.2),(12.4,10,-1.6,4)],2),ell(p,(11.2,20.4,-3),(3.4,5.6,3)),1.6)
 # ---------- pele de lobo vestida ----------
-CAR=[(0,90),(8.5,89.4),(14.2,87),(16.8,80),(15.4,68),(0,66)] # abertura por onde se vê a cara
+CAR=[(0,90.6),(4,90.2),(9.4,87.6),(12.8,84.4),(13.6,77),(12.4,68),(0,66)] # abertura por onde se vê a cara
 def capuz(p):
     q=ab(p); d=ell(p,(0,97,-1.6),(21,18.4,20)); d=smin(d,ell(q,(9.4,84.5,-6),(10,12,11)),5); d=smin(d,cad(q,[(1.4,101.6,15.4,2.6),(8,103.6,13.6,2.9),(14.6,106.2,7.4,2.2)],1.4),2.2)
-    f=smin(tubo(p,(0,94,13),(0,92.4,24.6),7.2,4.9,1.18),cone(p,(0,99.8,14),(0,95.4,24.6),3.9,2.6),2.4); f=smin(f,ell(q,(3,91,24.4),(3,2.9,3.6)),1.4)          # focinho curto, com beiços
-    for k,z in enumerate((17.6,20.4)): f=smin(f,cad(q,[(1.2,98-k*.8,z,.9),(4.1,95.6-k*.6,z-1.1,1),(6-k*.4,92.8,z-.4,.6)]),.5)
+    f=smin(tubo(p,(0,96,12),(0,94,20),6.8,3.9,1.1),cone(p,(0,100.4,14),(0,96,20.6),3.6,2.3),2.4)          # focinho curto, com beiços
     d=smin(d,f,2.8); d=smax(d,-ORB(p),.9)
     return smax(d,-np.maximum(np.maximum(poly(X(q),Y(q),CAR),2.4-Z(p)),0*Z(p)-9),1.1)
 def ORB(p): return ell(rot(ab(p),(8.9,97.2,16.6),rz=.3,ry=.42),(0,0,0),(6.2,4,4.6))
@@ -82,13 +83,13 @@ def cPele(p):
     for k in (56.7,52.8): c=mix(c,hx(PELE2),f*.3*ss(.7,.1,np.abs(y-k))*ss(4.8,3.8,x))
     return c
 def cCara(p):
-    c=cPele(p); y=Y(p); x=X(p)-.4; b=80.85+.05*x+.018*x*x; z=ss(9,12,Z(p)); c=mix(c,hx('#b9614c'),z*ss(4.6,3.6,np.abs(x))*ss(1.8,1.,np.abs(y-b))*.55); c=mix(c,hx('#3c1720'),z*ss(6,5.2,np.abs(x))*ss(.62,.28,np.abs(y-b)))
-    return mix(c,hx('#7d4230'),ss(89.6,92,y)*ss(4,8,Z(p))*.6) # sombra por baixo do capuz
+    c=cPele(p); x,y,z=X(p),Y(p),Z(p); f=ss(9,12,z); m=np.abs(x-.5); c=mix(c,hx('#b9614c'),f*ss(4.8,3,m)*ss(2.4,1,np.abs(y-81))*.4)
+    return mix(c,hx('#7a3f30'),np.maximum(ss(87.5,91,y)*ss(4,8,z)*.6,ss(9.6,12.6,np.abs(x))*.55)) # sombra da máscara e do capuz
 def cCap(p):
     q=ab(p); x,y,z=X(q),Y(q),Z(q); c=tile(PELO,p); c=mix(c,hx(ESC),ss(104,111,y)*ss(12,4,z)*.6); c=mix(c,hx(ESC),ss(88,76,y)*ss(4,-4,z)*.5)
     m=ss(.5,-.5,np.maximum(y-(103-.55*np.abs(x-9)+.9*np.sin(x*1.5)),x-(18.2+1.1*np.sin(y*1.4))))*ss(5,8,z); c=mix(c,hx(CREME),m)       # máscara clara, com recorte de pelo
     c=mix(c,hx(PELO),ss(4.2,2.8,x+.12*np.abs(z-16))*ss(96.4,97.8,y)*ss(10,13,z)); c=mix(c,hx('#131a26'),ss(2.1,1.,ORB(p))*ss(6,9,z))
-    d=poly(x,y,CAR); return mix(c,hx('#5a2a34'),ss(.9,.1,d)*ss(4,7,z)*ss(76,86,y)) # forro
+    d=poly(x,y,CAR); return mix(c,hx('#5a2a34'),ss(.9,.1,d)*ss(4,7,z)*ss(70,76,y)) # forro
 def cCol(p):
     x,y,z=np.abs(X(p)),Y(p),Z(p); c=mix(tile(PELO,p),hx(ESC),ss(56,46,y)*.5); k=5.6+.13*np.maximum(0,64-y)+.9*np.sin(y*.55)+1.6*ss(66,73,y); return mix(c,hx('#4a2c38'),ss(.9,.1,x-k)*ss(2,5,z))
 def cPat(e0,e1,eixo=0): return lambda p:mix(mix(tile(PELO,p),hx(PATA),ss(e0,e1,p[...,eixo])),hx('#4b3b48'),ss(65.4,63.6,Y(p))*ss(42,46,X(p)) if eixo==0 else 0*Y(p))
@@ -109,7 +110,7 @@ def pelagem():
         q=k(L)
         for y,z,dy,l,w in ((103,2.4,.35,10,3.8),(97.4,3.6,-.05,11.5,4.3),(91.4,3.4,-.45,12,4.4),(85.4,2.4,-.9,11.5,4.3),(79.4,.6,-1.5,10,4)): mad((q(17.6 if y>84 else 15.6),y,z),(q(1),dy,-.42),(q(.6),.3,1),l,w,c=-1.2,c0=PELO,c1=CLARO,m=.5)
         for y,z,dy,l,w in ((98,-5,-.25,11,4.4),(91.6,-6.4,-.6,11.5,4.6),(85,-7,-1.1,11.5,4.5)): mad((q(18),y,z),(q(1),dy,-.85),(q(1),.3,0),l,w,c=-1,c0=ESC,c1=PELO,m=.55)
-        for y,z,dy,l,w in ((89.5,7.6,-.55,8,3.3),(84.4,7.4,-.9,8,3.4),(79,6,-1.4,7.5,3.2)): mad((q(16.2),y,z),(q(.95),dy,-.3),(q(.6),.2,1),l,w,c=-.6,c0=MEIO,c1=CLARO,m=.5)
+        for y,z,dy,l,w in ((89.5,7.6,-.55,8,3.3),(84.4,7.4,-.9,8,3.4),(79,6,-1.4,7.5,3.2)): mad((q(15.2),y,z-1),(q(1),dy,-.4),(q(.6),.2,1),l,w,c=-.6,c0=MEIO,c1=CLARO,m=.5)
         mad((q(6.4),113,4.4),(q(.3),1,-.3),(0,.3,1),7,2.8,c=-.5,c0=ESC,c1=PELO)
         # ombros do colete e pelo dos punhos e das pantufas
         for x,y,z,dx,dy,dz,l,w in ((12.6,74.4,-4,1,.36,-.45,10,3.9),(14,74.4,.4,1,.12,0,9.6,3.9),(13,73.4,4.6,1,-.06,.4,8.6,3.5),(15.4,71.4,-4.6,1,-.2,-.5,8.5,3.5),(15.6,71,3.4,1,-.4,.3,7.6,3.2)): mad((q(x),y,z),(q(dx),dy,dz),(q(.1),1,.1*dz),l,w,c=-1,c0=PELO,c1=CLARO,m=.55)
@@ -118,8 +119,8 @@ def pelagem():
         for r0,y,l,w,da,c0,c1 in ((7.2,24,9,3.7,0,MEIO,CLARO),(6.6,25.6,7,3.4,.4,CLARO,CREME)):
             for i in range(9): a=i/9*2*np.pi+da; s,c=np.sin(a),np.cos(a); mad((q(12.1)+s*r0*.86,y,-1.7+c*r0*.86),(s*.5,-1,c*.5),(s,.3,c),l*(1+.1*rng.uniform(-1,1)),w,c=.9,c0=c0,c1=c1,m=.5)
     # gola: juba curta à volta do pescoço, aberta à frente
-    for r,y,l,w,da,c0,c1 in ((9.6,75.6,10.5,4,0,PELO,CLARO),(8.6,79,8.5,3.7,.2,MEIO,CREME)):
-        for a in np.linspace(.62,2*np.pi-.62,13)+da*.3: s,c=np.sin(a),np.cos(a); mad((s*r*1.05,y,-1+c*r*.86),(s,-.42,c*.95),(s*.5,1,c*.5),l*(1+.1*rng.uniform(-1,1)),w,c=-.9,c0=c0,c1=c1,m=.5,osso='peito')
+    for r,y,l,w,da,c0,c1 in ((9.6,75.6,10.5,4,0,PELO,CLARO),(8.6,78.4,8.5,3.7,.2,MEIO,CLARO)):
+        for a in np.linspace(.8+da*1.4,2*np.pi-.8-da*1.4,13): s,c=np.sin(a),np.cos(a); mad((s*r*1.05,y,-1+c*r*.86),(s,-.42,c*.95),(s*.5,1,c*.5),l*(1+.1*rng.uniform(-1,1)),w,c=-.9,c0=c0,c1=c1,m=.5,osso='peito')
     # bainha do colete, em duas fiadas desencontradas
     for r,y,l,w,da,c0,c1 in ((11.6,51.6,9,3.9,.0,PELO,CREME),):
         for a in np.linspace(.78,2*np.pi-.78,15)+da: s,c=np.sin(a),np.cos(a); mad((s*r*.92,y,-.6+c*r*.86),(s*.32,-1,c*.32),(s,.2,c),l*(1+.12*rng.uniform(-1,1)),w,c=.9,c0=c0,c1=c1,m=.55)
@@ -139,12 +140,7 @@ Q.EXTRA.update(fura=encolhe,fino=fino,lim=((-84,-1.5,-54),(84,132,34)),longe=('c
 # ---------- peças à parte ----------
 UP=lambda f:(lambda p:f(p-A((0,8.,0))) ) if callable(f) else f
 olS=lambda p,k=0,z=0:ell(rot(p,(8.9,97.2,16-z),rz=.3,ry=.42),(0,0,0),(5.7+k,3.5+k,3.6+k*.5))
-def pres(p):
-    q=ab(p); d=np.full(p.shape[:-1],99.)
-    for x,z,h,r in ((1.2,26.2,2.2,.85),(3.5,24.6,5.4,1.45),(4.9,20.6,2.8,1.15),(5.8,17.2,3,1.2),(8.7,15.4,2.7,1.2)): y=90.9 if x<7 else 90.2; d=np.minimum(d,cad(q,[(x,y,z,r),(x+.1,y-h*.5,z+.1,r*.8),(x+.1,y-h,z-.3,.15)],.4))
-    return d
-def nar(p): q=ab(p); d=smin(ell(p,(0,95.4,27.6),(3.6,2.6,2.5)),ell(q,(1.9,94.8,28.1),(2,1.8,1.9)),.8); return smax(d,-ell(rot(q,(1.8,94.6,30.4),ry=.5),(0,0,0),(.9,.6,1.3)),.3)
-def dente(p): return cad(p,[(4.2,81.6,17,.95),(4.3,80.2,17.6,.75),(4.3,78.7,17.6,.14)],.3)
+def nar(p): q=ab(p); d=smin(ell(p,(0,94.2,22.6),(3.4,2.4,2.4)),ell(q,(1.7,93.4,23),(1.9,1.7,1.8)),.8); return smax(d,-ell(rot(q,(1.7,93.2,25.1),ry=.5),(0,0,0),(.85,.55,1.3)),.3)
 def calc(p):
     q=ab(p); x,y=X(q),Y(p); a=np.arctan2(X(p),Z(p)); d=smin(ell(p,(0,47.4,-.2),(13.2,8,10.6)),cad(q,[(7.4,45,0,8.6),(9.2,36,1.4,8.7),(9.8,32.6,1.8,9.3)],2),3); b=np.arctan2(x-9.4,Z(p)-1.5)
     d=d+.32*np.cos(b*8)*ss(44,34,y)+.28*np.cos(a*22)*ss(47,51,y); d=smax(smax(d,33.4+.5*np.sin(b*3)-y,1.1),y-52.6,1); return smax(d,-cad(q,[(9.4,37,1.5,7.6),(9.8,30,1.8,8.2)],1),.5)
@@ -172,19 +168,25 @@ def pontos(p):
     return np.maximum(np.maximum(cap0(p)-1.8,-cap0(p)),np.maximum(d,-Z(p)-2))
 GM=[[(66.8+l,67.2,z*1.18,2.9),(73+l,65.6,z*1.22,2.6),(78+l,60.6,z*1.24,1.6),(79.4+l,55,z*1.24,.25)] for z,l in DED]+[[(56.6,61.9,16.2,2.7),(61.8,59.6,17.4,2.2),(65,55,17.6,1.3),(65.2,51.4,17.4,.22)]]
 GP=[[(x*1.05,6.4,19.2+e,2.9),(x*1.08,5.6,24+e,2.4),(x*1.1,3,27.4+e,1.4),(x*1.1,.8,28.8+e,.22)] for x,e in ((-6.8,0),(0,2.6),(6.8,0))]
+def linhaBoca(): # o risco da boca, pousado na pele
+    P=[]
+    for x in np.linspace(-4.5,5.9,9): z=np.linspace(24,8,320); q=np.c_[np.full(320,x),np.full(320,BOCA(x)),z]; k=z[np.argmax(cabeca(q)<.45)]; u=(x-.7)/5.4; P.append((x,BOCA(x),k,.16+.42*np.sqrt(max(0,1-u*u))))
+    return P
+LB=linhaBoca(); risco=lambda p:cad(p,LB,.3)
 def poe():
     P0=dict(E.PARTES); T=E.PARTES; T.clear(); osso=lambda G:(lambda p:mix(tile(GAR,p),hx('#8d7a78'),ss(4.2,0,ln(p-A(G[0][:3])))*.8))
     T.update({'calcas':pt(calc,lambda p:mix(tile('#ffc02c',p),hx('#dd8a14'),ss(40,33,Y(p))*.55),pCal,2200,.5),'cos':pt(cos_,'#ffcf4a','anca',520,.45),'bolas':pt(bolas,'#fffaf0',pCal,1100,.36,l=0),'laco':pt(laco,'#fffaf0','anca',460,.34,l=.6),
      'olho':pt(lambda p:olS(p),lambda p:mix(tile('#ffffff',p),hx('#c3cfe4'),ss(98,100.4,Y(p))),'cabeca',300,.36,l=0,m=1,g=.7),'iris':pt(lambda p:smax(olS(p,.4),ln((p-A((7.5,96.7,19)))*A((1,1,.2)))-2.6,.1),lambda p:mix(tile('#e08a12',p),hx('#ffce3a'),ss(97.4,95.4,Y(p))),'cabeca',420,.2,l=0,m=1,g=.8),
-     'pupila':pt(lambda p:smax(olS(p,.7),ln((p-A((7.4,96.7,19)))*A((1.15,.85,.2)))-1.35,.1),'#120b16','cabeca',260,.16,l=0,m=1),'brilho':pt(lambda p:ell(p,(8.4,97.7,20.3),(.75,.65,.6)),'#ffffff','cabeca',30,.2,l=0,m=1),
-     'palp':pt(lambda p:olS(p,.7),PELO,'palpE',110,.5,l=0,m=1),'palpF':pt(lambda p:smax(olS(p,.6),98.5+.14*(X(p)-8.9)-Y(p),.3),ESC,'cabeca',200,.4,l=0,m=1),
+     'pupila':pt(lambda p:smax(olS(p,.7),ln((p-A((7.4,96.7,19)))*A((1.15,.85,.2)))-1.35,.1),'#120b16','cabeca',260,.16,l=0,m=1),'brilho':pt(lambda p:smax(olS(p,.85),ln((p-A((8.4,97.9,19)))*A((1,1,.2)))-.75,.1),'#ffffff','cabeca',30,.2,l=0,m=1),
+     'risco':pt(risco,'#43181f','cabeca',300,.18,l=0,m=1),
+     'palp':pt(lambda p:olS(p,1.15,.1),PELO,'palpE',110,.5,l=0,m=1),'palpF':pt(lambda p:smax(olS(p,.6),98.5+.14*(X(p)-8.9)-Y(p),.3),ESC,'cabeca',200,.4,l=0,m=1),
      'sobr':pt(lambda p:cad(p,[(2.8,99.8,20.6,1.2),(8,102.2,20,2),(14.2,105.4,14.6,1.7),(18.6,109,8.6,.35)],1.3),lambda p:mix(tile(ESC,p),hx(PELO),ss(10,16,X(p))*.6),'sobE',260,.42,l=.6,m=1),
-     'presas':pt(pres,'#fff8ea','cabeca',760,.3,l=.3,g=.5),'nariz':pt(nar,'#14111a','cabeca',320,.34,l=.4,g=1),'dente':pt(dente,'#ffffff','boca',60,.25,l=.2,g=.4),
+     'nariz':pt(nar,'#14111a','cabeca',320,.34,l=.4,g=1),
      'remendo':pt(remendo,LAR,'cabeca',260,.42),'pontos':pt(pontos,'#fff6df','cabeca',220,.3,l=0)})
     f,I=orelha(OD); T['orelhaDi']=pt(f,cOr(I),'orelhaD',760,.5); f,I=orelha(OE); T['orelhaEs']=pt(f,cOr(I),'orelhaE',860,.5)
     for i,G in enumerate(GM): T['garra%d'%i]=pt((lambda G:(lambda p:cad(p,G,.9)))(G),osso(G),'dedosE' if i<3 else 'maoE',190,.36,m=1,g=.8,l=.7)
     for i,G in enumerate(GP): T['garraP%d'%i]=pt((lambda G:(lambda p:cad(rp(p),G,.9)))(G),(lambda G:(lambda p:mix(tile(GAR,p),hx('#8d7a78'),ss(4.2,0,ln(rp(p)-A(G[0][:3])))*.8)))(G),'peE',190,.36,m=1,g=.8,l=.7)
     for k in ('coleira','carica','estrela'): T[k]=P0[k]; T[k]['n']=int(T[k]['n']*1.7)
-    E.SEMAO=('palp','palpF','olho','iris','pupila','brilho','bolas','pontos','dente','presas')
+    E.SEMAO=('palp','palpF','olho','iris','pupila','brilho','bolas','pontos','risco')
 poe()
 if __name__=='__main__': grava(sys.argv[1],'ESC_LOBO','do Pseudo (gerada por fontes/lobo2-esculpe.py)',{},('calcas',),int(sys.argv[2]),float(sys.argv[3]))
