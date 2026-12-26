@@ -59,7 +59,7 @@ const TORCE = { anda: 1.7, para: .8, cabeca: 1.1 };
 function tronco(b, q, dt) {
   const volta = v => Math.atan2(Math.sin(v), Math.cos(v)), lim = (v, m) => Math.max(-m, Math.min(m, v)), tiro = q.atk > 0, mira = q.segura > 0, anda = q.mv && q.dir !== undefined; let base = q.a, t = 0, c = 0;
   if (!(q.pulo > 0 || q.morde > 0 || q.sup > 0 || q.dash > 0 || q.voo > 0 || q.festa || q.triste)) {
-    if (anda) base = q.dir; else if (tiro || mira) base = b.base ?? q.a; let d = volta(q.a - base); if (Math.abs(d) > 2.3 && d * (b.torce || b.olha || 0) < 0) d += d > 0 ? -2 * Math.PI : 2 * Math.PI; // de costas: não troca de lado a meio
+    if (b.kind === 'obras' && (tiro || mira)) base = q.a; /* o das obras vira o corpo todo para a mira (pedido do Jorge) */ else if (anda) base = q.dir; else if (tiro || mira) base = b.base ?? q.a; let d = volta(q.a - base); if (Math.abs(d) > 2.3 && d * (b.torce || b.olha || 0) < 0) d += d > 0 ? -2 * Math.PI : 2 * Math.PI; // de costas: não troca de lado a meio
     if (tiro) { t = lim(d, anda ? TORCE.anda : TORCE.para); base = q.a - t; } else if (mira) { c = lim(d, TORCE.cabeca); if (!anda) base = q.a - c; }
   }
   b.base = base; b.torce = (b.torce || 0) + (t - (b.torce || 0)) * (1 - Math.exp(-(tiro ? 32 : 13) * dt)); b.olha = (b.olha || 0) + (c - (b.olha || 0)) * (1 - Math.exp(-16 * dt)); return { ...q, a: base };

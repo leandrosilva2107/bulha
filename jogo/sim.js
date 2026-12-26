@@ -263,7 +263,7 @@ function hitCrate(g, c, dmg) {
 function launch(c, a, f, by) { c.vx += Math.cos(a) * f; c.vy += Math.sin(a) * f; c.by = by; }
 
 // Martelada: salto (SALTO segundos), bate aos BATE, a racha corre pelo chão e só magoa na bola do fim
-const SALTO = .72, BATE = .38, RACHA = 950;
+const SALTO = .8, BATE = .4, RACHA = 950;
 function chega(m, x, y, a, d) { return hyp(clamp(x + Math.cos(a) * d, 20, m.w - 20) - x, clamp(y + Math.sin(a) * d, 20, m.h - 20) - y); } // passa por baixo de tudo, só não sai do mapa
 const raioBola = (c, k) => c.bola[0] + (c.bola[1] - c.bola[0]) * clamp(k, 0, 1);
 const forcaBola = (c, k) => Math.round(c.golpe[0] + (c.golpe[1] - c.golpe[0]) * clamp(k, 0, 1));
