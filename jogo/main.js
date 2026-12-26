@@ -138,18 +138,17 @@ function comeca(espera) {
 }
 let sayT = 0; function say(a, b = '', t = 2.4) { $('#aviso').innerHTML = `<b></b><span></span>`; $('#aviso b').textContent = a; $('#aviso span').textContent = b; $('#aviso').classList.add('on'); sayT = t; }
 function feed(t, me) { const d = document.createElement('div'); d.textContent = t; if (me) d.className = 'eu'; const f = $('#feed'); f.append(d); while (f.children.length > 3) f.firstChild.remove(); setTimeout(() => d.remove(), 4200); }
-// quem eliminou quem: a cara e o nome dos dois, com um X no meio. As que são contigo ficam amarelas
-const CRUZ = '<svg viewBox="0 0 24 24" aria-label="eliminou"><path d="M5 5L19 19M19 5L5 19"/></svg>';
+// quem matou quem: as duas caras em destaque, os nomes pequenos por fora. A tua fica com um aro dourado
 function abate(a, b) {
-  const eu = a === g.me || b === g.me, f = $('#feed'), d = document.createElement('div'), nome = p => { const q = document.createElement('span'); q.textContent = p === g.me ? 'Tu' : p.name; return q; }; d.className = 'abate' + (eu ? ' eu' : '');
-  d.insertAdjacentHTML('beforeend', face(a)); d.append(nome(a)); d.insertAdjacentHTML('beforeend', CRUZ); d.append(nome(b)); d.insertAdjacentHTML('beforeend', face(b));
-  f.append(d); while (f.children.length > 3) (f.querySelector('div:not(.eu)') || f.firstChild).remove(); setTimeout(() => d.remove(), eu ? 5200 : 4200); if (a === g.me) frase = { t: now, s: `Eliminaste ${b.name}` };
+  const f = $('#feed'), d = document.createElement('div'), nome = p => { const q = document.createElement('small'); q.textContent = p.name; return q; }; d.className = 'abate' + (a === g.me ? ' eu' : b === g.me ? ' eu cai' : '');
+  d.append(nome(a)); d.insertAdjacentHTML('beforeend', face(a) + '<i>matou</i>' + face(b)); d.append(nome(b));
+  f.append(d); while (f.children.length > 3) (f.querySelector('div:not(.eu)') || f.firstChild).remove(); setTimeout(() => d.remove(), d.classList.contains('eu') ? 5200 : 4200); if (a === g.me) frase = { t: now, s: `Mataste ${b.name}` };
 }
 let frase = null; // por cima de ti, durante um instante
 function fraseMinha() {
   if (!frase) return; const t = now - frase.t; if (t > 1.7 || t < 0) { frase = null; return; } const me = g.me; if (!me.alive) return;
   const [x, y] = Cena.ecra(me.x, me.y, me.c.alt || (me.c.recarga ? 138 : 120)), k = calm ? 1 : Math.min(1, t / .16), e = .8 + .2 * k + (k < 1 ? .08 * Math.sin(k * Math.PI) : 0);
-  X.save(); X.globalAlpha = Math.min(k, (1.7 - t) / .35); X.translate(x, y - 38); X.scale(e, e); X.font = '900 16px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 3; X.strokeStyle = 'rgba(43,18,51,.75)'; X.strokeText(frase.s, 0, 0); X.fillStyle = '#ffd84a'; X.fillText(frase.s, 0, 0); X.restore();
+  X.save(); X.globalAlpha = Math.min(k, (1.7 - t) / .35); X.translate(x, y - 38); X.scale(e, e); X.font = '900 16px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 2.2; X.strokeStyle = 'rgba(74,42,102,.7)'; X.strokeText(frase.s, 0, 0); X.fillStyle = '#ffd84a'; X.fillText(frase.s, 0, 0); X.restore();
 }
 function results(desistiu) {
   const order = finalOrder(g), me = g.me, k = me.kind, base = g.cfg.medalhas[me.place - 1] || 0, was = medalhas(k), nb = nivel().n, C1 = cinturao(was), tm = CFG.caricas, P = CFG.premios;
@@ -337,27 +336,29 @@ function bolaTiro(q, dx, dy) { const s = Botoes.puxa('a', q.r, dx, dy, now, true
 function botoes() {
   if (mouse.on) return; const b = btn(), me = g.me; C = X;
   const j = joy || { ...PARADO(), dx: 0, dy: 0 }, jk = joy ? 1 : 1 - Math.exp(-22 * Math.min(.1, Math.max(0, now - bola.t))); bola.t = now; bola.x += (j.dx - bola.x) * jk; bola.y += (j.dy - bola.y) * jk;
-  X.globalAlpha = joy ? .9 : .5; E(j.x, j.y, 54, 54, 'rgba(43,18,51,.4)', 0); E(j.x + bola.x, j.y + bola.y, 26, 26, '#fff', 3); X.globalAlpha = 1;
-  if (me.segura > 0 && me.c.carga) { X.beginPath(); X.arc(b.a.x, b.a.y, b.a.r + 7, -1.57, -1.57 + 6.283 * me.segura); X.lineWidth = 7; X.strokeStyle = me.segura >= 1 ? '#ffd21f' : '#fff'; X.stroke(); }
+  Botoes.andar(X, j.x, j.y, bola.x, bola.y, !!joy);
+  if (me.segura > 0 && me.c.carga) { X.beginPath(); X.arc(b.a.x, b.a.y, b.a.r + 7, -1.57, -1.57 + 6.283 * me.segura); X.lineCap = 'round'; X.lineWidth = 4; X.strokeStyle = me.segura >= 1 ? '#ffd45e' : '#fff'; X.stroke(); }
   superBtn(b, me); // antes da bola do ataque, que lhe pode passar por cima
   const prem = !!atkP, s = bolaTiro(b.a, atkP?.dx || 0, atkP?.dy || 0), cheio = me.c.recarga ? me.stam : 1 - Math.max(0, me.cd) / me.c.cad;
-  Botoes.corpo(X, b.a, prem ? '#ff6e5f' : '#ff4b3e', s, () => { if (cheio < .999) Botoes.anel(X, b.a, cheio, '#ffd9a0', 4.5); }); X.save(); X.translate(b.a.x + s.x, b.a.y + s.y); if (cheio < .999) X.globalAlpha = .62; Botoes.icone(X, 'mira', 0, 0, b.a.r / 48); X.restore();
-  Botoes.brilho(X, b.a, s);
+  const bola1 = { x: b.a.x + s.x, y: b.a.y + s.y, r: b.a.r }, falta = cheio < .999; if (Math.hypot(s.x, s.y) > 2) Botoes.vidro(X, b.a, 'prato'); // o prato só se vê quando a bola sai do sítio
+  Botoes.vidro(X, bola1, prem ? 'premido' : 'ataque', falta ? .35 : 1); if (falta) { X.beginPath(); X.arc(bola1.x, bola1.y, b.a.r * .925, -1.57, -1.57 + 6.283 * Math.max(.001, cheio)); X.lineCap = 'round'; X.lineWidth = Math.max(2, b.a.r * .055); X.strokeStyle = '#fff'; X.stroke(); }
+  X.save(); if (falta) X.globalAlpha = .6; Botoes.icone(X, 'punho', bola1.x, bola1.y, b.a.r / 47); X.restore();
   if (me.preso > 0) { for (const q of [{ x: b.a.x + s.x, y: b.a.y + s.y, r: b.a.r }, b.s]) { X.beginPath(); X.arc(q.x, q.y, q.r * Botoes.dentro(), 0, 7); X.fillStyle = 'rgba(58,34,70,.5)'; X.fill(); } } // preso pelas raízes: não dispara
 }
-// O super é igual para todas as personagens: cinzento a encher, amarelo quando está pronto. À volta, o tempo que falta enquanto dura
+// O super é igual para todas as personagens: vidro que enche de amarelo até estar pronto. À volta, o tempo que falta enquanto dura
 function superBtn(b, me) {
   if (me.c.nec === Infinity) return; // ainda sem super
   const dura = me.fera > 0 ? me.fera / CFG.fera.dura : me.poca ? (me.poca.fase === 'corre' ? 1 - me.poca.t / CFG.poca.dura : me.poca.fase === 'desce' ? 1 : 0) : -1, ok = me.charge >= 1 || dura >= 0, fora = { ...b.s, r: b.s.r + 7 }, resto = me.charge % 1;
-  if (ok) Botoes.halo(X, b.s, 'rgba(255,214,90,.8)', calm ? .8 : .7 + .3 * Math.sin(now * 5));
-  const s = Botoes.puxa('s', b.s.r, supP?.dx || 0, supP?.dy || 0, now); Botoes.corpo(X, b.s, ok ? '#ffb71f' : '#6f5d83', s);
-  X.save(); X.globalAlpha = ok ? 1 : .55; Botoes.icone(X, 'estrela', b.s.x + s.x, b.s.y + s.y, b.s.r / 36); X.restore(); Botoes.brilho(X, b.s, s);
-  if (dura >= 0) Botoes.anel(X, fora, dura, dura < .25 ? '#ff6e5f' : '#fff', 5); else if (!ok && me.charge > 0) Botoes.anel(X, b.s, me.charge, '#ffd21f'); else if (ok && me.charge < CFG.supers && resto > 0) Botoes.anel(X, fora, resto, '#fff');
-  if (me.charge >= (dura >= 0 ? 1 : 2)) { const x = b.s.x + b.s.r * .75, y = b.s.y - b.s.r * .75; E(x, y, 14, 14, '#e8392c', 3); txt(Math.floor(me.charge), x, y + 6, '#fff', 18, 0); }
+  if (ok) Botoes.halo(X, b.s, 'rgba(255,214,110,.6)', calm ? .7 : .55 + .3 * Math.sin(now * 3.5));
+  const s = Botoes.puxa('s', b.s.r, supP?.dx || 0, supP?.dy || 0, now), q = { x: b.s.x + s.x, y: b.s.y + s.y, r: b.s.r }; Botoes.vidro(X, q, 'super'); if (ok || me.charge > .01) Botoes.enche(X, q, ok ? 1 : me.charge, calm ? 0 : now);
+  X.save(); X.globalAlpha = ok ? 1 : .85; Botoes.icone(X, 'raio', q.x, q.y, b.s.r / 40); X.restore();
+  if (dura >= 0) Botoes.anel(X, fora, dura, dura < .25 ? '#ff7a6b' : '#fff', 4); else if (ok && me.charge < CFG.supers && resto > 0) Botoes.anel(X, fora, resto, '#fff');
+  if (me.charge >= (dura >= 0 ? 1 : 2)) { const x = b.s.x + b.s.r * .75, y = b.s.y - b.s.r * .75; E(x, y, 11, 11, '#fff', 0); txt(Math.floor(me.charge), x, y + 5, '#5a3f7d', 15, 0); }
 }
 const mc = $('#mapa'), M = mc.getContext('2d'), last = { v: '' }; let mt = 0;
+const SIMB = { fantasma: '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2.5C7 2.5 4 6.2 4 11V19.6C4 21 5.5 21.5 6.5 20.5L7.6 19.4C8.2 18.8 9 18.8 9.6 19.4L10.9 20.7C11.5 21.3 12.5 21.3 13.1 20.7L14.4 19.4C15 18.8 15.8 18.8 16.4 19.4L17.5 20.5C18.5 21.5 20 21 20 19.6V11C20 6.2 17 2.5 12 2.5ZM9.2 8.9A1.6 1.6 0 1 0 9.2 12.1A1.6 1.6 0 1 0 9.2 8.9ZM14.8 8.9A1.6 1.6 0 1 0 14.8 12.1A1.6 1.6 0 1 0 14.8 8.9Z"/></svg>', gente: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.3" fill="currentColor"/><path fill="currentColor" d="M3.8 20C3.8 15.8 7.4 13.6 12 13.6C16.6 13.6 20.2 15.8 20.2 20C20.2 21 19.5 21.5 18.7 21.5H5.3C4.5 21.5 3.8 21 3.8 20Z"/></svg>', tempo: '<svg viewBox="0 0 24 24" class="traco"><circle cx="12" cy="12" r="8.8"/><path d="M12 7V12L15.3 14.2"/></svg>' };
 function hudUp(dt) {
-  if (sayT > 0 && (sayT -= dt) <= 0) $('#aviso').classList.remove('on'); if ((mt -= dt) > 0) return; mt = .12; if (g.m.zona) { const v = `KO <b>${g.me.kills}</b><span>Caíste ${g.me.caiu || 0}</span>`; if (v !== last.v) $('#estado').innerHTML = last.v = v; return; } if (g.treino) { const q = g.treino; q.l = q.l.filter(d => g.t - d[0] < 5); const v = `Golpe <b>${Math.round(q.ult)}</b><span>Por segundo ${Math.round(q.l.reduce((a, d) => a + d[1], 0) / 5)}</span><span>Total ${Math.round(q.tot)}</span>`; if (v !== last.v) $('#estado').innerHTML = last.v = v; return; } const s = g.stage >= 5 ? '' : (g.closing ? 'A fechar' : 'Fecha em ' + Math.max(0, Math.ceil(g.zt)) + ' s'), v = `Restam <b>${g.alive}</b><span>${s}</span><span>${g.me.kills} KO</span>`; if (v !== last.v) $('#estado').innerHTML = last.v = v;
+  if (sayT > 0 && (sayT -= dt) <= 0) $('#aviso').classList.remove('on'); if ((mt -= dt) > 0) return; mt = .12; if (g.m.zona) { const vivos = g.ps.reduce((n, p) => n + !!p.alive, 0), sg = Math.floor(g.t), v = `<span aria-label="As tuas kills">${SIMB.fantasma}${g.me.kills}</span><span aria-label="Jogadores">${SIMB.gente}${vivos}</span><span aria-label="Tempo de jogo">${SIMB.tempo}${sg / 60 | 0}:${String(sg % 60).padStart(2, '0')}</span>`; if (v !== last.v) $('#estado').innerHTML = last.v = v; return; } if (g.treino) { const q = g.treino; q.l = q.l.filter(d => g.t - d[0] < 5); const v = `Golpe <b>${Math.round(q.ult)}</b><span>Por segundo ${Math.round(q.l.reduce((a, d) => a + d[1], 0) / 5)}</span><span>Total ${Math.round(q.tot)}</span>`; if (v !== last.v) $('#estado').innerHTML = last.v = v; return; } const s = g.stage >= 5 ? '' : (g.closing ? 'A fechar' : 'Fecha em ' + Math.max(0, Math.ceil(g.zt)) + ' s'), v = `Restam <b>${g.alive}</b><span>${s}</span><span>${g.me.kills} KO</span>`; if (v !== last.v) $('#estado').innerHTML = last.v = v;
   const m = g.m, k = 176 / m.w; if (mc.height !== Math.round(m.h * k)) { mc.width = 176; mc.height = Math.round(m.h * k); } M.setTransform(k, 0, 0, k, 0, 0); M.fillStyle = '#938bb5'; M.fillRect(0, 0, m.w, m.h); M.fillStyle = '#ff8a1f'; for (const o of m.solids) M.fillRect(o.x, o.y, o.w, o.h);
   const z = g.zone; M.fillStyle = 'rgba(24,10,54,.7)'; M.beginPath(); M.rect(0, 0, m.w, m.h); M.rect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); M.fill('evenodd'); if (g.stage < 5) { M.lineWidth = 18; M.strokeStyle = '#fff'; M.strokeRect(g.next.x0, g.next.y0, g.next.x1 - g.next.x0, g.next.y1 - g.next.y0); }
   const dot = (p, c, r) => { M.beginPath(); M.arc(p.x, p.y, r, 0, 7); M.fillStyle = c; M.fill(); M.lineWidth = 16; M.strokeStyle = INK; M.stroke(); }; if (g.leader && g.leader !== g.me) dot(g.leader, '#ff3d7f', 58); if (g.me.alive) dot(g.me, '#ffd21f', 58);
