@@ -1,4 +1,4 @@
-// ENTRADA DO PSEUDO no ecrã inicial: anoitece e aparece a lua cheia; o lobisomem vem a saltar do fundo, cai em quatro patas, ruge, volta a ser o Pseudo ainda em quatro patas, levanta-se, olha para a mão que voltou a ser dele e fica pronto.
+// ENTRADA DO PSEUDO no ecrã inicial: anoitece e aparece a lua cheia; o lobisomem vem a saltar do fundo, cai em quatro patas, ruge, volta a ser o Pseudo ainda em quatro patas, levanta-se, põe uma mão na anca e fica a olhar para as unhas da outra.
 // Só o ecrã inicial. Uso: a cada imagem, depois de animaBoneco, chamar Pseudo.entra(b, T, dt, cor, ataca, cinto), com T = segundos desde que ele apareceu. Medidas nas unidades do corpo (cerca de 100 de altura).
 const Pseudo = (() => {
   /* ---------- os tempos todos, em segundos ---------- */
@@ -11,8 +11,8 @@ const Pseudo = (() => {
     ruge: [3.52, 5.0],      // rugido: vento e tremor
     muda: [5.55, 8.15],     // o corpo muda de forma, do rabo até à cara, e fica o Pseudo na mesma posição
     ergue: 8.75,            // começa a levantar-se
-    mostra: 10.85,          // levanta a mão e olha para as garras
-    fim: 13.3,
+    mostra: 10.7,           // passa o peso para uma perna, mão na anca, e levanta a outra para ver as unhas
+    fim: 13.0,
   };
   const V = THREE.Vector3, lim = k => Math.max(0, Math.min(1, k)), S = k => { k = lim(k); return k * k * (3 - 2 * k); }, S2 = (a, b, t) => S((t - a) / (b - a)), sai = k => 1 - (1 - lim(k)) ** 3, mis = (a, b, k) => a + (b - a) * k, sino = (t, a, b, c, d) => S2(a, b, t) * (1 - S2(c, d, t));
   const acaso = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -43,8 +43,11 @@ const Pseudo = (() => {
     [X1, { a: [0, 27.5, -21], ar: [1.3, 0, 0], p: [.14, 0, 0], c: [.06, 0, 0], g: 0, o: .3 }],
   ];
   const DEPE = { ...par('f', L => [L * .3, -1, .35]), ...par('u', L => [L, .3, -.1]), ...par('k', L => [L * .6, -.1, -1]) };
+  // mão esquerda pousada na anca, cotovelo para fora; direita à frente do peito, com os dedos dobrados, a ver as unhas
+  const ANCA = { mE: [21.5, 55, -1.5], fE: [-.22, -.62, .76], uE: [1, .1, .2], kE: [1, 0, -.18], dE: .35 };
+  const UNHAS = { a: [2.5, 42.8, -.8], ar: [-.02, .08, .06], p: [.02, -.09, -.09], c: [.32, -.40, .05], ...ANCA, mD: [-24.5, 51.5, 17], fD: [.10, 1, .34], uD: [-.5, -.25, .85], kD: [-.8, -1, -.3], g: 0, j: 0, o: 0, pD: [-15, 9, 6, 0, -.3], pE: [12, 9, -2, 0, .12], d: .85, ra: .1, r: .1, ol: .28 }, FIM_ = TP.fim;
   const GENTE = [
-    [X0, { a: [0, 25.5, -21], ar: [1.32, 0, 0], p: [.34, 0, 0], c: [.6, 0, 0], g: 0, ...PATA, ...par('m', L => [L * 11.5, 9.5, 8]), ...par('p', L => [L * 10, 12.5, -27, .18, 0]), j: 1, d: .1, o: .5, r: .1, ra: 0, ol: 1 }],
+    [X0, { a: [0, 25.5, -21], ar: [1.32, 0, 0], p: [.34, 0, 0], c: [.6, 0, 0], g: 0, ...PATA, ...par('m', L => [L * 11.5, 9.5, 8]), ...par('p', L => [L * 10, 12.5, -27, .18, 0]), j: 1, d: .1, dE: .1, o: .5, r: .1, ra: 0, ol: 1 }],
     [X0 + .9, { a: [0, 25, -21.5], ar: [1.34, 0, 0], p: [.34, 0, 0], c: [.62, 0, 0] }],
     [X1 - .75, { a: [0, 27.5, -20.5], ar: [1.27, 0, 0], p: [.08, 0, 0], c: [-.02, .04, .04], o: .2, r: -.1 }],
     [X1, { a: [0, 27.5, -20.5], c: [-.04, 0, 0], ol: 1 }],
@@ -57,11 +60,11 @@ const Pseudo = (() => {
     [G + 1.525, { a: [-1.5, 41.5, 1], ar: [.2, .04, -.02], p: [.14, 0, 0], c: [.1, 0, 0], ...DEPE, mD: [-22, 45, 11], mE: [23, 46, 8], pE: [12, 15, -12, .6, .1] }],
     [G + 1.83, { a: [0, 43, -.5], ar: [.0, 0, 0], p: [-.02, 0, 0], c: [.02, 0, 0], ...par('m', L => [L * 24, 53, 5]), pE: [13, 9, -2, 0, .12], pD: [-13, 9, 3, 0, -.12], d: .4 }],
     [C - .1, { a: [0, 43.6, -1], ar: [-.05, 0, 0], p: [-.1, 0, 0], c: [-.05, .05, .03], ...par('m', L => [L * 25, 54, 2]), r: .1 }],
-    [C + .5, { a: [-1, 43, -.6], ar: [-.02, -.05, -.02], p: [-.04, -.10, .02], c: [.10, -.46, .06], mD: [-27.5, 60, 14.5], fD: [-.3, 1, .18], uD: [-.35, .1, 1], kD: [-1, -.9, -.2], mE: [24.5, 52, 5], d: .05, ra: 0 }],
-    [C + .95, { mD: [-28, 61, 14.5], d: .75, c: [.12, -.48, .07] }],
-    [C + 1.3, { mD: [-28, 61, 14.5], d: 0, c: [.08, -.44, .05], ra: .1 }],
-    [C + 1.95, { a: [.8, 42.7, -.3], ar: [.03, 0, .02], p: [.03, .02, -.02], c: [.05, .04, -.02], ...DEPE, mD: [-29, 55.5, 5], fD: [-.2, -1, .45], mE: [27, 58, 13], fE: [.05, -.75, .9], ra: .35, d: .15 }],
-    [C + 2.35, { a: [.8, 42.7, -.3], c: [.0, 0, 0] }],
+    // primeiro o peso, depois a mão da anca, e só então a outra: uma coisa puxa a seguinte
+    [C + .35, { a: [1.6, 43.2, -.8], ar: [-.02, .04, .035], p: [-.03, -.03, -.05], c: [.05, .12, .02], mE: [29, 56, 6], fE: [.1, -1, .3], uE: [1, .3, 0], kE: [1, .1, -.7], mD: [-24, 53, 5], pD: [-14, 10.5, 4, .16, -.2] }],
+    [C + .8, { a: [2.4, 42.9, -.8], ar: [-.02, .08, .06], p: [-.02, -.07, -.09], c: [.07, .04, .03], ...ANCA, mD: [-26, 50, 13], fD: [-.1, .1, 1], uD: [-.7, .7, .1], kD: [-.8, -1, -.3], pD: [-15, 9, 6, 0, -.3], d: .3 }],
+    [C + 1.3, { ...UNHAS, a: [2.5, 42.8, -.8], c: [.29, -.38, .05] }],
+    [FIM_, { ...UNHAS }],
   ];
   // yaw: vira-se um pouco de lado, para se ver o corpo, e endireita-se ao levantar. Cada mão e cada pé só roda enquanto está no ar
   const VIRA = .46, GIRO = { corpo: [G + 0.183, G + 1.769], pD: [G - .02, G + 0.512], pE: [G + 1.244, G + 1.83], mD: [G + 0.342, G + 0.854], mE: [G + 0.915, G + 1.342] };
@@ -86,7 +89,7 @@ const Pseudo = (() => {
     for (const n in O) if (O[n].isBone && O[n].p0) O[n].position.copy(O[n].p0); // a mudança de forma mexe no sítio dos ossos
     A.position.set(P.a0, P.a1, P.a2); A.rotation.set(P.ar0, P.ar1, P.ar2); B.position.copy(B.p0); B.rotation.set(P.p0, P.p1, P.p2); const res = 1 + (P.res || 0); B.scale.set(res, 1 + (res - 1) * .4, res); rel(A); rel(B, A);
     for (const L of [-1, 1]) { const l = L < 0 ? 'D' : 'E', g = n => [P[n + l + 0], P[n + l + 1], P[n + l + 2]], roda = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; }, gm = gira('m' + l), gp = gira('p' + l), pp = roda(g('p'), gp);
-      O['braco' + l].position.copy(O['braco' + l].p0); mao(O, L, roda(g('m'), gm), roda(g('f'), gm), roda(g('u'), gm), g('k'), true); O['mao' + l].scale.setScalar(.84); O['dedos' + l].rotation.set(0, 0, -L * P.d);
+      O['braco' + l].position.copy(O['braco' + l].p0); mao(O, L, roda(g('m'), gm), roda(g('f'), gm), roda(g('u'), gm), g('k'), true); O['mao' + l].scale.setScalar(fera ? .84 : 1); O['dedos' + l].rotation.set(0, 0, -L * (L > 0 ? P.dE ?? P.d : P.d));
       pe(O, L, ...pp, P['p' + l + 3], P['p' + l + 4] + gp, lim(P.j)); }
     q1.copy(A.quaternion).multiply(B.quaternion).invert(); H.quaternion.copy(q1).multiply(q2.setFromEuler(eu.set(P.c0, P.c1, P.c2, 'YXZ'))); H.scale.setScalar(fera ? 1.16 : 1);
     const on = Math.sin(T * 2.2); O.orelhaD.rotation.set(-P.o * .5, 0, .04 + P.o * .12); O.orelhaE.rotation.set(-P.o * .46, 0, -.04 - P.o * .12);
@@ -167,12 +170,28 @@ const Pseudo = (() => {
     const w = D.vento, tv = T - R0 - .03, dv = R1 - R0 - .55; w.visible = tv > 0 && tv < dv + .7; w.position.copy(D.boca); w.material.uniforms.t.value = tv; w.material.uniforms.dura.value = dv; w.material.uniforms.dir.value.copy(D.dir);
   }
 
-  // parado, de braços soltos e garras prontas: respira, muda o peso de uma perna para a outra, olha em volta e, de vez em quando, volta a olhar para a mão (ciclo de 15 s). Num toque ataca e volta à pose
-  const MAOD = ['m', 'f', 'u', 'k'].flatMap(n => [0, 1, 2].map(i => n + 'D' + i)), OLHA = curvas([[0, { y: 0, x: 0, z: 0, l: 0 }], [2.2, { y: 0 }], [3.0, { y: .42, x: -.02, z: .03, l: .6 }], [4.9, { y: .38 }], [5.8, { y: 0, x: .02, z: 0, l: .5 }], [8.6, { y: 0, x: 0, l: -.6 }], [9.4, { y: -.40, x: .03, z: -.03 }], [11.1, { y: -.36, x: 0 }], [12.0, { y: 0, z: 0, l: 0 }], [12.5, { x: -.07 }], [13.2, { x: .03 }], [15, { y: 0, x: 0, z: 0, l: 0 }]]);
+  // Parado: vê as unhas de uma mão, com a outra na anca. Dedos dobrados, depois estende-os e roda o pulso para as ver de costas, sopra-lhes, olha para quem está a jogar e volta às unhas (ciclo de 14 s). Um toque ataca e volta à pose
+  const ESTICA = { mD: [-22, 53.5, 17.5], fD: [.22, .62, .74], uD: [.12, .74, -.66], kD: [-.9, -1, -.15], d: -.10, c: [.32, -.36, .10] };
+  const VIDA = [
+    [0, { ...UNHAS }],
+    [1.5, { d: .95, c: [.34, -.41, .07] }],
+    [2.3, { d: .7, c: [.31, -.38, .03] }],
+    [3.3, { ...ESTICA, p: [.01, -.06, -.09] }],
+    [4.6, { mD: [-22.5, 53, 18], d: -.04, c: [.33, -.34, .14], uD: [.02, .78, -.62] }],
+    [5.4, { d: .12, a: [2.1, 42.7, -.8] }],
+    [6.2, { ...UNHAS, d: .8, mD: [-18, 57.5, 18], c: [.20, -.30, .02], p: [-.03, -.08, -.08] }],
+    [6.9, { d: .72, mD: [-17.5, 58, 18], c: [.28, -.33, .02], p: [.05, -.08, -.08], ol: .55 }],
+    [7.7, { ...UNHAS, mD: [-24.5, 51.5, 17], ol: .2 }],
+    [8.7, { c: [-.02, .02, -.05], ol: .05, ra: .25, mD: [-25, 50.5, 16], d: .6, a: [2.7, 42.9, -.8], p: [-.02, -.04, -.08] }],
+    [10.3, { c: [-.01, .05, -.07], mD: [-25, 50.2, 16] }],
+    [10.7, { c: [-.07, .05, -.09], ol: .05 }],
+    [12.2, { ...UNHAS, d: .75 }],
+    [14, { ...UNHAS }],
+  ], cV = curvas(VIDA);
   function parado(D, b, t, dt, ataca) {
-    D.solto = lim(D.solto + dt / (ataca ? .11 : -.42)); const w = S(D.solto), v = S(t / 1.2), c = t % 15, P = pose(cG, FIM), r = Math.sin(t * 1.75) * v; if (w < 1) {
+    D.solto = lim(D.solto + dt / (ataca ? .11 : -.42)); const w = S(D.solto), v = S(t / 1.2), c = t % 14, P = pose(cV, c), r = Math.sin(t * 1.75) * v; if (w < 1) {
       const ossos = D.ossos ||= [b.giro, b.tr, ...Object.values(b.O)].filter(o => o?.isObject3D), jogo = w > 0 ? ossos.map(o => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]) : null;
-      const L = k => le(OLHA[k], c), pk = sino(t % 3.7, 3.3, 3.37, 3.4, 3.5) + sino(c, 2.35, 2.42, 2.46, 2.58); P.c1 += L('y') * v; P.c0 += (L('x') + .012 * Math.sin(t * 1.75 - .7)) * v; P.c2 += L('z') * v; P.p1 += L('y') * .16 * v; P.a0 += L('l') * 1.5 * v; P.ar2 -= L('l') * .02 * v; { const h = sino(c, 8.7, 9.6, 11.0, 12.0) * v; if (h > .001) { D.mao ||= pose(cG, C + .72); for (const k of MAOD) P[k] = mis(P[k], D.mao[k], h); P.d = mis(P.d, .1 + .65 * sino(c, 9.7, 10.1, 10.2, 10.6), h); P.c0 += .08 * h; } } P.res = .022 * r; P.a1 += .22 * r; for (const m of ['mD1', 'mE1']) P[m] += .7 * Math.sin(t * 1.75 - .25) * v; P.ol = Math.max(P.ol || 0, Math.min(1, pk)); P.rab = .16 * Math.sin(t * 1.3) * v; P.o += .3 * sino(c, 6.6, 6.75, 6.8, 7.05);
+      const pk = sino(t % 3.9, 3.4, 3.47, 3.5, 3.62); P.res = .022 * r; P.a1 += .2 * r; P.p0 -= .010 * r; P.c0 += .012 * Math.sin(t * 1.75 - .7) * v; P.mD1 += .5 * Math.sin(t * 1.75 - .35) * v; P.mE1 += .15 * r; P.d += .05 * Math.sin(t * 2.6) * v; P.ol = Math.max(P.ol || 0, pk); P.rab = .16 * Math.sin(t * 1.3) * v; P.o += .3 * sino(c, 6.6, 6.75, 6.8, 7.05);
       b.giro.rotation.y = b.ry; veste(b, P, FIM, gira(FIM)); if (jogo) ossos.forEach((o, i) => { o.position.lerp(jogo[i][0], w); o.quaternion.slerp(jogo[i][1], w); o.scale.lerp(jogo[i][2], w); });
     }
   }

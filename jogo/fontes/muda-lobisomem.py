@@ -10,12 +10,12 @@ def roda(v,a): c,s=np.cos(a),np.sin(a); return np.c_[v[:,0],v[:,1]*c-v[:,2]*s,v[
 bo=F['o'][ib]; wb=F['w'][:,ib:ib+1]; F['f']=F['v']*(1-wb)+(roda(F['v']-bo,-F['ab'])+bo)*wb; G['f']=G['v'] # com a boca fechada
 G['w'][:,F['nomes'].index('cabeca')]+=G['w'][:,ib]; G['w'][:,ib]=0; wF=F['w'].copy(); wF[:,F['nomes'].index('cabeca')]+=wF[:,ib]; wF[:,ib]=0
 F['g']=F['f']+wF@(G['o']-F['o']); G['g']=G['f']; dG=G['w']@(F['o']-G['o']) # tudo nas medidas do Pseudo
-def cat(p):
+def cat(p,D):
     if p[:6]=='garraP': return 'gp'
-    if p[:5]=='garra': return 'gm'+('p' if p=='garra3' else '')
+    if p[:5]=='garra': return 'gm'+('p' if p==('garra3' if D is F else 'garra4') else '')
     if p in('calcas','cos','perneira','bolas','bolasp','laco'): return 'calcas' if p!='laco' else 'laco'
     return {'orelhaEs':'oe','orelhaDi':'od','olho':'olho','iris':'olho','pupila':'olho','brilho':'olho','palp':'palp','sobr':'sobr','nariz':'nariz'}.get(p,'corpo' if p=='corpo' else 'solto')
-for D in (F,G): D['cat']=np.array([cat(p) for p in D['part']])
+for D in (F,G): D['cat']=np.array([cat(p,D) for p in D['part']])
 def liga(A,B):
     alvo=np.zeros_like(A['g']); cor=np.zeros_like(A['c']); wA=wF if A is F else A['w']; wB=wF if B is F else B['w']
     for k in set(A['cat']):
