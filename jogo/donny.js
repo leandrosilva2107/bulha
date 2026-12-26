@@ -1,0 +1,224 @@
+// ENTRADA DO DONNY no ecrã inicial: as raízes e as madeiras saem do chão, entrançam-se e formam o tronco; depois ele atira a maçã ao ar, come-a e nasce-lhe outra no mesmo ramo.
+// Só o ecrã inicial. Corre por cima da pose de parado (animaArvore, em figura.js) e no fim fica igual a ela, por isso não há salto.
+// Uso: a cada imagem, depois de animaBoneco, chamar Donny.entra(b, T, dt, cor), com T = segundos desde que ele apareceu. Medidas nas unidades do corpo dele (cerca de 120 de altura).
+const Donny = (() => {
+  /* ---------- os tempos todos, em segundos ---------- */
+  const TP = {
+    rebento: .10,          // um rebento espreita sozinho
+    racha: .62,            // o chão rebenta e saem as raízes
+    tronco: [1.15, 2.42],  // o tronco enche-se por dentro da trança, de baixo para cima
+    torce: [2.05, 2.52],   // a trança torce-se e encolhe-se, a ganhar força
+    abre: 2.52,            // estica-se e abrem os ramos, as folhas e a fruta
+    olhos: 3.02,           // abre os olhos
+    sacode: 3.22,          // sacode as folhas
+    olha: 3.86,            // repara na maçã
+    balanco: 4.22,         // baixa o ramo para ganhar balanço
+    larga: 4.62,           // a maçã sai do ramo
+    come: 5.72,            // apanha-a com a boca
+    mastiga: [5.86, 6.62], // três dentadas
+    engole: 6.66,
+    nasce: [6.98, 7.72],   // cresce a maçã nova
+    fim: 8.3,
+  };
+  const ARCO = 50; // quanto sobe a maçã
+  const V = THREE.Vector3, lim = k => Math.max(0, Math.min(1, k)), S = k => { k = lim(k); return k * k * (3 - 2 * k); }, S2 = (a, b, t) => S((t - a) / (b - a)), sai = k => 1 - (1 - lim(k)) ** 3, mis = (a, b, k) => a + (b - a) * k;
+  // passa pelos valores [tempo, valor], devagar em cada um
+  const via = (t, ...K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) return mis(K[i - 1][1], K[i][1], S2(K[i - 1][0], K[i][0], t)); return K[K.length - 1][1]; };
+  const abana = (t, freq, trava) => t < 0 ? 0 : Math.exp(-trava * t) * Math.sin(freq * t); // balança e pára
+  const salta = (t, dura) => t <= 0 ? .001 : t < dura ? Math.max(.001, S(t / dura) * 1.12) : 1 + .12 * Math.exp(-(t - dura) * 9) * Math.cos((t - dura) * 17); // cresce, passa do ponto e assenta
+  const acaso = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }; // sempre igual, para a entrada sair sempre bem
+
+  /* ---------- o corpo a formar-se: tudo no sombreador, sobre o modelo dele ----------
+     uN = [altura a que já chegou o tronco, força dos veios da trança, torção, altura do que engole], uR = [boca fechada, olhos fechados, inchaço da garganta, bochechas (- direita, + esquerda)] */
+  const FORMA = `attribute vec2 dn; uniform vec4 uN, uR; uniform float uV;
+    void formaDonny(inout vec3 p) { float tr = dn.x, a = atan(p.z, p.x), l = length(p.xz) + .001; vec3 o = p;
+      if (dn.y > -.5 && tr > .01) {
+        // boca e olhos: as pálpebras e os lábios juntam-se numa linha
+        if (o.z > 2. && dn.y < .5) {
+          float x = o.x, fx = 1. - smoothstep(22., 28., abs(x)), yu = 57.5 + (x < 0. ? .029 : .016) * x * x, yl = min(43.5 + (x < 0. ? .028 : .045) * x * x, yu - .5), c = uR.x * fx, y = p.y;
+          if (y > yl && y < yu) y = yu - (yu - y) * (1. - c); else if (y <= yl) y += c * (yu - yl) * smoothstep(yl - 28., yl, y);
+          float e = x < 1. ? (x + 7.) / 9. : (x - 9.) / 9., fe = uR.y * (1. - smoothstep(.8, 1.12, abs(e))), ye = 67. + 5. * (1. - e * e), d = o.y - ye, h = d > 0. ? 83. - ye : ye - max(61.5, yu + 1.8), H = d > 0. ? h + 9. : ye - yu - .2; d = abs(d); // a pálpebra desce de cima; a testa estica-se atrás dela
+          if (fe > 0. && d < H) y = mix(y, ye + sign(o.y - ye) * (d < h ? d * .1 : h * .1 + (d - h) * (H - h * .1) / (H - h)), fe);
+          p.y = y; vec2 q = vec2(abs(x) - 17., o.y - 56.) / 10.; float b = exp(-dot(q, q)) * smoothstep(4., 14., o.z); p.xz *= 1. + b * .24 * max(0., uR.w * sign(x)); p.y += b * 2. * max(0., uR.w * sign(x));
+        }
+        float g = exp(-pow((o.y - uN.w) / 7., 2.)) * uR.z * tr; p.xz *= 1. + g * .16;
+        if (uN.y > .001) { float s = .5 + .5 * cos(a * 5. + o.y * .11), s2 = .5 + .5 * cos(a * 3. - o.y * .09 + 2.); p.xz *= 1. - uN.y * tr * (.05 + .20 * (1. - s) * (1. - .5 * s2)); }
+        if (uN.x < 135.) { float s = .5 + .5 * cos(a * 5. + uN.x * .11), F = uN.x + 13. * s - 7. * (.5 + .5 * cos(a * 3. + 1.)) - 20. * step(.5, dn.y), v = p.y - F, k = clamp(-v / 20., 0., 1.), q = sqrt(max(0., 1. - (1. - k) * (1. - k))); vec2 dir = p.xz / l; vec3 w = p; w.y = min(p.y, F); w.xz = mix(dir * 9. * s, p.xz * (step(.5, dn.y) > .5 ? k : 1.), q); p = mix(p, w, smoothstep(0., .3, tr)); }
+        float t = uN.z * p.y * .01 * tr, cc = cos(t), ss = sin(t); p.xz = vec2(cc * p.x + ss * p.z, -ss * p.x + cc * p.z);
+      }
+    }\n`;
+  function veste(m, U, cor) { // junta a forma a um material que já existe, sem mexer no original
+    const antes = m.onBeforeCompile, ch = m.customProgramCacheKey(); m.onBeforeCompile = s => {
+      antes(s); Object.assign(s.uniforms, U); s.vertexShader = FORMA + (cor ? 'varying float vMaca;\n' : '') + s.vertexShader.replace('#include <skinning_vertex>', `formaDonny(transformed);${cor ? ' vMaca = step(dn.y, -.5);' : ''}\n#include <skinning_vertex>`);
+      if (cor) s.fragmentShader = 'uniform float uV; varying float vMaca;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float cz = dot(diffuseColor.rgb, vec3(.5, .4, .1)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .72, .08) * (.35 + cz * 1.7), uV * step(.5, vMaca)); }'); // a maçã nasce verde e fica vermelha
+    }; m.customProgramCacheKey = () => ch + 'donny'; m.needsUpdate = true; return m;
+  }
+
+  /* ---------- o que sai do chão ---------- */
+  const N = 46, K = 9, PT = 90, t0 = new V(), t1 = new V(), n0 = new V(), b0 = new V(), c0 = new V(), eixo = new V(), CHAO = -27;
+  const ESC = [.30, .088, .040], CLA = [.66, .26, .095];
+  function perfil(g) { // raio do tronco dele a cada altura e a cada ângulo, medido no modelo, para a trança ter mesmo a forma dele
+    const P = g.attributes.position.array, D = g.attributes.dn.array, T = []; for (let y = 0; y < 14; y++) T.push(new Float32Array(24).fill(0)); for (let i = 0; i < P.length / 3; i++) { if (D[i * 2] < .9 || D[i * 2 + 1]) continue; const y = Math.floor(P[i * 3 + 1] / 8), a = Math.floor((Math.atan2(P[i * 3 + 2], P[i * 3]) / 6.2832 + 1) * 24) % 24; if (y >= 0 && y < 14) T[y][a] = Math.max(T[y][a], Math.hypot(P[i * 3], P[i * 3 + 2])); }
+    return (y, a) => { const u = Math.max(0, Math.min(12.99, y / 8 - .5)), v = ((a / 6.2832 % 1 + 1) % 1) * 24, i = u | 0, j = v | 0, f = (p, q) => T[p][q % 24] || 24, r = mis(mis(f(i, j), f(i, j + 1), v - j), mis(f(i + 1, j), f(i + 1, j + 1), v - j), u - i); return Math.max(17, Math.min(34, r)); };
+  }
+  function raizes(raio) {
+    const L = [], cs = Math.cos, sn = Math.sin;
+    // de fora: rompem o chão à volta da lata, passam por cima da borda, juntam-se no meio e sobem enroladas. [ângulo, grossura, atraso, voltas, até que altura, distância]
+    [[.30, 9.5, 0, .62, 98, 108], [2.85, 10.5, .07, .55, 90, 112], [4.05, 7, .20, -.7, 100, 104], [5.35, 8, .13, .66, 78, 110], [-.32, 5.5, .28, -.95, 86, 118], [3.5, 5.8, .24, .9, 104, 120], [1.02, 5, .36, -.8, 70, 100], [2.2, 4.6, .40, .85, 66, 98]].forEach(([a, r, at, voltas, alto, d], i) => {
+      const X = [], w = (acaso(i) - .5) * .34, p = (R, y, da = 0) => X.push([cs(a + da) * R, y, sn(a + da) * R]); p(d + 5, CHAO - 26); p(d + 3, CHAO - 2, w * .1); p(d - 5, CHAO + 22, w * .3); p(88, 9 + r * .8, w * .6); p(74, 4.5 + r, w); p(58, r * .7 + 1, w * .5); p(43, r * .7 + 1.5, -w * .4);
+      for (let j = 0; j <= 16; j++) { const k = j / 16, y = 8 + (alto - 8) * k, b = a + voltas * 6.2832 * k ** .9; p(raio(y, b) + r * (.25 - .3 * k) + sn(k * 11 + i) * 1.1, y, b - a); } L.push({ X, r, at: TP.racha + at, dura: 1.34, some: i * .035, fora: 1 }); });
+    // de dentro: rebentam a tampa junto aos pés e entrançam-se para o outro lado
+    [[.75, 6.5, .10, -.75, 84, 46], [1.75, 7.5, .22, .5, 62, 40], [3.0, 6, .32, -.55, 92, 48], [4.6, 8, .16, -.6, 96, 38], [5.9, 6.2, .38, .8, 88, 47], [2.45, 4.2, .5, -1.1, 80, 52], [.1, 3.8, .55, 1.15, 74, 54]].forEach(([a, r, at, voltas, alto, d], i) => {
+      const X = [[cs(a) * d, -20, sn(a) * d], [cs(a) * (d + 2), -3, sn(a) * (d + 2)], [cs(a + .1) * (d - 1), 11 + r, sn(a + .1) * (d - 1)]]; for (let j = 1; j <= 16; j++) { const k = j / 16, y = 12 + r + (alto - 12 - r) * k, b = a + .1 + voltas * 6.2832 * k, R = raio(y, b) + r * (.25 - .3 * k); X.push([cs(b) * mis(d - 2, R, S(k * 4)), y, sn(b) * mis(d - 2, R, S(k * 4))]); } L.push({ X, r, at: TP.racha + .08 + at, dura: .95, some: .12 + i * .03 }); });
+    { const X = [[2, -12, 22], [2, 2, 22]]; for (let j = 0; j <= 12; j++) { const k = j / 12, R = 2 + 6 * k * (1.3 - k); X.push([2 + sn(k * 8) * R * 1.4, 6 + 26 * k, 22 + cs(k * 8) * R - R]); } L.push({ X, r: 3, at: TP.rebento, dura: .42, some: 0, rebento: 1 }); }
+    for (const q of L) { q.P = new THREE.CatmullRomCurve3(q.X.map(p => new V(...p)), false, 'centripetal').getSpacedPoints(PT); q.sem = acaso(q.r * 7 + q.at * 31) * 60; q.mexe = q.rebento ? 1.5 : 2.2; } return L;
+  }
+  const ponto = (R, u, out) => { const x = lim(u) * PT * .99999, i = x | 0; return out.copy(R.P[i]).lerp(R.P[i + 1], x - i); };
+
+  const O_cinto = b => b.O.anca.children.filter(o => !o.isBone); // o cinturão, se tiver ganho algum
+  function prepara(b, tint) {
+    const pele = b.tr.children.filter(m => m.isSkinnedMesh), g = pele[0].geometry, nome = ESC_ARVORE.ossos.map(o => o[0]), n = g.attributes.position.count;
+    if (!g.attributes.dn) { // [quanto o ponto é do tronco, 1 = folha, -1 = maçã]
+      const J = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, D = new Float32Array(n * 2), T = nome.map(x => /^(anca|peito|cabeca|copa|folhaT)$/.test(x) ? 1 : 0), M = nome.indexOf('maca'); let c;
+      for (let i = 0; i < n; i++) { let t = 0, s = 0, m = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k]; s += w; t += w * T[J[i * 4 + k]]; if (J[i * 4 + k] === M) m += w; } D[i * 2] = s ? t / s : 0; D[i * 2 + 1] = m > s / 2 ? -1 : i >= ESC_ARVORE.cap[0] && i < ESC_ARVORE.cap[1] ? 1 : 0; }
+      g.setAttribute('dn', new THREE.BufferAttribute(D, 2));
+    }
+    const U = { uN: { value: new THREE.Vector4(200, 0, 0, 0) }, uR: { value: new THREE.Vector4() }, uV: { value: 0 } }, casca = b.mat.clone(), cru = b.mat.onBeforeCompile, chave = b.mat.customProgramCacheKey();
+    casca.onBeforeCompile = s => { cru(s); s.vertexShader = s.vertexShader.replace('vN = transformedNormal;', 'vN = normalMatrix * normal;'); }; casca.customProgramCacheKey = () => chave + 'solta';
+    veste(b.mat, U, true); const tr = pele[1].material, traco = tr.clone(); traco.onBeforeCompile = tr.onBeforeCompile; traco.customProgramCacheKey = tr.customProgramCacheKey; pele[1].material = veste(traco, U); // a linha à volta é partilhada com as outras personagens: esta é só dele
+    const fundo = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); pele[0].customDepthMaterial = veste(fundo, U); // e a sombra cresce com ele
+
+    const gr = new THREE.Group(), geo = new THREE.BufferGeometry(), R = raizes(perfil(g)), nv = R.length * (N + 1) * K, A = (k, a, s) => { const q = new THREE.BufferAttribute(a, s); geo.setAttribute(k, q); return q; }, ix = []; b.tr.add(gr);
+    for (let r = 0; r < R.length; r++) for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const o = r * (N + 1) * K, a = o + i * K + j, c = o + i * K + (j + 1) % K; ix.push(a, c, a + K, c, c + K, a + K); }
+    A('position', new Float32Array(nv * 3), 3); const nor = A('normal', new Float32Array(nv * 3), 3); geo.setAttribute('sn', nor); A('color', new Float32Array(nv * 3), 3); const mt = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { mt[i * 2] = .08; mt[i * 2 + 1] = .9; } A('mt', mt, 2); geo.setIndex(ix);
+    for (const m of [casca, LINHAF]) { const q = new THREE.Mesh(geo, m); q.frustumCulled = false; q.castShadow = m === casca; gr.add(q); }
+    const lote = (q, k, li) => { const a = [MAT, li && LINHAF].filter(Boolean).map(m => { const i = new THREE.InstancedMesh(q, m, k); i.count = 0; i.frustumCulled = false; gr.add(i); return i; }); a[0].castShadow = true; return a; };
+    // madeira: lascas de tronco, com casca por fora e madeira clara no corte
+    const farpa = (l, a) => [[-a * .5, -l * .32], [-a * .15, -l * .5], [a * .1, -l * .36], [a * .42, -l * .44], [a * .5, l * .2], [a * .22, l * .33], [a * .12, l * .5], [-a * .16, l * .3], [-a * .34, l * .38], [-a * .55, l * .1]];
+    const lasca = new Obra().add(placa(farpa(32, 11), 3.4), '#9a5232', 0, 0, -1.6, { ao: 0 }).add(placa(farpa(29, 9), 2.4), '#e2a768', 0, 0, 1.2, { ao: 0, linha: false }).add(caixa(.7, 15, .5, .2), '#b97a42', -1.6, 0, 2.5, { ao: 0, linha: false }).add(caixa(.7, 11, .5, .2), '#b97a42', 1.5, 2, 2.5, { ao: 0, linha: false }).geo(), terra = new Obra().add(ovo(2, 1.6, 1.8, 2.2), '#ffffff', 0, 0, 0, { ao: .2 }).geo(), folha = new Obra().add(placa([[0, 0], [5, 3.6], [11, 4.6], [17, 2.8], [21, 0], [17, -2.8], [11, -4.6], [5, -3.6]], 1.6), '#ffffff', 0, 0, 0, { r: [-1.57, 0, 0], ao: 0 }).add(caixa(18, .8, .9, .3), '#8f9f86', 10, 1.2, 0, { ao: 0, linha: false }).geo();
+    const cf = new THREE.Color(PAL.arvore[tint][2]), FOLHA = [.72, 1, .55].map(k => cf.clone().multiplyScalar(k)); // na cor das folhas dele
+    return b.entrada = { FOLHA, cinto: O_cinto(b), U, gr, geo, R, casca, lascas: lote(lasca, 16, 1), terra: lote(terra, 150), folhas: lote(folha, 40, 1), mola: { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }, T: -1 };
+  }
+
+  const tj = new THREE.Object3D(), corT = new THREE.Color(), BARRO = ['#6b4028', '#8a5636', '#a9714a', '#59331f'].map(c => new THREE.Color(c)), BRANCO = new THREE.Color('#ffffff'), CREME = new THREE.Color('#fff0c4'), VERM = new THREE.Color('#e0203a');
+  const poe = (L, i, x, y, z, rx, ry, rz, sx, sy, sz, cor) => { tj.position.set(x, y, z); tj.rotation.set(rx, ry, rz); tj.scale.set(sx, sy, sz); tj.updateMatrix(); for (const m of L) m.setMatrixAt(i, tj.matrix); L[0].setColorAt(i, cor || BRANCO); };
+  const mostra = (L, n) => { for (const m of L) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } if (L[0].instanceColor) L[0].instanceColor.needsUpdate = true; };
+
+  function desenhaRaizes(D, T, torce) {
+    const pos = D.geo.attributes.position.array, nor = D.geo.attributes.normal.array, cor = D.geo.attributes.color.array; let n = 0;
+    for (const R of D.R) {
+      const x = lim((T - R.at) / R.dura), g = R.rebento ? S(x) : 1 - (1 - x) ** 2.1; if (g < .012) continue; // rebenta depressa e abranda ao chegar
+      const entra = R.rebento ? S2(1.25, 1.6, T) : S2(TP.torce[0] + .02 + R.some, TP.abre + .02 + R.some * .5, T), puxa = R.rebento ? 0 : S2(TP.torce[0] - .22 + R.some, TP.abre + .05 + R.some, T) * (R.fora ? .62 : .3), funde = S2(TP.abre - .1, TP.abre + .16, T); if (entra > .995) continue; // o resto que ainda está no chão é puxado para dentro do tronco
+      const tau = Math.max(0, T - R.at - R.dura * .6), chi = R.mexe * Math.exp(-4 * tau) * Math.sin(tau * 13), gros = R.r * (.5 + .5 * Math.min(1, g * 1.6)) * (1 - entra) ** .6, base = n * (N + 1) * K, treme = Math.sin(T * 47 + R.sem) * .5 * S2(TP.torce[0], TP.abre, T) * (1 - entra);
+      for (let i = 0; i <= N; i++) {
+        const k = i / N, u = mis(puxa, Math.max(puxa + .01, g), k); ponto(R, u, c0); ponto(R, u + .014, t1); ponto(R, u - .014, t0); t1.sub(t0).normalize();
+        const alto = lim(c0.y / 40), sol = (1 - S((g - u) * 5)) * (1 - S2(TP.torce[0], TP.abre, T)); c0.x += (Math.sin(T * 5.2 + R.sem + u * 6) * 1.6 + chi) * sol + treme; c0.z += (Math.cos(T * 4.4 + R.sem * 2 + u * 6) * 1.6 + chi) * sol;
+        // a ponta solta-se do tronco enquanto procura caminho, e volta a encostar-se
+        const larga = 1 + .22 * sol * alto - (.10 * S2(TP.torce[0], TP.abre, T) + .42 * funde) * Math.min(1, lim(c0.y / 16)); c0.x *= larga; c0.z *= larga;
+        const w = torce * c0.y * .01, cw = Math.cos(w), sw = Math.sin(w), cx = cw * c0.x + sw * c0.z; c0.z = -sw * c0.x + cw * c0.z; c0.x = cx;
+        b0.crossVectors(t1, eixo.set(c0.x, 0, c0.z).normalize()).normalize(); n0.crossVectors(b0, t1).normalize();
+        const po = Math.sqrt(Math.max(0, 1 - Math.max(0, (k - .74) / .26) ** 2)), rr0 = gros * (1 - .55 * k) * (.12 + .88 * po) * (i === N ? .05 : 1) * (puxa > .01 ? Math.sqrt(lim(.02 + k * 7)) : 1) + .05;
+        for (let j = 0; j < K; j++) {
+          const a = j / K * 6.2832 + u * 5, ca = Math.cos(a), sa = Math.sin(a), sul = Math.sin(a * 3 + R.sem), rr = rr0 * (1 + .11 * sul + .08 * Math.sin(u * 37 + R.sem + a)), o = (base + i * K + j) * 3, nx = n0.x * ca + b0.x * sa, ny = n0.y * ca + b0.y * sa, nz = n0.z * ca + b0.z * sa;
+          pos[o] = c0.x + nx * rr; pos[o + 1] = c0.y + ny * rr; pos[o + 2] = c0.z + nz * rr; nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz; const m = lim(.32 + sul * .2 + .3 * S((u - g + .16) / .16) * (1 - S((T - R.at - R.dura) * 2))); for (let q = 0; q < 3; q++) cor[o + q] = mis(ESC[q], CLA[q], m);
+        }
+      } n++;
+    }
+    D.geo.setDrawRange(0, n * N * K * 6); for (const k of ['position', 'normal', 'color']) D.geo.attributes[k].needsUpdate = true;
+  }
+
+  function desenhaBocados(D, T, boca) {
+    let n = 0, m = 0, f = 0;
+    // terra: um montinho em cada buraco e torrões que saltam e caem
+    D.R.forEach((R, i) => {
+      if (R.rebento && T > 1.6) return; const p = R.P[0], y0 = R.fora ? CHAO : 0, k = salta(T - R.at + .06, .16) * (1 - S2(TP.abre + .1 + R.some * 3, TP.abre + .6 + R.some * 3, T)); if (T < R.at - .06 || k < .01) return;
+      for (let j = 0; j < 6; j++) { const a = j * 1.047 + acaso(i * 9 + j), q = R.r * (.75 + acaso(i + j * 3) * .35), s = R.r * (.34 + .2 * acaso(i * 5 + j)) * k; poe(D.terra, n++, p.x + Math.cos(a) * q, y0 + s * .25, p.z + Math.sin(a) * q, a, a * 2, 0, s, s * .8, s, BARRO[(i + j) % 4]); }
+      for (let j = 0; j < 3; j++) { const t = T - R.at - .03 * j, vy = 95 + acaso(i * 3 + j) * 95, y = y0 + vy * t - 260 * t * t; if (t < 0 || y < y0) continue; const a = acaso(i * 7 + j * 2) * 6.28, v = 22 + acaso(i + j) * 38, s = 1.3 + acaso(i * 2 + j) * 1.6; poe(D.terra, n++, p.x + Math.cos(a) * v * t, y, p.z + Math.sin(a) * v * t, t * 9, t * 7, 0, s, s, s, BARRO[(i * 2 + j) % 4]); } });
+    // migalhas e sumo da maçã quando a trinca
+    if (boca) for (let j = 0; j < 14; j++) { const t = T - TP.come - .06 - (j > 8 ? .32 : 0), a = (acaso(j * 3) - .5) * 2.8, q = 45 + acaso(j * 5) * 60, y = boca.y + (50 + acaso(j * 7) * 60) * t - 250 * t * t, s = (.75 + acaso(j) * .8) * (1 - S((t - .5) / .3)); if (t > 0 && t < .8 && y > 1) poe(D.terra, n++, boca.x + Math.sin(a) * q * t, y, boca.z + 3 + Math.cos(a) * q * t, t * 11, t * 8, 0, s, s, s, j % 3 ? CREME : VERM); }
+    mostra(D.terra, n);
+    // madeiras: saltam do chão com as raízes, dão a volta ao tronco e encaixam nele
+    for (let i = 0; i < 12; i++) {
+      const at = TP.racha + .22 + i * .072, t = (T - at) / (.74 + .1 * acaso(i)), some = S2(TP.torce[0] + .12 + i * .02, TP.abre + .04, T); if (t <= 0 || some >= 1) continue; const a0 = i * 2.4 + .5, d = 70 + acaso(i * 3) * 22, h = 12 + (i * 41 % 72), k = lim(t), a = a0 + 1.9 * sai(k), R = mis(d, 27, S(k)) - some * 12, y = mis(-14, h, sai(k)) + Math.sin(k * Math.PI) * 34, q = S(k * 5) * (.62 + .45 * acaso(i * 5)) * (1 - some * .7), g = (1 - S(k)) * 9, bate = 1 + .25 * abana(T - at - .8, 22, 9);
+      poe(D.lascas, m++, Math.cos(a) * R, y, Math.sin(a) * R, .12 + g * .6, Math.PI / 2 - a + g * .4, (acaso(i * 11) - .5) * .7 + g * .3, q * bate, q, q);
+    } mostra(D.lascas, m);
+    // folhas: rebentam com a copa, caem quando se sacode e uma salta quando trinca a maçã
+    const cai = (at, n, x, y, z, va, vy, s0, fases) => { for (let i = 0; i < n; i++) { const t = T - at - acaso(i + at) * .08; if (t <= 0 || t > 1.5) continue; const a = i / n * 6.283 + acaso(i * 3 + at), v = va * (.6 + .7 * acaso(i * 7 + at)), tr = (1 - Math.exp(-t * 3)) / 3, q = s0 * S(t * 9) * (1 - S((t - 1) / .5)) * (.7 + .5 * acaso(i * 2)); poe(D.folhas, f++, x + Math.cos(a) * v * tr + Math.sin(t * 5 + i) * 4 * t, y + vy * (.6 + .6 * acaso(i)) * tr - 34 * t * t, z + Math.sin(a) * v * tr, Math.sin(t * 6 + i) * .9, a + t * 2, Math.cos(t * 5 + i) * .8, q, q, q, D.FOLHA[i % 3]); } };
+    cai(TP.abre + .06, 13, 0, 92, 0, 190, 150, .62); cai(TP.sacode + .1, 7, 0, 96, 4, 130, 70, .55);
+    mostra(D.folhas, f);
+  }
+
+  /* ---------- a pose, somada à de parado ---------- */
+  const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), v = new V(), v2 = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), um = new V(1, 1, 1), DENTRO = new V(0, -9.5, 0), BOCA = new V(0, -11, 13); // meio da maçã a contar do pé; meio da boca a contar da cabeça
+  function entra(b, T, dt, tint = 0) {
+    if (T >= TP.fim) { if (b.entrada?.gr.visible) { const D = b.entrada; D.gr.visible = false; D.U.uN.value.set(200, 0, 0, 0); D.U.uR.value.set(0, 0, 0, 0); D.U.uV.value = 0; b.tr.scale.set(1, 1, 1); } return; }
+    const D = b.entrada || prepara(b, tint), O = b.O, A = TP.abre, X = TP, d = Math.min(dt, .05); if (T < D.T) { Object.assign(D.mola, { x: 0, vx: 0, z: 0, vz: 0, ax: 0, az: 0 }); D.sai = null; } D.T = T; D.gr.visible = T < X.come + 1.6; for (const m of b.tr.children) if (m.isSkinnedMesh) m.visible = T >= X.tronco[0];
+    const pes = [O.peD, O.peE, O.peT]; O.anca.updateMatrix(); const Mp = pes.map(o => { o.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(O.anca.matrix, o.matrix); });
+
+    // tronco a formar-se
+    const frente = via(T, [X.tronco[0], -14], [1.5, 26], [1.95, 66], [X.tronco[1], 112], [A + .14, 140]), veios = 1 - S2(A - .02, A + .3, T), torce = via(T, [X.torce[0], 0], [X.torce[1] - .05, 1.25], [A + .13, -.22], [A + .3, .07], [A + .45, 0]);
+    // peso: encolhe-se para ganhar força, estica ao abrir, assenta
+    let alto = via(T, [X.torce[0], 1], [X.torce[1] - .04, .84], [A + .13, 1.17], [A + .29, .93], [A + .43, 1.03], [A + .57, 1]);
+    alto += via(T, [X.balanco, 0], [X.larga - .13, -.085], [X.larga + .03, .085], [X.larga + .25, 0]) + via(T, [X.come - .16, 0], [X.come - .02, .05], [X.come + .08, -.1], [X.come + .26, .02], [X.come + .4, 0]) - .035 * Math.exp(-(((T - X.engole - .2) / .09) ** 2)) + via(T, [X.nasce[1] - .1, 0], [X.nasce[1] + .02, .035], [X.nasce[1] + .14, -.03], [X.nasce[1] + .3, 0]);
+    b.tr.scale.set(alto ** -.55, alto, alto ** -.55);
+
+    // sacudir as folhas: depressa e a morrer, com o corpo a responder ao contrário da cabeça
+    const sc = T > X.sacode && T < X.olha ? Math.sin((T - X.sacode) * 31) * S((T - X.sacode) / .06) * Math.exp(-(T - X.sacode) * 5.2) : 0;
+    const ma = X.mastiga, mast = T > ma[0] && T < ma[1] ? (T - ma[0]) / (ma[1] - ma[0]) * 3 : -1, dente = mast < 0 ? 0 : Math.sin((mast % 1) * Math.PI) ** 1.4, lado = mast < 0 ? 0 : Math.floor(mast) % 2 ? 1 : -1;
+    const P = {
+      inc: via(T, [A, .1], [A + .14, -.16], [A + .32, .05], [A + .5, 0], [X.balanco, 0], [X.larga - .12, .17], [X.larga + .06, -.14], [5.1, -.2], [X.come - .1, -.27], [X.come + .1, .12], [X.come + .32, 0], [X.engole, 0], [X.engole + .1, -.09], [X.engole + .3, .03], [X.nasce[0], 0]),
+      pende: via(T, [X.olha - .06, 0], [X.olha + .16, .05], [X.balanco, .05], [X.larga - .12, .13], [X.larga + .06, -.09], [X.larga + .4, .02], [X.come - .1, .03], [X.come + .1, 0], [X.nasce[0] - .12, 0], [X.nasce[0] + .1, .05], [X.nasce[1], .05], [X.fim, 0]) + sc * .05,
+      torce: via(T, [X.balanco, 0], [X.larga - .12, -.3], [X.larga + .07, .24], [X.larga + .4, .02], [X.come, 0]) - sc * .16,
+      // cabeça: cx - olha para cima, cy - olha para a direita dele (onde está a maçã)
+      cx: via(T, [A, .22], [X.olhos - .1, .2], [X.olhos + .12, -.05], [X.sacode, 0], [X.olha, 0], [X.olha + .14, .06], [X.balanco, .02], [X.larga - .1, .1], [X.larga + .1, -.2], [5.05, -.46], [X.come - .24, -.4], [X.come - .04, -.34], [X.come + .09, .16], [X.mastiga[0], 0], [X.engole - .04, .1], [X.engole + .08, -.2], [X.engole + .32, 0]) + dente * .09,
+      cy: via(T, [X.olha - .04, 0], [X.olha + .14, -.46], [X.balanco + .1, -.46], [X.larga - .08, -.36], [X.larga + .12, -.3], [5.05, -.16], [X.come - .1, 0], [X.nasce[0] - .16, 0], [X.nasce[0] + .04, -.44], [X.nasce[1] + .12, -.44], [X.nasce[1] + .42, 0]) + sc * .5,
+      cz: via(T, [X.olha, 0], [X.olha + .16, .1], [X.balanco, .1], [X.larga, 0], [X.nasce[0], 0], [X.nasce[0] + .2, .1], [X.nasce[1] + .1, .1], [X.fim, 0]) + sc * .12 + dente * lado * .05,
+      // ramos: rD - levanta o direito, rE + levanta o esquerdo; f = para trás e para a frente; p = ponta
+      rD: via(T, [A, .5], [A + .16, -.82], [A + .36, .16], [A + .54, -.05], [A + .7, 0], [X.olha, 0], [X.olha + .2, -.16], [X.balanco, -.16], [X.larga - .13, .5], [X.larga + .05, -.92], [X.larga + .26, -.6], [5.2, -.28], [X.come - .06, -.3], [X.come + .1, .22], [X.come + .34, 0], [X.nasce[0] - .1, 0], [X.nasce[0] + .12, -.2], [X.nasce[1], -.2], [X.fim - .05, 0]) + sc * .16,
+      rE: via(T, [A, -.5], [A + .19, .82], [A + .4, -.16], [A + .58, .05], [A + .74, 0], [X.balanco, 0], [X.larga - .12, -.24], [X.larga + .08, .4], [X.larga + .5, .22], [X.come - .06, .34], [X.come + .1, -.2], [X.come + .34, 0]) + sc * .16,
+      fD: via(T, [X.balanco, 0], [X.larga - .13, .34], [X.larga + .05, -.12], [X.larga + .4, 0]),
+      pD: via(T, [X.balanco, 0], [X.larga - .1, .34], [X.larga + .08, -.42], [X.larga + .3, .12], [X.larga + .5, 0]),
+      y: -dente * 1.1 + via(T, [X.engole + .1, 0], [X.engole + .2, 2], [X.engole + .36, 0]),
+    };
+    O.anca.position.y += P.y; O.anca.rotation.x += P.inc * .5; O.anca.rotation.y += P.torce * .4; O.anca.rotation.z += P.pende * .6; O.peito.rotation.x += P.inc * .4; O.peito.rotation.y += P.torce * .6; O.peito.rotation.z += P.pende * .35;
+    O.cabeca.rotation.x += P.cx; O.cabeca.rotation.y += P.cy; O.cabeca.rotation.z += P.cz; O.bracoD.rotation.z += P.rD; O.bracoD.rotation.y += P.fD; O.anteD.rotation.z += P.pD + P.rD * .25; O.bracoE.rotation.z += P.rE; O.anteE.rotation.z += P.rE * .3;
+    O.anca.updateMatrix(); M1.copy(O.anca.matrix).invert(); pes.forEach((o, i) => { M2.multiplyMatrices(M1, Mp[i]).decompose(o.position, o.quaternion, v2); const at = 1.2 + i * .1; o.scale.setScalar(T < at ? .001 : mis(.35, 1, sai((T - at) / .55))); }); // os pés não saem do sítio; crescem com as raízes que lá chegam
+
+    // mola: copa, folhas e fruta chegam depois do corpo e ainda balançam quando ele pára
+    const m = D.mola, az = (P.pende + P.cz) * 60 + (P.torce + P.cy) * 16, ax = (P.inc + P.cx) * 60; m.vz += (m.az - az) * 6 - m.z * 170 * d - m.vz * 8 * d; m.z += m.vz * d; m.vx += (m.ax - ax) * 6 - m.x * 170 * d - m.vx * 8 * d; m.x += m.vx * d; m.az = az; m.ax = ax; const mz = Math.max(-10, Math.min(10, m.z)) * .02, mx = Math.max(-10, Math.min(10, m.x)) * .02, vivo = T > A ? 1 : 0;
+    O.copa.rotation.z += mz * vivo; O.copa.rotation.x += mx * vivo; O.folhaT.rotation.z += mz * 2.4 * vivo; O.folhaT.rotation.x += mx * 2 * vivo; for (const k of ['maca', 'laranja', 'pera']) { O[k].rotation.z += mz * 2.4 * vivo; O[k].rotation.x += mx * 1.6 * vivo; }
+
+    // ramos, copa e fruta a abrir
+    const bD = salta(T - A + .04, .17), bE = salta(T - A - .01, .17), mD = salta(T - A - .06, .17), mE = salta(T - A - .10, .17); O.bracoD.scale.setScalar(bD); O.bracoE.scale.setScalar(bE); O.anteD.scale.setScalar(mD); O.anteE.scale.setScalar(mE); O.folhaT.scale.setScalar(salta(T - A - .16, .16)); O.laranja.scale.setScalar(salta(T - A - .30, .15)); O.pera.scale.setScalar(salta(T - A - .40, .15)); O.maca.scale.setScalar(salta(T - A - .20, .15));
+
+    for (const c of D.cinto) { D.ec ??= c.scale.x; c.scale.setScalar(D.ec * salta(T - A - .22, .16)); }
+
+    // cara: boca (0 aberta, 1 fechada, negativo muito aberta) e olhos (1 fechados)
+    const come = X.come, fecha = via(T, [X.olhos - .06, .97], [X.olhos + .12, -.16], [X.olhos + .3, 0], [X.sacode - .02, 0], [X.sacode + .08, .8], [X.sacode + .36, .75], [X.sacode + .5, 0], [X.balanco, 0], [X.larga - .16, .72], [X.larga + .04, 0], [come - .3, -.1], [come - .1, -.42], [come + .015, -.42], [come + .075, .98], [X.mastiga[0], .95], [X.engole + .16, .95], [X.engole + .42, 0]) - (mast < 0 ? 0 : dente * .3);
+    const feliz = via(T, [X.olhos - .08, 1], [X.olhos + .06, 0], [X.sacode - .02, 0], [X.sacode + .07, 1], [X.sacode + .4, 1], [X.sacode + .5, 0], [come - .02, 0], [come + .08, 1], [X.engole + .3, 1], [X.engole + .44, 0]);
+    const abre = T < X.sacode ? via(T, [X.olhos - .06, .001], [X.olhos + .06, 1.3], [X.olhos + .2, 1.12]) : via(T, [X.sacode, 1.12], [X.sacode + .06, .001], [X.sacode + .4, .001], [X.sacode + .5, 1.08], [X.larga, 1.1], [X.larga + .12, 1.32], [come - .1, 1.3], [come + .04, .001], [X.engole + .32, .001], [X.engole + .46, 1.1], [X.fim, 1]);
+    const pisca = T > X.olhos + .1 && feliz < .02 ? Math.min(1, O.olhoD.scale.y) : 1; for (const o of [O.olhoD, O.olhoE]) o.scale.set(mis(1, abre, .4) * (abre < .02 ? .001 : 1), Math.max(.001, abre * pisca), abre < .02 ? .001 : 1);
+    D.U.uN.value.set(frente > 134 ? 200 : frente, veios, torce, via(T, [X.engole, 58], [X.engole + .46, 12])); D.U.uR.value.set(fecha, feliz, S2(X.engole, X.engole + .08, T) * (1 - S2(X.engole + .34, X.engole + .5, T)), mast < 0 ? via(T, [come + .04, 0], [come + .1, 1], [X.mastiga[0], .9], [X.engole + .02, .6], [X.engole + .1, 0]) * (T < X.mastiga[0] ? -1 : 0) : lado * (.55 + .45 * dente));
+
+    /* a maçã: sai do ramo no sítio onde está, sobe a rodar, pára um instante no alto e cai na boca */
+    let boca = null; b.tr.updateMatrixWorld(true); M1.copy(b.tr.matrixWorld).invert(); const noCorpo = (o, p) => p.applyMatrix4(o.matrixWorld).applyMatrix4(M1); D.U.uV.value = 0;
+    if (T >= X.larga) {
+      if (!D.sai) { M2.multiplyMatrices(M1, O.maca.matrixWorld).decompose(v, qa, v2); D.sai = { p: DENTRO.clone().applyQuaternion(qa).add(v), q: qa.clone() }; }
+      boca = noCorpo(O.cabeca, BOCA.clone());
+      if (T < come + .07) {
+        const u0 = lim((T - X.larga) / (come - X.larga)), u = u0 + 1.2 * u0 * (1 - u0) ** 3, w = S((T - come + .05) / .12), h = 4 * u * (1 - u), e = 1 - .75 * w, est = 1 + .13 * Math.abs(1 - 2 * u) * (1 - w), p = v.set(mis(D.sai.p.x, boca.x, u), mis(D.sai.p.y, boca.y, u) + h * ARCO, mis(D.sai.p.z, boca.z, u) + h * 13);
+        qb.setFromAxisAngle(v2.set(.35, .1, -1).normalize(), u * Math.PI * 4); qa.copy(D.sai.q).slerp(new THREE.Quaternion(), u).premultiply(qb); const c = DENTRO.clone().multiplyScalar(e).applyQuaternion(qa), al = p.clone().sub(c); M2.compose(al, qa, v2.set(e / Math.sqrt(est), e * est, e / Math.sqrt(est))); O.anteD.updateWorldMatrix(true, false); M1.multiply(O.anteD.matrixWorld).invert().multiply(M2).decompose(O.maca.position, O.maca.quaternion, O.maca.scale);
+      } else { // nasce outra no mesmo sítio: um botão verde que incha, fica vermelho e dá um saltinho
+        const [a, z] = X.nasce, k = lim((T - a) / (z - a)); O.maca.position.copy(O.maca.p0); O.maca.scale.setScalar(k <= 0 ? .001 : k < 1 ? mis(.001, .3, S(k * 5)) + .58 * S((k - .18) / .82) + .035 * Math.sin(k * 26) * S(k * 3) : 1 + .26 * Math.exp(-(T - z) * 7) * Math.sin((T - z) * 19 + .35) - .12 * Math.exp(-(T - z) * 14)); D.U.uV.value = 1 - S((k - .62) / .38);
+      }
+    } else O.maca.position.copy(O.maca.p0);
+    if (D.gr.visible) { desenhaRaizes(D, T, torce); desenhaBocados(D, T, boca); }
+  }
+  // câmara do ecrã inicial: chega-se ao chão, abre quando ele rebenta e quando atira, e treme um pouco nas pancadas. perto = 1 é a distância normal
+  function camara(T) {
+    if (T >= TP.fim) return { perto: 1, x: 0, y: 0 }; const A = TP.abre, tr = .9 * S2(TP.racha, TP.racha + .1, T) * (1 - S2(1.3, 1.9, T)) + 2.6 * Math.exp(-Math.max(0, T - A) * 9) * (T > A ? 1 : 0) + 1.6 * Math.exp(-Math.max(0, T - TP.come) * 11) * (T > TP.come ? 1 : 0);
+    return { perto: via(T, [0, .9], [TP.racha, .88], [1.7, .97], [TP.torce[1], .93], [A + .16, 1.05], [A + .6, 1], [TP.balanco, .97], [TP.larga + .3, 1.09], [TP.come - .3, 1.06], [TP.come + .12, .9], [TP.engole, .92], [TP.nasce[0], .97], [TP.fim, 1]), x: Math.sin(T * 71) * tr, y: Math.cos(T * 83) * tr };
+  }
+  const larga = b => b.entrada?.geo.dispose(); // quando ele sai do ecrã
+  return { entra, larga, camara, FIM: TP.fim, TEMPOS: TP };
+})();
