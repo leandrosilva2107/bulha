@@ -10,7 +10,7 @@ if (!save.viu1) { save.viu1 = 1; save.kind = 'sombra'; }
 if (save.modo !== 'treino') save.modo = 'mercado'; // só há o supermercado e o treino
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
 let W, Hh, dpr, Z = 1, g = null, T = null, paused = false, endT = 0, cam = { x: 0, y: 0 }, parts = [], shake = 0, count = 0, now = 0, watching = null, perk = null, phase = 1, pts = 0;
-function size() { W = Deitado.w; Hh = Deitado.h; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = Hh * dpr; Z = Math.max(.42, Math.min(1.25, Math.sqrt(W * Hh) / 880)) / (g?.m.zona ? CFG.camara.longeZona : CFG.camara.longe); Cena.size(W, Hh, dpr, Z); }
+function size() { W = Deitado.w; Hh = Deitado.h; const pr = devicePixelRatio || 1; dpr = Math.min(pr, 3); /* nomes e barras usam toda a nitidez do ecrã; o 3D fica no máximo a 2 */ cv.width = W * dpr; cv.height = Hh * dpr; Z = Math.max(.42, Math.min(1.25, Math.sqrt(W * Hh) / 880)) / (g?.m.zona ? CFG.camara.longeZona : CFG.camara.longe); Cena.size(W, Hh, Math.min(pr, 2), Z); }
 try { Cena.init($('#tela3d')); Palco.init(); } catch (e) { $('#ui').innerHTML = '<h1>Bulha!<small>Este browser não consegue mostrar 3D. Experimenta abrir o link no Chrome atualizado.</small></h1>'; throw e; }
 const ajusta = () => { if (deitar()) { size(); if (ui.classList.contains('casa') && !ui.hidden) menu(); } };
 deitar(); size(); new ResizeObserver(ajusta).observe(document.documentElement);
@@ -289,12 +289,14 @@ function events() {
 
 /* ---------- desenhar ---------- */
 const txt = (s, x, y, f, px, w = 4) => { X.font = `900 ${px}px Barlow, sans-serif`; X.textAlign = 'center'; X.lineJoin = 'round'; if (w) { X.lineWidth = w; X.strokeStyle = INK; X.strokeText(s, x, y); } X.fillStyle = f; X.fillText(s, x, y); };
+// a câmara vai atrás do alvo sempre com o mesmo atraso, demore a imagem o que demorar; assim quem joga não treme no ecrã
+const segue = (e, alvo, dt) => { const q = 13 * dt, r = Math.exp(-q), a = cam['a' + e] ?? alvo, v = q > 0 && Math.abs(alvo - a) < 150 ? (alvo - a) / q : 0; cam[e] = alvo - v + (cam[e] - (v ? a : alvo) + v) * r; cam['a' + e] = alvo; };
 function render(dt) {
   const m = g.m, me = g.me, f = me.alive ? me : (watching?.alive ? watching : me), k = 1 - Math.exp(-13 * dt), hw = W / Z / 2, hh = Hh / Z / 2;
   // Quem joga fica sempre ao centro. Só junto às bordas do mapa a câmara se atrasa um pouco (a mostrar menos do que está lá fora), e nunca tanto que o boneco vá parar debaixo dos botões
   const C = CFG.camara, B = btn(), folga = Math.max(0, Math.min(C.desvio, (B.s.x - B.s.r - 50) / (W / 2) - 1, 1 - (PARADO().x + 106) / (W / 2))) / C.desvio; // em ecrãs pequenos desvia-se menos, para sobrar espaço até aos botões
   const meio = (v, h, L) => { const e = Math.min(C.borda, L / 2), s = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); }; return v + h * C.desvio * (s((e - v) / e) - s((v - L + e) / e)); };
-  const alvoX = meio(f.x, hw * folga, m.w), alvoY = meio(f.y, hh, m.h) - 22; /* 22: o meio do corpo, e não os pés, é que fica ao centro */ cam.x += (alvoX - cam.x) * k; cam.y += (alvoY - cam.y) * k; if (shake > 0) shake -= dt;
+  const alvoX = meio(f.x, hw * folga, m.w), alvoY = meio(f.y, hh, m.h) - 22; /* 22: o meio do corpo, e não os pés, é que fica ao centro */ segue('x', alvoX, dt); segue('y', alvoY, dt); if (shake > 0) shake -= dt;
   for (const p of parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; p.vx *= .94; p.vy *= .94; p.vh -= 900 * dt; if (p.h < 4) { p.h = 4; p.vh *= -.4; } } parts = parts.filter(p => p.t > 0);
   const sp = supP && me.charge >= 1 && Math.hypot(supP.dx, supP.dy) > 16 ? [Math.atan2(supP.dy, supP.dx), Math.min(1, Math.hypot(supP.dx, supP.dy) / 85) * 500] : null;
   let bola = null, salto = null; if (me.c.bola && me.alive && aSegurar()) { const { a, d, k } = pontaria(); if (a != null) { bola = { a, d: chega(m, me.x, me.y, a, d), r: raioBola(me.c, k), k, espera: me.stam < 1 }; } }
@@ -335,7 +337,7 @@ const nomeDoces = (p, x, y, f) => {
   X.save(); X.translate(c, h); X.rotate(-.5); X.scale(1.12, 1.12); X.lineJoin = 'round'; X.beginPath(); for (const s of [-1, 1]) { X.moveTo(s * 2.6, 0); X.lineTo(s * 6.6, -3); X.lineTo(s * 6.6, 3); X.closePath(); } X.moveTo(3.7, 0); X.arc(0, 0, 3.7, 0, 7); X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.stroke(); X.fillStyle = '#ff5f8c'; X.fill(); X.beginPath(); X.arc(-1, -1.1, 1.1, 0, 7); X.fillStyle = '#fff'; X.fill(); X.restore(); nomeP(n, c + 8.5, y + .5, '#fff', 'left', 13);
 };
 function bars(p) {
-  const [x, y0] = Cena.ecra(p.x, p.y, (p.poca && p.poca.fase !== 'desce' ? 84 : p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : (p.base || p.max) > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
+  const [xe, ye] = Cena.ecra(p.x, p.y, (p.poca && p.poca.fase !== 'desce' ? 84 : p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), x = Math.round(xe * dpr) / dpr, y0 = Math.round(ye * dpr) / dpr, /* em pontos certos do ecrã, para as letras não ficarem esborratadas */ me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : (p.base || p.max) > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
   if (p.rasto == null || p.rasto < p.hp) p.rasto = p.hp; if (p.hpAntes > p.hp) p.rastoT = now + .35; p.hpAntes = p.hp; if (p.rasto > p.hp && now > (p.rastoT || 0)) p.rasto = Math.max(p.hp, p.rasto - p.max * Math.min(.1, now - (p.barT ?? now)) * 1.1); p.barT = now;
   X.fillStyle = FUNDO; X.beginPath(); X.roundRect(x1 - .9, y - .9, w + 1.8, h + 1.8 + (st ? 4.4 : 0), 3.4); X.fill();
   X.save(); X.beginPath(); X.roundRect(x1, y, w, h, 2.6); X.clip(); X.fillStyle = me ? '#c9ffe8' : '#ffd9d2'; X.fillRect(x1, y, w * p.rasto / p.max, h); X.fillStyle = me ? '#1fc592' : '#f0463a'; X.fillRect(x1, y, w * f, h); X.fillStyle = 'rgba(255,255,255,.22)'; X.fillRect(x1, y, w * f, h * .42); X.restore();
@@ -381,7 +383,7 @@ const SV = (d, c = 'traco') => `<svg viewBox="0 0 24 24" class="${c}" aria-hidde
 const CAVEIRA = SV('<path fill-rule="evenodd" d="M12 1.200C6 1.200 1.900 5.100 1.900 10.500C1.900 13.200 2.900 15.100 4.500 16.300C5.300 16.900 5.700 17.500 5.900 18.300C6.100 19.200 6.700 19.700 7.500 19.800V21.300A1.300 1.300 0 0 0 10.100 21.300V19.900H10.700V21.700A1.300 1.300 0 0 0 13.300 21.700V19.900H13.900V21.300A1.300 1.300 0 0 0 16.500 21.300V19.800C17.300 19.700 17.900 19.200 18.100 18.300C18.300 17.500 18.700 16.900 19.500 16.300C21.100 15.100 22.100 13.200 22.100 10.500C22.100 5.100 18 1.200 12 1.200ZM5 10.900A2.900 2.700 -18 0 1 10.500 10.300A2.900 2.900 -18 0 1 5 12.400ZM19 10.900A2.900 2.700 18 0 0 13.500 10.300A2.900 2.900 18 0 0 19 12.400ZM12 13.600C11.300 13.600 10.300 15.300 10.600 16C10.800 16.500 11.500 16.400 12 16C12.500 16.400 13.200 16.500 13.400 16C13.700 15.300 12.700 13.600 12 13.600Z"/>', 'cheio morte');
 // minimapa das zonas: imagem feita por mapas/mini.py e, por cima, só a posição de quem joga. A caixa é a parte do mapa que a imagem mostra
 const d2 = n => String(n).padStart(2, '0');
-const MINI = { mercado: { cx: [-150, 50, 6225, 7100], i: Object.assign(new Image(), { src: 'mini-mercado.jpg' }) } }, PERTO = 2500, LADO = 276; // PERTO = quanto mapa se vê, em unidades do jogo
+const MINI = { mercado: { cx: [-150, 50, 6225, 7100], i: Object.assign(new Image(), { src: 'mini-mercado.jpg' }) } }, PERTO = 2500, LADO = 330; // PERTO = quanto mapa se vê, em unidades do jogo
 function minimapa() {
   const z = MINI[g.m.id]; hud.classList.toggle('commapa', !!z); if (!z || !z.i.naturalWidth) return; const { i, cx: [x0, y0, x1, y1] } = z, me = g.me, e = i.naturalWidth / (x1 - x0), v = PERTO, lim = (a, b, c) => Math.max(b, Math.min(c, a)); if (mc.width !== LADO || mc.height !== LADO) mc.width = mc.height = LADO;
   const X0 = lim(me.x - v / 2, x0, x1 - v), Y0 = lim(me.y - v / 2, y0, y1 - v), k = LADO / v; M.setTransform(1, 0, 0, 1, 0, 0); M.drawImage(i, (X0 - x0) * e, (Y0 - y0) * e, v * e, v * e, 0, 0, LADO, LADO); Safe.mapa(M, g, X0, Y0, k, LADO, now); if (!me.alive) return;
@@ -397,10 +399,16 @@ let prev = performance.now(), acc = 0;
 function frame(t) {
   const dt = Math.min(.12, (t - prev) / 1000); prev = t; requestAnimationFrame(frame); if (!g && !calm && !ui.hidden) Palco.desenha(t / 1000, dt); if (!g || paused) return; tick(dt);
 }
+// As regras andam 60 vezes por segundo certas, mas o ecrã não. Sem isto, quem corre depressa avança aos solavancos e o nome e a barra parecem desfocados.
+// Só para desenhar, cada coisa que anda fica entre a posição anterior e a atual; depois volta ao sítio certo, por isso as regras não mudam
+const andam = f => { g.ps.forEach(f); g.shots.forEach(f); g.m.transito?.forEach(f); };
+const guarda = () => andam(q => { q.xa = q.x; q.ya = q.y; });
+const entre = k => andam(q => { q.xc = q.x; q.yc = q.y; if (q.xa == null || Math.hypot(q.x - q.xa, q.y - q.ya) > 60) return; /* mudou de sítio de repente */ q.x = q.xa + (q.x - q.xa) * k; q.y = q.ya + (q.y - q.ya) * k; });
+const repoe = () => g && andam(q => { if (q.xc != null) { q.x = q.xc; q.y = q.yc; q.xc = null; } });
 function tick(dt) {
   now += dt; if (count > 0) { const c = Math.ceil(count); count -= dt; if (Math.ceil(count) !== c) tone(count > 0 ? 440 : 880, count > 0 ? 440 : 880, .12, 'square', .06); }
-  else { readInput(); acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; if (!g.over) step(g, 1 / 60, inp); } }
-  events(); render(dt); hudUp(dt); if (endT > 0 && (endT -= dt) <= 0) results(); if (outra > 0 && (outra -= dt) <= 0) treino();
+  else { readInput(); acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; guarda(); if (!g.over) step(g, 1 / 60, inp); } }
+  events(); entre(acc * 60); render(dt); hudUp(dt); repoe(); if (endT > 0 && (endT -= dt) <= 0) results(); if (outra > 0 && (outra -= dt) <= 0) treino();
 }
 Figura.carrega.then(() => { if (!g) menu(); }); Promise.all([Figura.carrega, document.fonts?.ready]).then(() => { if (!g) menu(); }); requestAnimationFrame(frame);
 window.BULHA = { Palco, Cena, get g() { return g; }, set g(v) { g = v; }, get T() { return T; }, start, treino, zona, tick, results, save, inp, menu, set perk(v) { perk = v; } };
