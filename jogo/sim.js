@@ -632,7 +632,7 @@ function newTreino(kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true
 
 // zona: quem joga e cinco bots, que voltam sempre. Não conta para medalhas
 function newZona(id, kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true) {
-  const S = ZONAS[id].spawns, n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...shuffle(S.slice(1)).slice(0, ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 19 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
+  const S = shuffle(ZONAS[id].spawns), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).slice(0, ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 19 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
 }
 
 function think(g, p, dt) {

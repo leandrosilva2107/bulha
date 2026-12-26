@@ -134,10 +134,23 @@ function start(ph) {
 function comeca(espera) {
   Cena.abre(g); hud.classList.toggle('treino', !!g.treino);
   size(); parts = []; Golpes.limpa(); endT = 0; count = espera; pts = 0; cam.x = g.me.x; cam.y = g.me.y; paused = false; watching = null; joy = atkP = supP = null; keys.clear(); mouse.down = false; inp.super = false; inp.bate = null; ui.hidden = true; hud.hidden = false; last.v = '';
-  $('#feed').textContent = ''; $('#aviso').classList.remove('on');
+  $('#feed').textContent = ''; $('#aviso').classList.remove('on'); frase = null; if (g.m.zona) for (const p of g.ps) Palco.cara(p.kind, p.tint || 0); // as caras ficam prontas antes de começar, para não prender o jogo a meio
 }
 let sayT = 0; function say(a, b = '', t = 2.4) { $('#aviso').innerHTML = `<b></b><span></span>`; $('#aviso b').textContent = a; $('#aviso span').textContent = b; $('#aviso').classList.add('on'); sayT = t; }
 function feed(t, me) { const d = document.createElement('div'); d.textContent = t; if (me) d.className = 'eu'; const f = $('#feed'); f.append(d); while (f.children.length > 3) f.firstChild.remove(); setTimeout(() => d.remove(), 4200); }
+// quem eliminou quem: a cara e o nome dos dois, com um X no meio. As que são contigo ficam amarelas
+const CRUZ = '<svg viewBox="0 0 24 24" aria-label="eliminou"><path d="M5 5L19 19M19 5L5 19"/></svg>';
+function abate(a, b) {
+  const eu = a === g.me || b === g.me, f = $('#feed'), d = document.createElement('div'), nome = p => { const q = document.createElement('span'); q.textContent = p === g.me ? 'Tu' : p.name; return q; }; d.className = 'abate' + (eu ? ' eu' : '');
+  d.insertAdjacentHTML('beforeend', face(a)); d.append(nome(a)); d.insertAdjacentHTML('beforeend', CRUZ); d.append(nome(b)); d.insertAdjacentHTML('beforeend', face(b));
+  f.append(d); while (f.children.length > 3) (f.querySelector('div:not(.eu)') || f.firstChild).remove(); setTimeout(() => d.remove(), eu ? 5200 : 4200); if (a === g.me) frase = { t: now, s: `Eliminaste ${b.name}` };
+}
+let frase = null; // por cima de ti, durante um instante
+function fraseMinha() {
+  if (!frase) return; const t = now - frase.t; if (t > 1.7 || t < 0) { frase = null; return; } const me = g.me; if (!me.alive) return;
+  const [x, y] = Cena.ecra(me.x, me.y, me.c.alt || (me.c.recarga ? 138 : 120)), k = calm ? 1 : Math.min(1, t / .16), e = .8 + .2 * k + (k < 1 ? .08 * Math.sin(k * Math.PI) : 0);
+  X.save(); X.globalAlpha = Math.min(k, (1.7 - t) / .35); X.translate(x, y - 38); X.scale(e, e); X.font = '900 16px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 3; X.strokeStyle = 'rgba(43,18,51,.75)'; X.strokeText(frase.s, 0, 0); X.fillStyle = '#ffd84a'; X.fillText(frase.s, 0, 0); X.restore();
+}
 function results(desistiu) {
   const order = finalOrder(g), me = g.me, k = me.kind, base = g.cfg.medalhas[me.place - 1] || 0, was = medalhas(k), nb = nivel().n, C1 = cinturao(was), tm = CFG.caricas, P = CFG.premios;
   save.med[k] = Math.max(0, was + base + g.bounty); save.melhor[k] = Math.max(save.melhor[k] || 0, save.med[k]); const tot = save.med[k] - was, C2 = cinturao(save.med[k]);
@@ -167,6 +180,7 @@ document.addEventListener('visibilitychange', () => document.hidden && pause());
 /* ---------- controlos ---------- */
 const inp = { mx: 0, my: 0, fire: false, aim: null, super: false }, keys = new Set(), mouse = { x: 0, y: 0, down: false, on: false }; let joy = null, atkP = null, supP = null;
 const PUXA = 88, bola = { x: 0, y: 0, t: 0 }; // joystick: a bola anda até PUXA do centro (o círculo tem 54), sai dele e só depois o arrasta; ao largar volta depressa ao meio
+const PARADO = () => ({ x: Math.max(78, W * .14), y: Hh - 82 }); // onde descansa o botão de andar: no canto, ao alcance do polegar
 const btn = () => { const r = Math.min(54, Math.max(44, W * .125)), b = Math.max(18, Hh * .035); return { a: { x: W - r - 26, y: Hh - r - b - 6, r }, s: { x: W - r * 2 - 62, y: Hh - r * 2 - b - 26, r: r * .72 } }; };
 // Quem carrega o ataque dispara ao largar. Arrastar aponta e escolhe a distância; sem arrastar, aponta sozinho
 // Quem já apontou e volta com o dedo ao centro desiste: ao largar não sai nada. Pode voltar a apontar sem levantar o dedo. Vale para o ataque e para o super
@@ -253,7 +267,7 @@ function events() {
     else if (e.k === 'zona') { say('A loja está a fechar', 'Apagam-se as luzes: foge para a zona clara', 2.6); tone(880, 660, .25, 'sine', .12); tone(660, 520, .35, 'sine', .12, .28); }
     else if (e.k === 'lider' && e.v) feed(e.v === g.me ? 'És o líder: todos te veem no mapa' : `${e.v.name} é o líder`, e.v === g.me);
     else if (e.k === 'volta') { if (s) burst(e.x, e.y, 8, ['#fff', '#ffd21f'], 160, 40); }
-    else if (e.k === 'ko' && g.treino) { Cena.ko(e.v); if (s) { burst(e.x, e.y, 18, [PAL[e.v.kind][e.v.tint][0], '#fff', '#ffd21f'], 360); hiss(.25, 500, .25); } if (e.v === g.me) { shake = .3; say('KO', 'Já voltas', 1.4); tone(400, 70, .6, 'sawtooth', .1); } else if (!g.m.zona || e.by === g.me) tone(500, 1000, .18, 'square', .07); if (g.m.zona && e.by) feed(e.by === g.me ? `Puseste ${e.v.name} KO` : e.v === g.me ? `${e.by.name} pôs-te KO` : `${e.by.name} pôs ${e.v.name} KO`, mine); }
+    else if (e.k === 'ko' && g.treino) { Cena.ko(e.v); if (s) { burst(e.x, e.y, 18, [PAL[e.v.kind][e.v.tint][0], '#fff', '#ffd21f'], 360); hiss(.25, 500, .25); } if (e.v === g.me) { shake = .3; say('KO', 'Já voltas', 1.4); tone(400, 70, .6, 'sawtooth', .1); } else if (!g.m.zona || e.by === g.me) tone(500, 1000, .18, 'square', .07); if (g.m.zona && e.by && e.by !== e.v) abate(e.by, e.v); }
     else if (e.k === 'ko') { Cena.ko(e.v); if (e.by === g.me) avanca('ko');
       if (s) { burst(e.x, e.y, 22, [PAL[e.v.kind][e.v.tint][0], '#fff', '#ffd21f'], 380); hiss(.25, 500, .25); } feed(e.by ? (e.by === g.me ? `Puseste ${e.v.name} KO` : e.v === g.me ? `${e.by.name} pôs-te KO` : `${e.by.name} pôs ${e.v.name} KO`) : e.v === g.me ? (e.src === 'empilhador' ? 'Foste contra o empilhador' : 'Ficaste fora da zona') : e.src === 'empilhador' ? `${e.v.name} foi contra o empilhador` : `${e.v.name} ficou fora da zona`, mine);
       if (e.v === g.me) { endT = 1.7; watching = e.by; shake = .4; say(`${e.v.place}.º lugar`, e.by ? `${e.by.name} apanhou-te` : ''); tone(400, 70, .6, 'sawtooth', .1); }
@@ -267,7 +281,7 @@ const txt = (s, x, y, f, px, w = 4) => { X.font = `900 ${px}px Barlow, sans-seri
 function render(dt) {
   const m = g.m, me = g.me, f = me.alive ? me : (watching?.alive ? watching : me), k = 1 - Math.exp(-13 * dt), hw = W / Z / 2, hh = Hh / Z / 2;
   // Quem joga fica sempre ao centro. Só junto às bordas do mapa a câmara se atrasa um pouco (a mostrar menos do que está lá fora), e nunca tanto que o boneco vá parar debaixo dos botões
-  const C = CFG.camara, B = btn(), folga = Math.max(0, Math.min(C.desvio, (B.s.x - B.s.r - 50) / (W / 2) - 1, 1 - (Math.max(80, W * .2) + 106) / (W / 2))) / C.desvio; // em ecrãs pequenos desvia-se menos, para sobrar espaço até aos botões
+  const C = CFG.camara, B = btn(), folga = Math.max(0, Math.min(C.desvio, (B.s.x - B.s.r - 50) / (W / 2) - 1, 1 - (PARADO().x + 106) / (W / 2))) / C.desvio; // em ecrãs pequenos desvia-se menos, para sobrar espaço até aos botões
   const meio = (v, h, L) => { const e = Math.min(C.borda, L / 2), s = q => { q = Math.max(0, Math.min(1, q)); return q * q * (3 - 2 * q); }; return v + h * C.desvio * (s((e - v) / e) - s((v - L + e) / e)); };
   const alvoX = meio(f.x, hw * folga, m.w), alvoY = meio(f.y, hh, m.h) - 22; /* 22: o meio do corpo, e não os pés, é que fica ao centro */ cam.x += (alvoX - cam.x) * k; cam.y += (alvoY - cam.y) * k; if (shake > 0) shake -= dt;
   for (const p of parts) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.h += p.vh * dt; p.vx *= .94; p.vy *= .94; p.vh -= 900 * dt; if (p.h < 4) { p.h = 4; p.vh *= -.4; } } parts = parts.filter(p => p.t > 0);
@@ -279,7 +293,7 @@ function render(dt) {
   Cena.desenha(dt, cam.x, cam.y, { parts, now, bola, braco, salto, garra: pg == null ? null : { a: pg, espera: me.stam < me.c.gasta }, aim: me.c.fruta ? (me.alive && aSegurar() ? pontaria().a : null) : atkP && !me.c.recarga ? inp.aim : null, sup: sp, shake: calm ? 0 : Math.max(0, shake) });
   X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
   calor(dt);
-  for (const p of g.ps) if (p.alive && onScr(p) && (p === me || visible(g, me, p))) { const some = p === me && p.c.garras && (p.atk > 0 || p.segura > 0) && Math.sin(p.aim) < -.5; if (some) X.globalAlpha = .4; bars(p); X.globalAlpha = 1; }
+  for (const p of g.ps) if (p.alive && onScr(p) && (p === me || visible(g, me, p))) { const some = p === me && p.c.garras && (p.atk > 0 || p.segura > 0) && Math.sin(p.aim) < -.5; if (some) X.globalAlpha = .4; bars(p); X.globalAlpha = 1; } fraseMinha();
   Golpes.desenha(X, dt, Cena.ecra);
   if (me.alive && me.out > 0) { X.lineWidth = 16; X.strokeStyle = 'rgba(255,61,46,.75)'; X.strokeRect(0, 0, W, Hh); }
   if (count > 0) txt(Math.ceil(count - .2) || 'Bulha!', W / 2, Hh * .66, '#ffd21f', 84, 14); else if (me.alive) controls();
@@ -322,7 +336,7 @@ function controls() { if (mouse.on) { C = X; return superBtn(btn(), g.me); } /* 
 function bolaTiro(q, dx, dy) { const s = Botoes.puxa('a', q.r, dx, dy, now, true); return { x: Math.min(s.x, W - q.x - q.r * .25), y: Math.min(s.y, Hh - q.y - q.r * .25) }; }
 function botoes() {
   if (mouse.on) return; const b = btn(), me = g.me; C = X;
-  const j = joy || { x: Math.max(80, W * .2), y: Hh - 105, dx: 0, dy: 0 }, jk = joy ? 1 : 1 - Math.exp(-22 * Math.min(.1, Math.max(0, now - bola.t))); bola.t = now; bola.x += (j.dx - bola.x) * jk; bola.y += (j.dy - bola.y) * jk;
+  const j = joy || { ...PARADO(), dx: 0, dy: 0 }, jk = joy ? 1 : 1 - Math.exp(-22 * Math.min(.1, Math.max(0, now - bola.t))); bola.t = now; bola.x += (j.dx - bola.x) * jk; bola.y += (j.dy - bola.y) * jk;
   X.globalAlpha = joy ? .9 : .5; E(j.x, j.y, 54, 54, 'rgba(43,18,51,.4)', 0); E(j.x + bola.x, j.y + bola.y, 26, 26, '#fff', 3); X.globalAlpha = 1;
   if (me.segura > 0 && me.c.carga) { X.beginPath(); X.arc(b.a.x, b.a.y, b.a.r + 7, -1.57, -1.57 + 6.283 * me.segura); X.lineWidth = 7; X.strokeStyle = me.segura >= 1 ? '#ffd21f' : '#fff'; X.stroke(); }
   superBtn(b, me); // antes da bola do ataque, que lhe pode passar por cima
