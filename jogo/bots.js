@@ -13,7 +13,7 @@ const Bots = (() => {
     const L = [], junta = (tipo, o, x, y, v) => { if (!naSafe(g, { x, y })) return; const d = hyp(x - p.x, y - p.y); let k = v / (d + 160); for (const o of vejo) { const e = hyp(o.x - x, o.y - y); if (e < d * .8 && e < 260) k *= forcaDe(o) > forcaDe(p) * .9 ? .3 : .7; } if (B.obj && B.obj.o === o) k *= 1.6; L.push({ k, tipo, o, x, y }); };
     for (const d of g.doces) if (hyp(d.x - p.x, d.y - p.y) < 560) junta('doce', d, d.x, d.y, 1.3 + Math.min(3, d.n * .5));
     for (const i of g.items) if (hyp(i.x - p.x, i.y - p.y) < 560 && !(i.k === 'sandes' && p.hp > p.max * .8)) junta('item', i, i.x, i.y, 1.6);
-    for (const q of g.maquinas) if (hyp(q.x - p.x, q.y - p.y) < 1300) if (q.cheia || !B.foi.includes(q) && !noEcra(p, q)) junta('maquina', q, q.x, q.y + DOCES.cai, B.foi.includes(q) ? .7 : 1);
+    for (const q of g.maquinas) if (hyp(q.x - p.x, q.y - p.y) < 2200) if (q.cheia || !B.foi.includes(q) && !noEcra(p, q)) junta('maquina', q, q.x, q.y + DOCES.cai, B.foi.includes(q) ? .7 : 1);
     if (g.drops) for (const d of g.drops) if (!d.foi && d.avisou && hyp(d.x - p.x, d.y - p.y) < 1500 + B.ousadia * 1300 && hyp(d.x - p.x, d.y - p.y) / p.sp > d.t - g.t - 1.5) junta('drop', d, d.x, d.y, 1.5 + 2 * B.ousadia);
     L.sort((a, b) => b.k - a.k); return L[Math.random() < .8 ? 0 : Math.min(1, L.length - 1)] || null;
   }

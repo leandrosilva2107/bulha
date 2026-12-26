@@ -1,10 +1,8 @@
-// Rebuçados: o que se apanha na partida para ficar mais forte. Cada um dá sempre a mesma força e a mesma vida, contadas sobre os valores base, e quem cai larga os que tinha.
+// Rebuçados: o que se apanha na partida para ficar mais forte. Cada um dá sempre a mesma força e a mesma vida, contadas sobre os valores base, e quem cai larga metade dos que tinha (a outra metade perde-se).
 // Máquinas: encostadas a paredes e móveis. Têm 1 rebuçado, que só sai à pancada (`golpes`, seja de quem for); `cada` segundos depois de sair, há outro
 const DOCES = { forca: .05, vida: .05, golpes: 3, cada: 30, raio: 28, cai: 62 };
-const MAQUINAS = { mercado: [[1244, 1972], [5276, 4412], [2452, 4524], [3588, 364], [4836, 2188], [3124, 2692], [732, 4404], [4196, 3524], [1732, 3236], [2492, 820], [2556, 1924], [3988, 4452], [5084, 3548], [1684, 4068], [3396, 1764], [988, 3444], [1868, 2508], [4044, 2844], [1516, 4780], [2412, 3156], [4916, 2900], [1884, 1852], [2980, 4204], [4852, 4796]] };
-// cor do círculo debaixo dos pés, a partir de quantos rebuçados
-const CIRCULO = [[0, '#ffffff'], [1, '#7fdcc0'], [3, '#5cc4f2'], [5, '#5b86f5'], [8, '#9a68f0'], [10, '#e45fd0'], [15, '#ff4f78'], [20, '#ffb300'], [30, '#ff7326'], [40, '#e8213f']];
-const corDoces = n => CIRCULO.findLast(c => n >= c[0])[1];
+// uma por zona: talho, vinhos, roupa, padaria, fruta, bebidas, jardim, praça, mercearia, armazém, peixaria, caixas, brinquedos
+const MAQUINAS = { mercado: [[4044, 2844], [4916, 2900], [5276, 4412], [988, 3444], [1868, 2508], [4196, 3524], [1516, 4780], [2980, 4204], [1684, 4068], [2492, 820], [908, 2298], [3458, 5336], [4280, 4966]] };
 const forcaDoces = p => 1 + DOCES.forca * (p.doces || 0);
 function ganhaDoces(p, n) { p.doces = (p.doces || 0) + n; const a = p.max; p.max = p.base * (1 + DOCES.vida * p.doces); p.hp += p.max - a; } // a barra cresce e a vida ganha entra logo
 // a máquina é uma peça do mapa como as outras: tapa tiros e caminhos
@@ -19,8 +17,8 @@ function bateMaquina(g, q) {
   if (++q.levou < DOCES.golpes) return g.ev.push({ k: 'maquina', x: q.x, y: q.y, n: q.levou });
   q.levou = 0; q.cheia = false; q.t = 0; g.doces.push({ x: q.x + rnd(-12, 12), y: q.y + DOCES.cai, x0: q.x, y0: q.y + 24, n: 1, t: 0 }); g.ev.push({ k: 'maquina', x: q.x, y: q.y, n: DOCES.golpes });
 }
-function largaDoces(g, v) { // quem cai larga tudo à sua volta; se forem muitos, cada um vale por vários
-  const n = v.doces || 0; v.doces = 0; if (v.base) v.max = v.base; if (!n || !g.doces) return; const L = Math.min(n, 12), a0 = rnd(0, 6.3);
+function largaDoces(g, v) { // quem cai larga metade à sua volta, arredondada para cima; se forem muitos, cada um vale por vários
+  const n = Math.ceil((v.doces || 0) / 2); v.doces = 0; if (v.base) v.max = v.base; if (!n || !g.doces) return; const L = Math.min(n, 12), a0 = rnd(0, 6.3);
   for (let i = 0; i < L; i++) { let x = v.x, y = v.y; for (let k = 0; k < 6; k++) { const a = a0 + i / L * 6.283 + k * .5, d = rnd(38, 60 + L * 5) * (1 - k * .13), X = v.x + Math.cos(a) * d, Y = v.y + Math.sin(a) * d; if (cabe(g, X, Y, 14) && segClear(soMapa(g.m), v.x, v.y, X, Y)) { x = X; y = Y; break; } } g.doces.push({ x, y, x0: v.x, y0: v.y, n: (n / L | 0) + (i < n % L ? 1 : 0), t: 0 }); }
 }
 function doces(g, dt) {
@@ -66,8 +64,8 @@ const Doces = (() => {
       const p = 1 + Math.sin(t * 3 + d.x) * .08; tmp.rotation.set(0, 0, 0); tmp.position.set(x, 2.3, z); tmp.scale.setScalar(36 * p * e); tmp.updateMatrix(); L.halo.setMatrixAt(n, tmp.matrix); tmp.quaternion.copy(cam.quaternion); tmp.position.set(x, b - 10, z - 8); tmp.scale.setScalar(66 * p * e); tmp.updateMatrix(); L.aura.setMatrixAt(n, tmp.matrix); n++; }
     for (const q of ['doce', 'linha', 'halo', 'aura']) { L[q].count = n; L[q].instanceMatrix.needsUpdate = true; }
   }
-  // círculo suave debaixo de cada um: a cor diz quantos rebuçados tem
+  // círculo suave debaixo de cada um: branco o teu, vermelho os outros. Quantos rebuçados tem vê-se por cima do nome
   function circulo(sc, r) { const q = new T.Group(), m = (g, op) => { const a = new T.Mesh(g.rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: op, depthWrite: false })); a.renderOrder = 1; q.add(a); return a; }; q.d = m(new T.CircleGeometry(r, 48), .16); q.a = m(new T.RingGeometry(r - 1.8, r + .8, 56), .4); q.cor = col.set('#fff').clone(); q.n = 0; q.position.y = 2; sc.add(q); return q; }
-  function pinta(q, p, dt) { const n = p.doces || 0; q.position.x = p.x; q.position.z = p.y; q.cor.lerp(col.set(corDoces(n)), 1 - Math.exp(-6 * dt)); for (const [m, a, b] of [[q.d, .16, .26], [q.a, .4, .62]]) { m.material.color.copy(q.cor); m.material.opacity = n ? b : a; } q.scale.setScalar(1 + Math.max(0, p.apanhou || 0) * .5); }
+  function pinta(q, p, dt, eu) { q.position.x = p.x; q.position.z = p.y; q.cor.lerp(col.set(eu ? '#ffffff' : '#ff4a4a'), 1 - Math.exp(-6 * dt)); for (const [m, a, b] of [[q.d, .16, .26], [q.a, .4, .62]]) { m.material.color.copy(q.cor); m.material.opacity = eu ? a : b; } q.scale.setScalar(1 + Math.max(0, p.apanhou || 0) * .5); }
   return { cria, desenha, circulo, pinta };
 })();

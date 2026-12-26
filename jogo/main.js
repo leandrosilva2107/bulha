@@ -271,10 +271,8 @@ function events() {
     else if (e.k === 'bounty') { say('Derrubaste o líder', `+${CFG.bonusLider} medalhas`); tone(660, 1320, .3, 'triangle', .14); }
     else if (e.k === 'zona') { say('A loja está a fechar', 'Apagam-se as luzes: foge para a zona clara', 2.6); tone(880, 660, .25, 'sine', .12); tone(660, 520, .35, 'sine', .12, .28); }
     else if (e.k === 'lider' && e.v) feed(e.v === g.me ? 'És o líder: todos te veem no mapa' : `${e.v.name} é o líder`, e.v === g.me);
-    else if (e.k === 'safe') { say('Nova safe', `Fecha em ${e.n} segundos`, 1.9); tone(660, 880, .18, 'sine', .09); }
-    else if (e.k === 'safeFecha') { say('A safe está a fechar', '', 1.7); tone(880, 660, .22, 'sine', .1); tone(660, 520, .3, 'sine', .1, .24); }
-    else if (e.k === 'drop') { say(`Drop ${e.d.onde}`, '', 2.4); tone(700, 1050, .12, 'triangle', .1); tone(1050, 1400, .14, 'sine', .08, .11); }
-    else if (e.k === 'dropSai' && s) { burst(e.x, e.y, 14, ['#ffc21f', '#fff4e6', '#ff8a1f'], 260, 120); tone(260, 780, .22, 'triangle', .12); }
+    else if (e.k === 'drop') { say(`Drop ${e.d.onde}`, `Dentro de ${DROP.avisa} segundos`, 3); tone(700, 1050, .12, 'triangle', .1); tone(1050, 1400, .14, 'sine', .08, .11); }
+    else if (e.k === 'dropSai') { say(`Item ${e.d.onde}`, 'Já apareceu', 2.6); tone(1050, 1400, .12, 'sine', .08); if (s) burst(e.x, e.y, 14, ['#ffc21f', '#fff4e6', '#ff8a1f'], 260, 120); tone(260, 780, .22, 'triangle', .12); }
     else if (e.k === 'especial') { if (e.p === g.me) { say(...ESPECIAIS[e.it], 2.2); tone(520, 1040, .14, 'triangle', .12); tone(1040, 1560, .16, 'sine', .09, .12); } if (s) burst(e.x, e.y, 14, ['#ffc21f', '#fff', '#ff8a1f'], 240, 90); }
     else if (e.k === 'queima') { if (e.p === g.me) { Golpes.texto(e.x, e.y, 150, '-' + e.n, '#c9a2ff'); tone(210, 120, .14, 'sawtooth', .07); shake = Math.max(shake, .1); } }
     else if (e.k === 'levanta1') { if (e.p === g.me) say('Revive', 'Estás de volta', 1.8); if (s) { burst(e.x, e.y, 22, ['#ffd34d', '#fff', '#7fdcc0'], 320, 140); tone(330, 990, .35, 'triangle', .13); } }
@@ -329,8 +327,13 @@ const SUMO = { maca: ['#e8213f', '#fff3d6', '#ff6b7c'], laranja: ['#ff8420', '#f
 let semT = 0; // a barra pisca quando falta stamina
 // Barras por cima das personagens. Finas e quase sem contorno: a vida, um rasto claro do que se acabou de perder e, só na tua, o número e a stamina colada por baixo (um traço por ataque)
 const FUNDO = 'rgba(43,18,51,.78)', faixaR = (x, y, w, h, f) => { if (w <= 0) return; X.fillStyle = f; X.beginPath(); X.roundRect(x, y, w, h, Math.min(h, w) / 2); X.fill(); };
-const nomeP = (s, x, y, f, lado = 'center') => { X.font = '700 10.5px Barlow, sans-serif'; X.textAlign = lado; X.lineJoin = 'round'; X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.strokeText(s, x, y); X.fillStyle = f; X.fillText(s, x, y); };
+const nomeP = (s, x, y, f, lado = 'center', px = 10.5) => { X.font = `${px > 11 ? 900 : 700} ${px}px Barlow, sans-serif`; X.textAlign = lado; X.lineJoin = 'round'; X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.strokeText(s, x, y); X.fillStyle = f; X.fillText(s, x, y); };
 const vidaN = (s, x, y) => { X.font = '900 10.5px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 2; X.strokeStyle = 'rgba(43,18,51,.85)'; X.strokeText(s, x, y); X.fillStyle = '#fff'; X.fillText(s, x, y); };
+// nome e, ao lado, quantos rebuçados tem
+const nomeDoces = (p, x, y, f) => {
+  const n = p.doces || 0; if (!n) return nomeP(p.name, x, y, f); X.font = '700 10.5px Barlow, sans-serif'; const a = X.measureText(p.name).width, x0 = x - (a + 20 + String(n).length * 7.2) / 2, c = x0 + a + 10.5, h = y - 3.7; nomeP(p.name, x0, y, f, 'left');
+  X.save(); X.translate(c, h); X.rotate(-.5); X.scale(1.12, 1.12); X.lineJoin = 'round'; X.beginPath(); for (const s of [-1, 1]) { X.moveTo(s * 2.6, 0); X.lineTo(s * 6.6, -3); X.lineTo(s * 6.6, 3); X.closePath(); } X.moveTo(3.7, 0); X.arc(0, 0, 3.7, 0, 7); X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.stroke(); X.fillStyle = '#ff5f8c'; X.fill(); X.beginPath(); X.arc(-1, -1.1, 1.1, 0, 7); X.fillStyle = '#fff'; X.fill(); X.restore(); nomeP(n, c + 8.5, y + .5, '#fff', 'left', 13);
+};
 function bars(p) {
   const [x, y0] = Cena.ecra(p.x, p.y, (p.poca && p.poca.fase !== 'desce' ? 84 : p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : (p.base || p.max) > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
   if (p.rasto == null || p.rasto < p.hp) p.rasto = p.hp; if (p.hpAntes > p.hp) p.rastoT = now + .35; p.hpAntes = p.hp; if (p.rasto > p.hp && now > (p.rastoT || 0)) p.rasto = Math.max(p.hp, p.rasto - p.max * Math.min(.1, now - (p.barT ?? now)) * 1.1); p.barT = now;
@@ -341,7 +344,7 @@ function bars(p) {
   if (p.manha === 'capacete' && p.cap <= 0) { X.save(); X.translate(x - w / 2 - 9, y + h / 2 + 1.5); X.scale(.7, .7); const X0 = 0, Y0 = 0; X.beginPath(); X.arc(X0, Y0, 6.5, Math.PI, 0); X.lineTo(X0 + 9, Y0 + 1.5); X.lineTo(X0 - 9, Y0 + 1.5); X.closePath(); X.fillStyle = '#ffd21f'; X.fill(); O(2.5); X.restore(); } // capacete pronto a aguentar um golpe
   if (p.manha === 'casca' && p.casca > .04) { X.save(); X.translate(x - w / 2 - 9, y + h / 2 + 1.5); X.scale(.7, .7); const X0 = 0, Y0 = 0, k = p.casca; P(`M${X0} ${Y0 - 9}L${X0 + 7.5} ${Y0 - 6}L${X0 + 6} ${Y0 + 4}L${X0} ${Y0 + 9}L${X0 - 6} ${Y0 + 4}L${X0 - 7.5} ${Y0 - 6}Z`, '#4a2b56', 2.5); X.save(); X.beginPath(); X.rect(X0 - 9, Y0 + 9 - 18 * k, 18, 18 * k); X.clip(); P(`M${X0} ${Y0 - 7}L${X0 + 5.5} ${Y0 - 5}L${X0 + 4.5} ${Y0 + 3}L${X0} ${Y0 + 7}L${X0 - 4.5} ${Y0 + 3}L${X0 - 5.5} ${Y0 - 5}Z`, k >= 1 ? '#e0a86c' : '#9a6a48', 0); X.restore(); X.restore(); } // casca a formar-se
   if (p.charge >= 1) E(x + w / 2 + 6.5, y + h / 2, 3.2, 3.2, '#ffd21f', 1.4);
-  if (me) { nomeP(p.name, x, y - (p.extra > 0 ? 10 : 7.8), '#ffe36b'); vidaN(Math.ceil(p.hp), x, y + h * .5); } /* o número assenta na barra, metade dentro e metade por cima */ else nomeP(p.name, x, y - (p.extra > 0 ? 7 : 3.5), '#fff');
+  if (me) { nomeDoces(p, x, y - (p.extra > 0 ? 10 : 7.8), '#ffe36b'); vidaN(Math.ceil(p.hp), x, y + h * .5); } /* o número assenta na barra, metade dentro e metade por cima */ else nomeDoces(p, x, y - (p.extra > 0 ? 7 : 3.5), '#fff');
 }
 function controls() { if (mouse.on) { C = X; return superBtn(btn(), g.me); } /* com rato só se vê o super, para se saber quando está pronto */ botoes(); const b = btn(); C = X;
   for (const [q, d] of [[b.a, atkP], [b.s, supP]]) if (desiste(d)) { const r = q.r * .2; X.beginPath(); X.arc(q.x, q.y, q.r * Botoes.BOLA * .94, 0, 7); X.fillStyle = 'rgba(58,34,70,.6)'; X.fill(); X.lineCap = 'round'; X.lineWidth = 4; X.strokeStyle = '#fff'; X.beginPath(); X.moveTo(q.x - r, q.y - r); X.lineTo(q.x + r, q.y + r); X.moveTo(q.x + r, q.y - r); X.lineTo(q.x - r, q.y + r); X.stroke(); } // a desistir: o botão mostra um X
