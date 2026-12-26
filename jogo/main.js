@@ -331,10 +331,14 @@ let semT = 0; // a barra pisca quando falta stamina
 const FUNDO = 'rgba(43,18,51,.78)', faixaR = (x, y, w, h, f) => { if (w <= 0) return; X.fillStyle = f; X.beginPath(); X.roundRect(x, y, w, h, Math.min(h, w) / 2); X.fill(); };
 const nomeP = (s, x, y, f, lado = 'center', px = 10.5) => { X.font = `${px > 11 ? 900 : 700} ${px}px Barlow, sans-serif`; X.textAlign = lado; X.lineJoin = 'round'; X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.strokeText(s, x, y); X.fillStyle = f; X.fillText(s, x, y); };
 const vidaN = (s, x, y) => { X.font = '900 10.5px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 2; X.strokeStyle = 'rgba(43,18,51,.85)'; X.strokeText(s, x, y); X.fillStyle = '#fff'; X.fillText(s, x, y); };
-// nome e, ao lado, quantos rebuçados tem
+// quantos rebuçados tem: por cima do nome, o rebuçado que cai no chão, mas liso, e o número na mesma cor
+const ROSA = '#ff6f9c', rebucado2D = (x, y, k) => {
+  X.save(); X.translate(x, y); X.rotate(-.42); X.scale(k, k); X.lineJoin = 'round'; const papel = () => { X.beginPath(); for (const s of [-1, 1]) { X.moveTo(s * 3.4, 0); X.lineTo(s * 8.6, -3.9); X.quadraticCurveTo(s * 7.5, 0, s * 8.6, 3.9); X.closePath(); } }, bola = () => { X.beginPath(); X.arc(0, 0, 4.7, 0, 7); };
+  X.lineWidth = 2.2; X.strokeStyle = 'rgba(43,18,51,.6)'; papel(); X.stroke(); bola(); X.stroke(); papel(); X.fillStyle = '#ffa9c4'; X.fill(); bola(); X.fillStyle = ROSA; X.fill();
+  X.save(); X.clip(); X.strokeStyle = '#fff'; X.lineWidth = 1.7; for (const d of [-3, 1.1]) { X.beginPath(); X.moveTo(d - .6, -5.5); X.quadraticCurveTo(d + 2.8, 0, d - .6, 5.5); X.stroke(); } X.restore(); X.restore();
+};
 const nomeDoces = (p, x, y, f) => {
-  const n = p.doces || 0; if (!n) return nomeP(p.name, x, y, f); X.font = '700 10.5px Barlow, sans-serif'; const a = X.measureText(p.name).width, x0 = x - (a + 20 + String(n).length * 7.2) / 2, c = x0 + a + 10.5, h = y - 3.7; nomeP(p.name, x0, y, f, 'left');
-  X.save(); X.translate(c, h); X.rotate(-.5); X.scale(1.12, 1.12); X.lineJoin = 'round'; X.beginPath(); for (const s of [-1, 1]) { X.moveTo(s * 2.6, 0); X.lineTo(s * 6.6, -3); X.lineTo(s * 6.6, 3); X.closePath(); } X.moveTo(3.7, 0); X.arc(0, 0, 3.7, 0, 7); X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.stroke(); X.fillStyle = '#ff5f8c'; X.fill(); X.beginPath(); X.arc(-1, -1.1, 1.1, 0, 7); X.fillStyle = '#fff'; X.fill(); X.restore(); nomeP(n, c + 8.5, y + .5, '#fff', 'left', 13);
+  nomeP(p.name, x, y, f); const n = p.doces || 0; if (!n) return; X.font = '900 13px Barlow, sans-serif'; const a = X.measureText(n).width, x0 = x - (a + 17.5) / 2, h = y - 10.8; rebucado2D(x0 + 7.2, h - 4.5, .86); nomeP(n, x0 + 17.5, h, ROSA, 'left', 13);
 };
 function bars(p) {
   const [xe, ye] = Cena.ecra(p.x, p.y, (p.poca && p.poca.fase !== 'desce' ? 84 : p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), x = Math.round(xe * dpr) / dpr, y0 = Math.round(ye * dpr) / dpr, /* em pontos certos do ecrã, para as letras não ficarem esborratadas */ me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : (p.base || p.max) > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
