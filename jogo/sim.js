@@ -264,14 +264,17 @@ function launch(c, a, f, by) { c.vx += Math.cos(a) * f; c.vy += Math.sin(a) * f;
 
 // Martelada: salto (SALTO segundos), bate aos BATE, a racha corre pelo chão e só magoa na bola do fim
 const SALTO = .8, BATE = .4, RACHA = 950;
+// O salto avança mesmo para a mira (PULA unidades, menos se o alvo estiver perto), entre IMPULSO e BATE. Antes trava para dar balanço, e ao bater fica com os pés assentes; devolve quanto manda quem joga
+const PULA = 46, IMPULSO = .13;
+function passoSalto(p) { const T = SALTO - p.salto; return T < IMPULSO ? .3 : T < BATE ? .25 : T < .54 ? .06 : Math.min(1, .06 + (T - .54) / .14); }
 function chega(m, x, y, a, d) { return hyp(clamp(x + Math.cos(a) * d, 20, m.w - 20) - x, clamp(y + Math.sin(a) * d, 20, m.h - 20) - y); } // passa por baixo de tudo, só não sai do mapa
 const raioBola = (c, k) => c.bola[0] + (c.bola[1] - c.bola[0]) * clamp(k, 0, 1);
 const forcaBola = (c, k) => Math.round(c.golpe[0] + (c.golpe[1] - c.golpe[0]) * clamp(k, 0, 1));
 function martelo(g, p, a, d, k) {
   if (p.stam < 1) { if (p.me) g.ev.push({ k: 'vazio', p }); return false; }
-  p.stam = 0; p.aim = a; p.cd = p.c.cad * (p.boost > 0 ? .8 : 1); p.atk = p.salto = SALTO; p.box = 0; p.calm = Math.min(p.calm, 1.5); p.golpe = { a, d: clamp(d, 80, p.c.alcance), r: raioBola(p.c, k), dano: forcaBola(p.c, k), k: clamp(k, 0, 1) }; g.ev.push({ k: 'atk', p }); return true;
+  p.stam = 0; p.aim = a; p.cd = p.c.cad * (p.boost > 0 ? .8 : 1); p.atk = p.salto = SALTO; p.box = 0; p.calm = Math.min(p.calm, 1.5); p.golpe = { a, d: clamp(d, 80, p.c.alcance), r: raioBola(p.c, k), dano: forcaBola(p.c, k), k: clamp(k, 0, 1) }; { const q = p.golpe, D = chega(g.m, p.x, p.y, a, q.d); q.x = p.x + Math.cos(a) * D; q.y = p.y + Math.sin(a) * D; q.v = Math.min(PULA, Math.max(0, D - 66)) / (BATE - IMPULSO); } /* a bola sai onde se apontou, mesmo que o salto o leve para a frente */ g.ev.push({ k: 'atk', p }); return true;
 }
-function bate(g, p) { const { a, d, r, dano } = p.golpe; p.golpe = null; const D = chega(g.m, p.x, p.y, a, d); g.fendas.push({ x: p.x, y: p.y, a, d: D, r, dano, t: 0, t0: Math.max(0, D - 40) / RACHA, by: p, sem: Math.random() * 1000 | 0 }); g.ev.push({ k: 'bate', x: p.x + Math.cos(a) * 45, y: p.y + Math.sin(a) * 45, p }); }
+function bate(g, p) { const { x: X, y: Y, r, dano } = p.golpe, a = Math.atan2(Y - p.y, X - p.x), D = hyp(X - p.x, Y - p.y); p.golpe = null; p.aim = a; g.fendas.push({ x: p.x, y: p.y, a, d: D, r, dano, t: 0, t0: Math.max(0, D - 40) / RACHA, by: p, sem: Math.random() * 1000 | 0 }); g.ev.push({ k: 'bate', x: p.x + Math.cos(a) * 45, y: p.y + Math.sin(a) * 45, p }); }
 function levanta(g, f) {
   f.fez = true; const x = f.x + Math.cos(f.a) * f.d, y = f.y + Math.sin(f.a) * f.d; g.ev.push({ k: 'levanta', x, y, r: f.r, by: f.by });
   const perto = (o, r) => hyp(o.x - x, o.y - y) < f.r + r; // vai por baixo do chão: as paredes não tapam
@@ -491,8 +494,8 @@ function step(g, dt, inp) {
     if (p.manha === 'faro' && p.fera > 0 && (mx || my)) { const o = presa(g, p); if (o && o.hp < o.max * .5) { const dx = o.x - p.x, dy = o.y - p.y; if (mx * dx + my * dy > .5 * hyp(dx, dy) * hyp(mx, my)) sp *= p.c.manhas.faro.mais; } }
     if (p.morde > .2) sp *= .3; // está agarrado a morder
     const fixo = p.dentro >= 0; if (fixo) { dentroDele(g, p, mx, my, dt); mx = my = 0; } if (p.preso > 0 || fixo) { sp = 0; p.vx = p.vy = 0; }
-    if (p.box > 0) sp *= .75; if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
-    { const k = 1 - Math.exp(-(wet ? 2.2 : 13) * dt); p.vx += (mx * sp - p.vx) * k; p.vy += (my * sp - p.vy) * k; }
+    if (p.box > 0) sp *= .75; if (p.salto > 0) sp *= passoSalto(p); else if (p.golpe || p.sup > .35) sp *= .3; else if (p.segura > .15) sp *= .8;
+    { const T = p.salto > 0 ? SALTO - p.salto : -1, no = p.golpe && T >= IMPULSO && !fixo && !(p.preso > 0), v = no ? p.golpe.v : 0, k = 1 - Math.exp(-(T >= IMPULSO && T < .54 ? 34 : T >= 0 ? 20 : wet ? 2.2 : 13) * dt); if (no && !p.golpe.foi) { p.golpe.foi = true; g.ev.push({ k: 'impulso', x: p.x, y: p.y, p }); } p.vx += (mx * sp + (v ? Math.cos(p.golpe.a) * v : 0) - p.vx) * k; p.vy += (my * sp + (v ? Math.sin(p.golpe.a) * v : 0) - p.vy) * k; }
     if (p.morde > .2) p.aim = p.mordeA;
     const sx = p.x, sy = p.y; if (p.pulinho) { saltinho(g, p, dt); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; } if (p.pulo) { const q = p.pulo, k = Math.min(1, (q.t += dt) / CFG.fera.voa); p.x = q.x0 + (q.x1 - q.x0) * k; p.y = q.y0 + (q.y1 - q.y0) * k; p.vx = p.vy = 0; p.aim = q.a; p.moved = 0; if (k >= 1) dentada(g, p); if (!inZone(g.zone, p.x, p.y)) hit(g, p, (6 + g.stage * 4) * dt, null, 0, 0, 'zona'); continue; } p.x += p.vx * dt; p.y += p.vy * dt;
     if (mx || my) { p.rumo = Math.atan2(my, mx); p.walk += dt * sp / 26; if (p.atk <= 0 && !(p.sup > .35)) p.aim = Math.atan2(my, mx); }

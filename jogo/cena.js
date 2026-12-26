@@ -34,7 +34,7 @@ const Cena = (() => {
     carr = m.zona && g.carts.length ? lote(Zona.carro(), 4, Zona.MATS, null) : lote(G3.carrinho(), 14); cx = lote(G3.caixote(), 26); emp = lote(G3.empilhador(), 2, MAT, LINHA); caixas = lote(G3.cartao(), 20, MAT, LINHA); itens = Object.fromEntries(['sandes', 'bebida', 'cartao'].map(q => [q, lote(G3[q](), 30)])); tiros = { bola: lote(G3.bola(), 20), maca: lote(G3.maca(), 40), laranja: lote(G3.laranja(), 40), pera: lote(G3.pera(), 40) }; Vinhas.cria(sc, lote); torrV = lote(G3.torrao(), 120); terra = [0, 1, 2, 3].map(() => { const a = plano(new THREE.CircleGeometry(1, 44), '#4a2a1c', .16), b = new THREE.Mesh(new THREE.RingGeometry(.955, 1, 64), new THREE.MeshBasicMaterial({ color: '#8fc233', transparent: true })); a.add(b); a.anel = b; a.position.y = 1.6; a.visible = false; sc.add(a); return a; });
     fen = { pico: lote(G3.pico(TM), 110, MAT, LINHAF), pedra: lote(G3.pedra(TM), 220, MAT, LINHAF) }; const mf = zonar(new THREE.MeshBasicMaterial({ color: ['#2a2542', '#472619', '#4a2610'][TM], side: THREE.DoubleSide })); for (const [k, geo, n] of [['risco', new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), 420], ['buraco', new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), 12]]) { const i = new THREE.InstancedMesh(geo, mf, n); i.count = 0; i.frustumCulled = false; sc.add(i); fen[k] = [i]; }
     tijolos = lote(G3.tijolo(), 900, novoMat(), LINHAF); tijolos[0].setColorAt(0, col.set('#fff')); plantas = [0, 1, 2, 3].map(() => { const q = new THREE.Group(), p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), zonar(new THREE.MeshBasicMaterial({ map: planta() }))); p.position.y = 2.6; p.renderOrder = 1; q.add(p); for (let i = 0; i < 2; i++) { const r = new Obra().add(cil(8, 8, 78, 14), '#3f73e8', 0, 8, 0, { r: [1.5708, 0, 0], ao: .15 }).malha(MAT, LINHAF); q.add(r); } q.visible = false; sc.add(q); return q; });
-    criaRasgos();
+    criaRasgos(); criaRastos();
      part = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshToonMaterial({ gradientMap: grad }), 280); part.setColorAt(0, col.set('#fff')); part.frustumCulled = false; part.count = 0; sc.add(part);
     anel = plano(new THREE.RingGeometry(31, 37, 32), '#ffd21f', 1); anel.position.y = 2; anel.renderOrder = 2; sc.add(anel); Mira.cria(sc);
     // círculo vermelho e suave por baixo de cada adversário
@@ -60,7 +60,7 @@ const Cena = (() => {
     poe(carr, g.carts, (c, T) => { T.position.set(c.x, 0, c.y); T.rotation.y = -c.a; }); poe(cx, g.crates, (c, T) => { const k = c.shake > 0 ? Math.sin(c.shake * 90) : 0; T.position.set(c.x + k * 4, 0, c.y); T.rotation.y = ((c.x * 7 + c.y) % 10 - 5) * .05; T.scale.set(1 + k * .06, 1 - k * .1, 1 + k * .06); });
     poe(emp, g.trucks, (c, T) => { T.position.set(c.x, 0, c.y); T.rotation.y = c.d > 0 ? 0 : Math.PI; }); for (const k in itens) poe(itens[k], g.items, (i, T) => { if (i.k !== k) return false; const s = Math.min(1, i.t * 4) * (k === 'cartao' ? .62 : 1.2); T.position.set(i.x, 9 + Math.sin(t * 4 + i.x) * 5, i.y); T.rotation.y = t * 1.8; T.scale.set(s, s, s); });
     for (const k in tiros) poe(tiros[k], g.shots, (s, T) => { if (s.k !== k) return false; if (s.lado) { const q = Math.max(0, 1 - s.t / .16), l = q * q, e = 1.1 + .35 * Math.min(1, s.t * 8); T.position.set(s.x + s.ox * l, 36 + 18 * q, s.y + s.oy * l); T.rotation.set(0, -Math.atan2(s.vy, s.vx), -s.t * 15); T.scale.setScalar(e); return; } /* a fruta sai do ramo e acerta-se logo com a linha */ T.position.set(s.x, 34, s.y); T.rotation.set(.4, -Math.atan2(s.vy, s.vx) + s.rot, 0); });
-    if (m.zona) Zona.desenha(g, dt); fendas(); raizame(t); murar(dt); rasgos(me.alive ? o.salto : null, o.now, dt);
+    if (m.zona) Zona.desenha(g, dt); fendas(); raizame(t); murar(dt); rastos(t); rasgos(me.alive ? o.salto : null, o.now, dt);
     { const L = g.ps.filter(p => p.kind === 'lobo' && p.alive && p.fera > 0 && p.sup > 0); luas.forEach((q, i) => { const p = L[i]; q.visible = !!p; if (!p) return; const k = 1 - p.sup / CFG.fera.vira, sv = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, e = sv(k / .5); q.quaternion.copy(cam.quaternion); const ld = q.ld = k < .05 || !q.ld ? (Math.cos(p.aim) < -.1 ? -1 : 1) : q.ld, w = .15 + 1.0 * e; q.position.set(p.x + ld * (24 + 78 * Math.cos(1.45 - w)), 60 + 150 * Math.sin(w), p.y - 70); q.scale.setScalar(66 + 6 * e); q.material.uniforms.g.value = -.5 + k * .5; q.material.uniforms.o.value = sv(k / .26) * sv((1 - k) / .24); }); } // lua cheia atrás do lobo enquanto se transforma
     poe([part], o.parts, (p, T, n) => { T.position.set(p.x, Math.max(3, p.h), p.y); const s = p.r * Math.min(1, p.t * 3.5); T.scale.set(s, s, s); T.rotation.set(p.t * 9, p.t * 7, 0); part.setColorAt(n, col.set(p.c)); }); part.instanceColor.needsUpdate = true;
     aros.forEach((q, i) => { if (!q) return; const p = g.ps[i]; q.visible = p.alive && atual[i].visible; if (q.visible) { q.position.x = p.x; q.position.z = p.y; } });
@@ -118,6 +118,24 @@ const Cena = (() => {
     pontos = Array.from({ length: 9 }, () => { const q = new THREE.Group(); [[1.5, INK], [1, '#ffffff']].forEach(([r, c], i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(5 * r, 16), mat(c)); m.material.depthTest = false; m.renderOrder = 7 + i; m.position.z = i * .1; q.add(m); }); q.visible = false; sc.add(q); return q; });
     // Faro: sinal suave no chão, por baixo da presa, quando ela aparece no ecrã
     cheiro = sh('void main() { float r = length(p), o = smoothstep(1., .15, r) * s; gl_FragColor = vec4(mix(c, vec3(1., .75, .3), smoothstep(.6, 0., r)), o); if (o < .01) discard; }', 1, 1, 2)[0]; cheiro.material.depthTest = true; cheiro.material.uniforms.c.value.set('#ff3a12');
+  }
+  // Rasto do martelo: uma fita clara que segue a cabeça do martelo na descida e se desfaz em pouco mais de um décimo de segundo
+  let fitas = []; const NF = 40, DURA = .15;
+  function criaRastos() {
+    fitas = Array.from({ length: 4 }, () => { const G = new THREE.BufferGeometry(), ix = []; G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NF * 6), 3)); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NF * 8), 4)); for (let i = 0; i < NF - 1; i++) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } G.setIndex(ix); const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.visible = false; m.renderOrder = 5; sc.add(m); return m; });
+  }
+  function rastos(t) {
+    let n = 0; const pt = new THREE.Vector3();
+    g.ps.forEach((p, i) => {
+      const b = atual[i]; if (p.kind !== 'obras') return; const F = b.fita ||= [], T = p.salto > 0 ? SALTO - p.salto : -1;
+      if (!p.alive || !b.visible) { F.length = 0; return; } if (T > .24 && T < BATE + .05) { const M = b.O.martelo; b.updateMatrixWorld(true); F.push([t, ...pt.set(-3, 41, 0).applyMatrix4(M.matrixWorld).toArray(), ...pt.set(-3, 24, 0).applyMatrix4(M.matrixWorld).toArray()]); }
+      while (F.length && t - F[0][0] > DURA) F.shift(); if (F.length < 2 || n >= fitas.length) return;
+      const m = fitas[n++], P = m.geometry.attributes.position, C = m.geometry.attributes.color, U = F.length - 1; m.visible = true;
+      for (let j = 0; j < NF; j++) { const x = j / (NF - 1) * U, k = Math.min(U - 1, x | 0), f = x - k, A = F[Math.max(0, k - 1)], B = F[k], D = F[k + 1], E = F[Math.min(U, k + 2)], cr = c => .5 * (2 * B[c] + (D[c] - A[c]) * f + (2 * A[c] - 5 * B[c] + 4 * D[c] - E[c]) * f * f + (3 * B[c] - A[c] - 3 * D[c] + E[c]) * f * f * f), v = Math.max(0, 1 - (t - B[0] - (D[0] - B[0]) * f) / DURA), y = c => Math.max(2, cr(c)), w = 1 - v;
+        const a = [cr(1), y(2), cr(3)], z = [cr(4), y(5), cr(6)]; P.setXYZ(j * 2, ...a); P.setXYZ(j * 2 + 1, ...z.map((q, i) => q + (a[i] - q) * w * .8)); C.setXYZW(j * 2, 1, 1, 1, .92 * v ** 1.4); C.setXYZW(j * 2 + 1, 1, .95, .85, .16 * v); }
+      P.needsUpdate = C.needsUpdate = true;
+    });
+    for (; n < fitas.length; n++) fitas[n].visible = false;
   }
   function rasgos(sal, now, dtr) {
     const me = g.me;

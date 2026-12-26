@@ -205,6 +205,7 @@ function readInput() {
 
 /* ---------- acontecimentos ---------- */
 const onScr = o => Math.abs(o.x - cam.x) < W / Z / 2 + 80 && Math.abs(o.y - cam.y) < Hh / Z / 2 + 260;
+function poeira(x, y, a, n, sp) { if (parts.length > 260) return; for (let i = 0; i < n; i++) { const q = a + (Math.random() - .5) * .5, v = sp * (.7 + Math.random() * .5); parts.push({ x, y, h: 7, vx: Math.cos(q) * v, vy: Math.sin(q) * v, vh: 70 + Math.random() * 30, t: .3 + Math.random() * .16, r: 5 + Math.random() * 4, c: i % 2 ? '#fff' : '#eadfd2' }); } } // pó baixo que se abre pelo chão
 function burst(x, y, n, cols, sp = 240, up = 0) { if (parts.length > 260) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = sp * (.3 + Math.random() * .7); parts.push({ x, y, h: 38, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vh: 90 + up + Math.random() * sp * .8, t: .4 + Math.random() * .4, r: 4 + Math.random() * 6, c: cols[i % cols.length] }); } }
 function events() {
   for (const e of g.ev) {
@@ -217,7 +218,8 @@ function events() {
     else if (e.k === 'pulo' && s) { const v = e.p === g.me ? 1 : .35; hiss(.22, 1300, .16 * v); tone(140, 260, .2, 'sawtooth', .07 * v); }
     else if (e.k === 'dentada' && s) { const v = e.p === g.me ? 1 : .35; for (let i = 0; i < 3; i++) hiss(.1 + i * .03, 3300 - i * 700, .12 * v); tone(120, 50, .16, 'triangle', .26 * v); hiss(.1, 900, .2 * v); tone(70, 32, .3, 'sine', .3 * v); if (v === 1) shake = Math.max(shake, .1); }
     else if (e.k === 'vazio') { semT = now + .3; tone(180, 120, .1, 'square', .05); }
-    else if (e.k === 'bate' && s) { const v = e.p === g.me ? 1 : .35; tone(120, 45, .16, 'triangle', .28 * v); hiss(.1, 700, .2 * v); burst(e.x, e.y, 6, ['#fff', '#d9c2ad'], 170); if (v === 1) shake = Math.max(shake, .1); }
+    else if (e.k === 'impulso' && s) { for (const l of [-1, 1]) poeira(e.x, e.y, e.p.aim + Math.PI + l * .5, 2, 60); }
+    else if (e.k === 'bate' && s) { const v = e.p === g.me ? 1 : .35; tone(120, 45, .16, 'triangle', .28 * v); hiss(.1, 700, .2 * v); for (let i = 0; i < 8; i++) poeira(e.x, e.y, i * .785 + .3, 1, 125); if (v === 1) shake = Math.max(shake, .1); }
     else if (e.k === 'levanta' && s) { const v = e.by === g.me ? 1 : .35; tone(85, 38, .3, 'sawtooth', .13 * v); hiss(.28, 380, .3 * v); burst(e.x, e.y, 14, g.treino ? ['#e9b56f', '#8d5426', '#fff'] : ['#a59dc8', '#7d749e', '#fff'], 300, 120); if (v === 1) shake = Math.max(shake, .2); }
     else if (e.k === 'cura' && s) { if (e.v === g.me) { Golpes.texto(e.x, e.y, 178, '+' + e.n, '#7be35a'); tone(620, 880, .12, 'sine', .06); } burst(e.x, e.y, e.v === g.me ? 7 : 3, ['#6ed04f', '#dcffd2'], 110, 70); }
     else if (e.k === 'toing' && s) { Golpes.texto(e.x, e.y, 178, 'TOING!', '#fff'); tone(1500, 900, .35, 'sine', .16); tone(2250, 1400, .3, 'triangle', .07); burst(e.x, e.y, 6, ['#ffd21f', '#fff'], 200, 90); }
@@ -292,7 +294,7 @@ const FUNDO = 'rgba(43,18,51,.78)', faixaR = (x, y, w, h, f) => { if (w <= 0) re
 const nomeP = (s, x, y, f, lado = 'center') => { X.font = '700 10.5px Barlow, sans-serif'; X.textAlign = lado; X.lineJoin = 'round'; X.lineWidth = 1.8; X.strokeStyle = 'rgba(43,18,51,.7)'; X.strokeText(s, x, y); X.fillStyle = f; X.fillText(s, x, y); };
 const vidaN = (s, x, y) => { X.font = '900 10.5px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 2; X.strokeStyle = 'rgba(43,18,51,.85)'; X.strokeText(s, x, y); X.fillStyle = '#fff'; X.fillText(s, x, y); };
 function bars(p) {
-  const [x, y0] = Cena.ecra(p.x, p.y, (p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 34 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : p.max > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
+  const [x, y0] = Cena.ecra(p.x, p.y, (p.box > 0 ? 78 : p.c.alt || (p.c.recarga ? 138 : 120)) + (p.pulo ? alto(p.pulo.t / CFG.fera.voa) * 98 : p.pulinho ? Math.sin(Math.min(1, p.pulinho.t / p.pulinho.dur) * Math.PI) * 66 : p.salto > 0 ? 40 * Math.sin(Math.PI * Math.max(0, Math.min(1, (SALTO - p.salto - .13) / .26))) : 0)), me = p === g.me, st = me && p.c.recarga, y = y0 - (st ? 8 : 4), w = me ? 46 : p.max > 1000 ? 110 : p.max < 100 ? 30 : 42, h = me ? 5.5 : 5, x1 = x - w / 2, f = Math.max(0, Math.min(1, p.hp / p.max)); C = X;
   if (p.rasto == null || p.rasto < p.hp) p.rasto = p.hp; if (p.hpAntes > p.hp) p.rastoT = now + .35; p.hpAntes = p.hp; if (p.rasto > p.hp && now > (p.rastoT || 0)) p.rasto = Math.max(p.hp, p.rasto - p.max * Math.min(.1, now - (p.barT ?? now)) * 1.1); p.barT = now;
   X.fillStyle = FUNDO; X.beginPath(); X.roundRect(x1 - .9, y - .9, w + 1.8, h + 1.8 + (st ? 4.4 : 0), 3.4); X.fill();
   X.save(); X.beginPath(); X.roundRect(x1, y, w, h, 2.6); X.clip(); X.fillStyle = me ? '#c9ffe8' : '#ffd9d2'; X.fillRect(x1, y, w * p.rasto / p.max, h); X.fillStyle = me ? '#1fc592' : '#f0463a'; X.fillRect(x1, y, w * f, h); X.fillStyle = 'rgba(255,255,255,.22)'; X.fillRect(x1, y, w * f, h * .42); X.restore();
