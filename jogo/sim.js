@@ -17,8 +17,8 @@ const CFG = {
       ataque: 'Fruta do ramo: atira uma peça, longe e a direito. Tem três: maçã, laranja e pera. Cada uma volta a nascer no ramo', super: 'Raízes: saem do chão onde apontas, mesmo atrás de paredes, e prendem quem lá está por pouco tempo. Tiram um pouco de vida', fraco: 'Por decidir', nec: 170,
       manhas: { casca: { nome: 'Casca grossa', txt: 'Parada durante 3 segundos, ganha uma casca. O golpe seguinte tira-lhe só um quarto da vida que devia tirar', preco: 200, espera: 3, tapa: .75 } } },
     // manha e ponto fraco: por decidir com o Jorge. elastico: dois ataques com a mesma barra. A segurar e apontar, o traço cresce até `alcance` (em `carga` segundos) e o braço estica; ao tocar, puxa-o até lá. dano: de perto e no máximo de longe. Um toque: escudada
-    sombra: { nome: 'Yipsilon', papel: 'Puxa-se até ti', vida: 220, vel: 214, dano: 26, alcance: 430, cad: .42, raio: 24, alt: 176, elastico: true, longe: [22, 54], minimo: 130, escudada: 26, empurra: 1070, carga: .85, gasta: .5, recarga: 2.8, nec: 165,
-      ataque: 'Braço elástico: segura e aponta, e o traço cresce. O braço estica, agarra e puxa-te até lá. De mais longe, dói mais. Um só toque: junta os braços num escudo e empurra quem está à frente', super: 'A Gosma: derrete e anda pelo chão mais depressa, por baixo de tudo, sem que ninguém lhe acerte. Quando o tempo acaba levanta-se com o escudo em meia bola, que empurra e magoa quem estiver em cima', fraco: 'Por decidir' },
+    sombra: { nome: 'Yipsilon', papel: 'Puxa-se até ti', vida: 220, vel: 214, dano: 26, alcance: 430, cad: .42, raio: 24, alt: 176, elastico: true, longe: [22, 54], minimo: 130, escudada: 26, empurra: 1070, carga: .85, gasta: 1, toque: { precisa: .1, gasta: .25 }, falha: .5, recarga: 2.8, nec: 165,
+      ataque: 'Braço elástico: segura e aponta, e o traço cresce. O braço estica, agarra e puxa-te até lá. De mais longe, dói mais, e gasta a barra toda. Um só toque, com um bocadinho de barra: junta os braços num escudo e empurra quem está à frente', super: 'A Gosma: derrete e anda pelo chão mais depressa, por baixo de tudo, sem que ninguém lhe acerte. Quando o tempo acaba levanta-se com o escudo em meia bola, que empurra e magoa quem estiver em cima', fraco: 'Por decidir' },
   },
   // bonecos do treino, pela ordem da cor
   alvos: [{ vida: 200, raio: 26, vel: 90, alt: 112 }, { vida: 5000, raio: 50, vel: 60, alt: 205 }, { vida: 200, raio: 26, vel: 130, alt: 122 }, { vida: 200, raio: 26, vel: 90, alt: 125, alcance: 430, cad: 1.3 }, { vida: 75, raio: 17, vel: 90, alt: 76 }].map(a => ({ nec: Infinity, dano: 0, cad: 1, alcance: 0, ...a })),
@@ -31,7 +31,7 @@ const CFG = {
   // super da árvore: nasce = segundos de aviso; prende = quanto tempo segura; livre = depois disso não pode ser preso logo outra vez
   raizes: { alcance: 420, raio: 88, nasce: .55, prende: 1.7, dano: 20, livre: 1.5 },
   // super do Elástico: segundos a derreter, tempo máximo debaixo do chão, quantas vezes mais depressa do que a andar, distância a que apanha alguém, aviso antes de sair, tamanho da saída, dano e força com que atira para o lado
-  poca: { derrete: .75, dura: 3.6, mais: 1.6, avisa: .28, raio: 74, dano: 44, atira: 640, tonto: .42, sai: 1.05 },
+  poca: { derrete: .75, dura: 3.6, mais: 1.6, avisa: .28, raio: 104, dano: 44, atira: 780, tonto: .42, sai: 1.05 },
   supers: 3, // quantos supers se podem guardar
   parede: { larg: 243, maior: 378, grossa: 30, vida: 220, dura: 8, sobe: .5, dano: 15, estilhaco: [150, 32] },
   fase1: { medalhas: [10, 8, 6, 4, 0, -1, -2, -3, -4, -5], passam: 4, espera: 22, pausa: 9, fecho: 8 },
@@ -352,9 +352,10 @@ const ESTICA = 1350, ENCOLHE = 1700, ESCUDO = .52, LANCA = .42, EMPURRA = .15, C
 const DOMO = Array.from({ length: 13 }, (_, i) => { const t = i / 12 * Math.PI; return [14 + Math.sin(t) * 92, -Math.cos(t) * 92]; }); // a meia-lua do 2.º desenho do Jorge, em [para a frente, para o lado]
 const comprido = (c, k) => c.minimo + (c.alcance - c.minimo) * clamp(k, 0, 1);
 function elastico(g, p, a, d) {
-  if (p.braco || p.escudo > 0) return false; if (p.stam < p.c.gasta - .001) { if (p.me) g.ev.push({ k: 'vazio', p }); return false; }
-  p.stam = Math.max(0, p.stam - p.c.gasta); p.aim = a; p.box = 0; p.calm = Math.min(p.calm, 1.5); p.cd = p.c.cad * (p.boost > 0 ? .8 : 1);
-  if (d < 115) { p.escudo = p.atk = ESCUDO; p.bateu = false; g.ev.push({ k: 'escudo', p }); return true; }
+  // uma só barra: esticar precisa dela cheia e gasta-a toda quando agarra (se falhar fica com metade); o escudo basta-lhe um bocadinho
+  if (p.braco || p.escudo > 0) return false; const curto = d < 115, T = p.c.toque; if (p.stam < (curto ? T.precisa : p.c.gasta) - .001) { if (p.me) g.ev.push({ k: 'vazio', p }); return false; }
+  p.stam = Math.max(0, p.stam - (curto ? T.gasta : p.c.falha)); p.aim = a; p.box = 0; p.calm = Math.min(p.calm, 1.5); p.cd = p.c.cad * (p.boost > 0 ? .8 : 1);
+  if (curto) { p.escudo = p.atk = ESCUDO; p.bateu = false; g.ev.push({ k: 'escudo', p }); return true; }
   p.lado = 1; p.braco = { a, max: Math.min(d, p.c.alcance), d: 22, fase: 'vai', t: 0, L: p.lado }; p.atk = .12; g.ev.push({ k: 'estica', p }); return true;
 }
 function escudada(g, p) {
@@ -369,7 +370,7 @@ function bracos(g, p, dt) { // devolve true enquanto o corpo vai a ser puxado
   if (b.fase === 'volta') { b.d -= ENCOLHE * dt; if (b.d < 34) { p.braco = null; p.atk = 0; } return false; }
   if (b.fase === 'vai') {
     const x0 = p.x + C * b.d, y0 = p.y + S * b.d; b.d = Math.min(b.max, b.d + ESTICA * dt); const x = p.x + C * b.d, y = p.y + S * b.d, perto = (o, r) => { const t = clamp(((o.x - x0) * C + (o.y - y0) * S), 0, b.d); return hyp(o.x - x0 - C * Math.min(t, ESTICA * dt), o.y - y0 - S * Math.min(t, ESTICA * dt)) < r; };
-    const agarra = (q, o) => { b.fase = 'puxa'; b.t = 0; b.d0 = b.d; b.q = q; b.o = o || null; b.mal = 0; b.sai = p.dentro >= 0; if (b.sai) { liberta(p); p.jaSaiu = SALTINHO.espera; } g.ev.push({ k: 'agarra', p, x, y, vivo: !!o }); };
+    const agarra = (q, o) => { b.fase = 'puxa'; p.stam = 0; b.t = 0; b.d0 = b.d; b.q = q; b.o = o || null; b.mal = 0; b.sai = p.dentro >= 0; if (b.sai) { liberta(p); p.jaSaiu = SALTINHO.espera; } g.ev.push({ k: 'agarra', p, x, y, vivo: !!o }); };
     const o = g.ps.find(o => o !== p && o.alive && !o.pulo && !o.pulinho && !o.poca && perto(o, o.r + 13)); if (o) { agarra('ps', o); return true; }
     const c = g.crates.find(c => perto(c, 34)) || g.carts.find(c => perto(c, 34)); if (c) { agarra(g.crates.includes(c) ? 'crate' : 'cart', c); return true; }
     const w = g.paredes.find(w => w.dura && corta(w, x0, y0, x, y, 4)); if (w) hitParede(g, w, p.c.longe[0]); const e = m.saltos?.find(q => !q.partido && p.dentro !== q.k && cortaPoli(q, x0, y0, x, y, 4)); if (e) golpeia(g, e, p, p.c.longe[0]);
@@ -550,7 +551,7 @@ function step(g, dt, inp) {
       mx = inp.mx; my = inp.my; const l = hyp(mx, my); if (l > 1) { mx /= l; my /= l; }
       if (inp.fire && p.cd <= 0) { let a = inp.aim; if (a == null) { const o = autoAim(g, p, p.c.alcance * 1.1); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; } attack(g, p, a); }
       if (inp.bate && p.c.recarga) { // largou o botão: a = null quer dizer que escolhe sozinho
-        const b = inp.bate; b.t = (b.t || 0) + dt; if (p.cd <= 0 && (p.stam >= (p.c.gasta || 1) || b.t > .4)) { let { a, d, k } = b; const toque = a == null; if (toque) [a, d] = miraAuto(g, p); if (p.c.elastico) d = toque ? 0 : comprido(p.c, k); attack(g, p, a, d, k); inp.bate = null; } else if (b.t > .45) inp.bate = null;
+        const b = inp.bate; b.t = (b.t || 0) + dt; if (p.cd <= 0 && (p.stam >= (p.c.toque && b.a == null ? p.c.toque.precisa : p.c.gasta || 1) || b.t > .4)) { let { a, d, k } = b; const toque = a == null; if (toque) [a, d] = miraAuto(g, p); if (p.c.elastico) d = toque ? 0 : comprido(p.c, k); attack(g, p, a, d, k); inp.bate = null; } else if (b.t > .45) inp.bate = null;
       }
       if (inp.super) { let a = inp.superAim, d = inp.superDist; if (a == null && p.kind === 'obras') { const o = autoAim(g, p, 520); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; d = 220; } else if (a == null) { const o = autoAim(g, p, 520); a = o ? Math.atan2(o.y - p.y, o.x - p.x) : p.aim; d = o ? hyp(o.x - p.x, o.y - p.y) : 330; } superAtk(g, p, a, d); inp.super = false; }
     }
@@ -667,13 +668,13 @@ function think(g, p, dt) {
   if (A.alvo && !t) { const q = A.alvo, dx = q.x - p.x, dy = q.y - p.y, d = hyp(dx, dy); if (d < 130) { A.alvoT += dt; if (!q.partido && !q.quem) { mx = dx / d; my = dy / d; } if (A.alvoT > 1.5 || q.partido || q.quem) A.alvo = null; } } // está ao pé do arbusto que escolheu: salta lá para dentro
   const err = (1 - p.sk) * .3 + .05;
   if (t && t.alive) {
-    const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy) || 1, nx = dx / d, ny = dy / d, want = { obras: 200, lobo: p.fera > 0 ? 150 : 105, arvore: 330, sombra: p.stam > .5 ? 250 : 120 }[p.kind];
+    const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy) || 1, nx = dx / d, ny = dy / d, want = { obras: 200, lobo: p.fera > 0 ? 150 : 105, arvore: 330, sombra: p.stam > .98 ? 250 : 105 }[p.kind];
     if (A.flee && !A.has) { mx = -nx + -ny * A.side * .6; my = -ny + nx * A.side * .6; }
     else if (!A.has) { const f = clamp((d - want) / 70, -1, 1); mx = nx * f - ny * A.side * .75; my = ny * f + nx * A.side * .75; }
     if (A.seen > .55 - p.sk * .35 && segClear(m, p.x, p.y, t.x, t.y)) {
       const lead = p.c.fera ? CFG.fera.voa : p.c.garras ? RASGA : p.c.bola ? BATE + d / RACHA : p.c.elastico ? d / ESTICA : d / (p.c.bala || 700), a = Math.atan2(dy + t.vy * lead * p.sk, dx + t.vx * lead * p.sk) + (Math.random() + Math.random() - 1) * err;
       if (p.charge >= 1 && d < { obras: 340, lobo: 200, arvore: 380, sombra: 430 }[p.kind] && Math.random() < dt * 2) superAtk(g, p, a, d);
-      if (p.cd <= 0 && d - t.r < C.alcance * .95 && Math.random() < dt * (4 + p.sk * 8) && !(p.c.recarga && p.stam < (p.c.gasta || 1))) attack(g, p, a, p.c.elastico && d > 105 ? d + 50 : d * rnd(.92, 1.08), rnd(.1, 1));
+      if (p.cd <= 0 && d - t.r < C.alcance * .95 && Math.random() < dt * (4 + p.sk * 8) && !(p.c.recarga && p.stam < (p.c.toque && d <= 105 ? p.c.toque.precisa : p.c.gasta || 1))) attack(g, p, a, p.c.elastico && d > 105 ? d + 50 : d * rnd(.92, 1.08), rnd(.1, 1));
     }
   } else if (A.crate && !A.crate.gone) { const c = A.crate, d = hyp(c.x - p.x, c.y - p.y); if (d < Math.min(C.alcance, 230) && segClear(m, p.x, p.y, c.x, c.y)) { if (d < 100) mx = my = 0; if (p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x), d); } }
   if ((mx || my) && p.moved < 25) { A.stuck = (A.stuck || 0) + dt; if (A.stuck > .5) { A.stuck = -.4; A.side *= -1; const c = g.paredes.find(w => w.dura && w.by !== p && longeDe(w, p.x, p.y) < 70) || g.crates.find(c => hyp(c.x - p.x, c.y - p.y) < 70); if (c && p.cd <= 0) attack(g, p, Math.atan2(c.y - p.y, c.x - p.x)); } } else if (A.stuck > 0) A.stuck = 0;

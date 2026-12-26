@@ -97,14 +97,18 @@ def perna(p):
     q=rp(p); s=smin(ell(q,(0,5.6,7.5),(12.6,9.4,17)),ell(q,(0,6,-3),(12.2,8.6,10.5)),4); d=smin(d,s,4.5); return smax(d,.3-Y(p),1.2)
 def sola(p): q=rp(p); return smax(perna(p)-.5,np.abs(Y(p)-1.9)-1.8,.6)
 # escudo do segundo ataque: os braços juntam-se e a massa preta abre-se em cúpula. Só se vê quando o osso cresce
-ES=[(-9,34),(0,34),(15,32),(28,27),(37,16),(41,1),(39,-13),(32,-24),(24,-22),(18,-31),(11,-28),(4.5,-37),(0,-36),(-9,-36)]
-def esc0(p): q=p-A((0,88,0)); return ell(q,(0,0,-30),(43,54,43))
-def escudo(p): q=p-A((0,88,0)); e=esc0(p); return smax(smax(np.abs(e)-2.3,poly(np.abs(X(q)),Y(q),ES)+1.5,3.),-Z(q)-22,1.)
-def escB(p): q=p-A((0,88,0)); e=esc0(p); return smax(np.abs(e)-3.3,smax(np.abs(poly(np.abs(X(q)),Y(q),ES)+2.4)-1.7,-Z(q)-22,1.),1.4)
+# metade certa de uma esfera, oca por trás, com um rebordo redondo; por fora leva a estrela rachada e a gema em relevo
+RE,CE=38,A((0,88,-24))
+def esc0(p): q=p-CE; return np.sqrt((q*q).sum(-1))-RE
+def escudo(p): return smax(np.abs(esc0(p))-2.6,-Z(p-CE)-1.,1.2)
+def escB(p): q=p-CE; r=np.sqrt(X(q)**2+Y(q)**2); return np.sqrt((r-RE)**2+(Z(q)+.5)**2)-4.1
+def plano(p): # a esfera aberta num plano, para desenhar a estrela sem se deformar para os lados
+    q=p-CE; r=np.sqrt(X(q)**2+Y(q)**2)+1e-6; t=np.arctan2(r,Z(q))*RE*.72; return np.stack([X(q)/r*t,Y(q)/r*t,Z(q)],-1)
 def escV(p):
-    q=p-A((0,88,0)); d=seg(q,[(0,9),(0,24)],.9)
-    for a in ([(5,2),(15,8),(21,18)],[(-5,2),(-15,9),(-20,19)],[(5,-3),(14,-6),(24,-4)],[(-5,-3),(-13,-7),(-23,-4)],[(1,-9),(-1,-17),(2,-26)]): d=np.minimum(d,seg(q,a,.95))
-    d=np.minimum(d,(np.abs(X(q))/5.6+np.abs(Y(q))/8.6-1)*4); return np.maximum(np.maximum(np.abs(esc0(p)-2.4)-.5,d),-Z(q))
+    q=plano(p); d=seg(q,[(0,9),(1.5,20),(-1,33)],1.)
+    for a in ([(5,2),(15,8),(21,18),(30,21)],[(-5,2),(-15,9),(-20,19),(-29,23)],[(5,-3),(14,-6),(24,-4),(34,-9)],[(-5,-3),(-13,-7),(-23,-4),(-34,-8)],[(1,-9),(-1,-17),(2,-26),(-1,-35)]): d=np.minimum(d,seg(q,a,1.05))
+    return np.maximum(np.maximum(np.abs(esc0(p)-2.6)-.6,d),-Z(q))
+def escG(p): q=plano(p); return smax((np.abs(X(q))/6.4+np.abs(Y(q))/9.8-1)*4.6,np.abs(esc0(p)-2.6)-2.6+.22*np.abs(X(q))+.12*np.abs(Y(q)),.4)
 # pele
 def pTr(p):
     t=ss(73,90,Y(p)); return W(p,anca=1-t+1e-6,peito=t)
@@ -131,7 +135,7 @@ E.PARTES.clear(); E.PARTES.update({
  'tronco':pt(tron,lambda p:mix(np.tile(hx(BASE),(len(p),1)),hx(CLARO),ss(103,107,Y(p))*.55),pTr,1700,.7,g=.3),'aroG':pt(aro,'#c21330','peito',110,.5,l=0),'gema':pt(gema,cGema,'gema',60,.4,l=.4,g=1),'racha':pt(racha,'#d81a3a','peito',420,.3,l=0),
  'gola':pt(gola,cC(99,111),'peito',620,.6,g=.25),'bicos':pt(bicos,cC(102,113),'peito',220,.6,g=.25),'lenco':pt(lenco,cC(97,107),'peito',300,.7,g=.25),
  'fita':pt(fita,lambda p:mix(np.tile(hx(BASE),(len(p),1)),hx(CLARO),ss(100,113,Y(p))*.6),pFi,420,.55,g=.25),
- 'escudo':pt(escudo,lambda p:mix(np.tile(hx(FUNDO),(len(p),1)),hx(BASE),ss(60,118,Y(p))),'escudo',620,.8,g=.45),'escB':pt(escB,CLARO,'escudo',520,.7,g=.45,l=.6),'escV':pt(escV,'#ff2440','escudo',420,.5,l=0),
+ 'escudo':pt(escudo,lambda p:mix(np.tile(hx(FUNDO),(len(p),1)),hx(BASE),ss(60,118,Y(p))),'escudo',900,.8,g=.55),'escB':pt(escB,CLARO,'escudo',560,.7,g=.5,l=.6),'escV':pt(escV,'#ff2440','escudo',620,.5,l=0),'escG':pt(escG,'#ff3850','escudo',120,.45,l=.4,g=1),
  'braco':pt(bracoM,cBr,pBr,1950,.6,m=1,g=.35),
  'perna':pt(perna,cPe,pPe,1350,.75,m=1,g=.35),'sola':pt(sola,'#171022','peE',160,.6,m=1,l=0),
 })
@@ -142,5 +146,5 @@ for n,P in E.PARTES.items():
     if n in ('perna','sola'): continue
     k,o=(CK,CO) if n in ('cabeca','mascara','fendas','orbita','olho','risca') else (1,SOBE)
     g=P['f']; P['f']=(lambda g,k,o:lambda p:g((p-A((0,o,0)))/k)*k)(g,k,o); P['cor']=mv(P['cor'],k,o); P['skin']=mv(P['skin'],k,o)
-E.SEMAO=('escudo','escB','escV','fendas','orbita','olho','risca','racha','aroG','gema','sola')
+E.SEMAO=('escudo','escB','escV','escG','fendas','orbita','olho','risca','racha','aroG','gema','sola')
 if __name__=='__main__': E.grava('sombra.js','ESC_SOMBRA','gema','gema','da personagem de braços elásticos (gerada por fontes/sombra-esculpe.py)')

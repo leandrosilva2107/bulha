@@ -274,8 +274,8 @@ const Figura = (() => {
   }
   // braços elásticos: corpo mole e esguio. Parado respira e ondula; corre inclinado, a passo largo, com as mãos enormes atrasadas em relação ao corpo
   // q.braco = { a, d, fase, L, t } enquanto o braço estica; q.escudo e q.chega vão de 0 a 1
-  function direito(O) { for (const l of ['D', 'E']) for (const n of ['braco', 'bm', 'ante', 'am', 'mao']) { const o = O[n + l]; o.position.copy(o.p0); o.scale.set(1, 1, 1); if (n[1] === 'm') o.quaternion.identity(); } }
-  const LARGA = 3, CRUZA = 25, ABRE = 1.3;
+  function direito(O) { for (const l of ['D', 'E']) for (const n of ['braco', 'bm', 'ante', 'am', 'mao']) { const o = O[n + l]; o.position.copy(o.p0); o.scale.setScalar(n === 'mao' ? MAO : 1); if (n[1] === 'm') o.quaternion.identity(); } }
+  const MAO = .74, LARGA = 3, CRUZA = 25, ABRE = 1.3;
   function animaSombra(b, q, dt) {
     const O = b.O, t = q.t, dm = Math.min(dt, 1), ST = .37, chega0 = q.mv && q.dir !== undefined ? Math.abs(Math.sin(q.a - q.dir)) : 0, LD = b.deLado = (b.deLado ?? 0) + (chega0 - (b.deLado ?? 0)) * (1 - Math.exp(-10 * dm)), TR = b.paraTras = (b.paraTras ?? 0) + ((q.mv && q.dir !== undefined ? Math.max(0, -Math.cos(q.a - q.dir)) : 0) - (b.paraTras ?? 0)) * (1 - Math.exp(-10 * dm)), K = 1.42 * (1 + .3 * LD + .22 * TR), fa = b.fa = (b.fa ?? q.walk * K) + Math.max(0, Math.min(1, q.walk - (b.wa ?? q.walk))) * K, // a andar de lado os passos são mais curtos, para as pernas não se cruzarem
       s = Math.sin(fa), chega = (v, x, r) => v + (x - v) * (1 - Math.exp(-r * dm)), rumo = q.mv && q.dir !== undefined ? Math.atan2(Math.sin(q.a - q.dir), Math.cos(q.a - q.dir)) : 0, cr = Math.cos(rumo), sr = Math.sin(rumo); direito(O);
@@ -296,7 +296,7 @@ const Figura = (() => {
     let apoio = Q, chaoM; {
       const STm = .22, c = ((cic - .45) % 1 + 1) % 1, Zm = STm * Math.PI * 32.9 / K, v = -2 * Zm * (1 - STm) / STm; let z, y = 0, sol = 0; if (c < STm) { const m = c / STm; z = Zm - 2 * Zm * m; sol = m; } else { const m = (c - STm) / (1 - STm), m2 = m * m, m3 = m2 * m; z = -Zm * (2 * m3 - 3 * m2 + 1) + v * .45 * (m3 - 2 * m2 + m) + Zm * (3 * m2 - 2 * m3) + v * .45 * (m3 - m2); y = Math.sin(Math.PI * m) ** 1.1 * 24; sol = m < .5 ? 1 : 1 - S((m - .5) / .45); }
       const e = S(sol) * R; const as = c < STm ? Math.sin(Math.PI * c / STm) : 0; // punho fechado: bate com os nós dos dedos, o pulso cede um pouco com o peso, e ao levantar recolhe junto ao corpo antes de se atirar outra vez para a frente
-      chaoM = [[Lc * (25 - y * .16 * R) + sr * z * R, 24 + (y + e * 3 - as * 1.6) * R, 27 + cr * z * R], [Lc * -.06, -1, (.1 - e * .75 + y * .016 * (1 - sol)) * R + .08], [Lc * .18, .1, 1], [Lc, .15, -.6]];
+      chaoM = [[Lc * (25 - y * .16 * R) + sr * z * R, 24 * MAO + (y + e * 3 - as * 1.6) * R, 27 + cr * z * R], [Lc * -.06, -1, (.1 - e * .75 + y * .016 * (1 - sol)) * R + .08], [Lc * .18, .1, 1], [Lc, .15, -.6]];
     }
     const dobraM = { '-1': .16 + .07 * Math.sin(t * 1.3) + Q * -.06, 1: .2 + .07 * Math.sin(t * 1.3 + 1.4) + Q * .16 };
     // passada larga: o pé assente recua à velocidade do corpo; no ar o joelho sobe e o pé pesado passa para a frente
@@ -378,7 +378,7 @@ const Figura = (() => {
     const alt = br.fase === 'puxa' ? 66 : 62, k = S((D - 24) / 46), cm = Math.cos(th), sm = Math.sin(th); w2.set(sm * D, alt, cm * D).applyMatrix4(mi); w2.lerpVectors(w1, w2, k).sub(B.position); const T = w2.length(); if (T < 43) return;
     q2.setFromRotationMatrix(mm); const w0 = S((T - 42) / 12); bX.copy(w2).normalize().multiplyScalar(L); bY.set(0, 1, 0).transformDirection(mi); bY.addScaledVector(bX, -bY.dot(bX)).normalize(); bZ.crossVectors(bX, bY); mm.makeBasis(bX, bY, bZ); q1.setFromRotationMatrix(mm); B.quaternion.slerp(q1, w0); A.quaternion.slerp(qI.identity(), w0);
     const f = Math.max(.56, 1 / Math.sqrt(T / 42)), onda = br.fase === 'vai' ? Math.min(15, T * .05) : br.fase === 'puxa' ? 12 * Math.exp(-br.t * 16) : Math.min(26, T * .08), fs = br.t * (br.fase === 'volta' ? 27 : 34), g = 1 + .12 * w0;
-    bm.position.x = am.position.x = L * T * .25; A.position.set(L * T * .5, 0, 0); H.position.set(L * T * .5, 0, 0); bm.scale.set(1, f, f); am.scale.set(1, f, f); H.scale.set(g, g, g); H.quaternion.slerp(qI.identity(), w0);
+    bm.position.x = am.position.x = L * T * .25; A.position.set(L * T * .5, 0, 0); H.position.set(L * T * .5, 0, 0); bm.scale.set(1, f, f); am.scale.set(1, f, f); H.scale.setScalar(g * MAO * 1.1); H.quaternion.slerp(qI.identity(), w0);
     const U = b.mat.fio, V = U.uSp.value; V.set(L, w0, onda, fs); U.uSf.value = f; B.updateMatrix(); mm.multiplyMatrices(mP2, B.matrix); U.uS0.value.setFromMatrixPosition(mm); U.uS1.value.set(L * T, 0, 0).applyMatrix4(mm); U.uSY.value.setFromMatrixColumn(mm, 1).normalize(); U.uSZ.value.setFromMatrixColumn(mm, 2).normalize();
   }
   const mP2 = new THREE.Matrix4();

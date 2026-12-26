@@ -9,7 +9,7 @@ const Gosma = (() => {
       float nv = max(0., dot(n, e)), esg = pow(1. - nv, 2.4); vec3 l = normalize(vec3(-.42, .8, .42)), r = reflect(-e, n);
       vec3 c = mix(vec3(.008, .004, .017), vec3(.026, .015, .052), smoothstep(-.1, 1., dot(n, l))); c += vec3(.1, .06, .2) * esg;
       float b = max(0., dot(r, l)); c += vec3(.62, .52, .9) * (smoothstep(.93, .985, b) * .5 + pow(b, 9.) * .05); c += vec3(.05, .035, .11) * smoothstep(.35, .7, ru(g * 1.7 + d * 2.)) * .5; c *= .42;
-      vec2 q = vW.xz - uC.xz; q = vec2(q.x * -uF.y + q.y * uF.x, dot(q, uF)); q.x = abs(q.x); vec2 o = q - vec2(15., 33.); o = vec2(o.x * .93 - o.y * .36, o.x * .36 + o.y * .93); float olho = length(o / vec2(11., 3.6 * max(.02, uO)));
+      vec2 q = vW.xz - uC.xz; q = vec2(q.x * -uF.y + q.y * uF.x, dot(q, uF)); q.x = abs(q.x); vec2 o = (q - vec2(20., 50.)) * .8; o = vec2(o.x * .93 - o.y * .36, o.x * .36 + o.y * .93); float olho = length(o / vec2(11., 3.6 * max(.02, uO)));
       c += vec3(1., .035, .06) * (smoothstep(1.05, .75, olho) * 1.1 + exp(-olho * 1.3) * .22) * step(.03, uO) * smoothstep(0., .3, uO);
       // meia bola: a mesma estrela vermelha rachada do escudo, com a gema em cima
       float a = vQ.y, p = vQ.x, z = a * 6. / 6.28318 + (ru(vec2(p * 9., floor(a * .955 + .5) * 3.)) - .5) * .5 * smoothstep(.1, .5, p), raio = abs(fract(z) - .5) * 2., larg = .085 / (.35 + p * 2.4) * smoothstep(.86, .1, p) * 1.5;
@@ -42,7 +42,7 @@ const Gosma = (() => {
     const A = o.G.attributes.position.array, fx = Math.cos(e.a), fz = Math.sin(e.a), gx = fx * 16, gz = fz * 16, H = 9 * Math.min(1, cresce * 1.6), treme = e.incha * Math.sin(t * 38) * 1.4;
     for (let i = 0; i <= PN * PA; i++) {
       const m = i ? (i - 1) % PA : 0, p = i ? (((i - 1) / PA | 0) + 1) / PN : 0, a = m / PA * T2, c = Math.cos(a), s = Math.sin(a), n = o.nos[m], f = c * vx + s * vy; let x = (n[0] - e.x) * p, z = (n[1] - e.y) * p, y = p === 1 ? 0 : H * Math.sqrt(1 - p ** 7) + (1 - p * p) * (1.1 * Math.sin(p * 9 - t * 5) + .8 * Math.sin(a * 2 + t * 2.4) * p) + l * 9 * Math.max(0, f) * Math.exp(-(((p - .72) / .24) ** 2)) + (e.incha * 20 + treme) * (1 - p * p) ** 1.5;
-      if (k > 0) { const q = p * Math.PI / 2, rr = R * 1.04 * Math.sin(q) * (1 + .03 * Math.sin(a * 6 + 1) * p), kk = Math.min(1, k); x += (c * rr - x) * kk; z += (s * rr - z) * kk; y = y * (1 - kk) + R * .98 * Math.cos(q) * k; if (p === 1) y = 0; }
+      if (k > 0) { const q = p * Math.PI / 2, rr = R * 1.04 * Math.sin(q) * (1 + .03 * Math.sin(a * 6 + 1) * p), kk = Math.min(1, k); x += (c * rr - x) * kk; z += (s * rr - z) * kk; y = y * (1 - kk) + R * .9 * Math.cos(q) * k; if (p === 1) y = 0; }
       if (chupa > 0) { // é sugada para a gema: a orla descola do chão em línguas, umas antes das outras, e o topo cai-lhe em cima
         const lg = .5 + .3 * Math.sin(a * 5 + 1.3) + .2 * Math.sin(a * 11), at = .34 * p + .2 * lg * p, h = S((chupa - at) / (1 - .56)), v = h * h * (1.4 - .4 * h); const gira = 1.1 * h * (1 - h) * p, C = Math.cos(gira), Z = Math.sin(gira), X0 = x * C - z * Z, Z0 = x * Z + z * C; x = X0 + (gx - X0) * v; z = Z0 + (gz - Z0) * v; y += (56 - y) * h; }
       A[i * 3] = x; A[i * 3 + 1] = y; A[i * 3 + 2] = z;
