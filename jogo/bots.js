@@ -1,7 +1,7 @@
 // Bots do supermercado: decidem como quem joga. Primeiro juntam doces, rondam, param a olhar, medem forças antes de lutar, recuam enquanto a barra enche,
 // desviam-se do que veem vir, fogem quando estão mal e escondem-se para recuperar. Só sabem o que caberia no ecrã deles.
 const Bots = (() => {
-  const VE = [480, 300], DIST = { obras: 215, lobo: 100, arvore: 330, sombra: 235 }, forcaDe = p => p.hp * forcaDoces(p);
+  const VE = [480, 300], DIST = { obras: 215, lobo: 100, arvore: 330, sombra: 235 }, forcaDe = p => (p.hp + (p.extra || 0)) * forcaDoces(p) * (p.abuso > 0 ? DROP.abuso.forca : 1);
   const cabeca = () => ({ ousadia: rnd(.15, 1), reage: rnd(.22, .5), viu: new Map(), pensa: rnd(0, .4), obj: null, objT: 0, dir: [0, 0], para: rnd(0, 1.2), olha: 0, lado: pick([-1, 1]), ladoT: 0, modo: 'ronda', lembra: null, foge: 0, repara: new Map(), foi: [] });
   const noEcra = (p, o) => Math.abs(o.x - p.x) < VE[0] && Math.abs(o.y - p.y) < VE[1];
   const vista = (g, p, o) => o.alive && !o.poca && noEcra(p, o) && visible(g, p, o) && segClear(soMapa(g.m), p.x, p.y, o.x, o.y);
