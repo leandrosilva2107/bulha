@@ -1,4 +1,4 @@
-// Botões do ataque, do super e de andar: vidro transparente com aro branco (escolha do Jorge, 26/12/2026). Cada peça é pintada uma vez e guardada; por quadro só se copia
+// Botões do ataque, do super e de andar: uma bola pequena dentro de um círculo maior e mais transparente, de onde se puxa (pedido do Jorge, 26/12/2026). O aspeto é vidro, nosso. Cada peça é pintada uma vez e guardada; por quadro só se copia
 const Botoes = (() => {
   const guarda = new Map(), DOIS = Math.PI * 2;
   function peca(X, chave, x, y, m, faz) { // m = metade do lado
@@ -8,16 +8,16 @@ const Botoes = (() => {
   }
   const lin = (q, y0, y1, ...c) => { const g = q.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => g.addColorStop(i / (c.length - 1), v)); return g; };
   const disco = (q, y, r, f) => { q.beginPath(); q.arc(0, y, r, 0, DOIS); q.fillStyle = f; q.fill(); };
-  const ROXO = a => `rgba(84,56,112,${a})`, DENTRO = .94;
+  const ROXO = a => `rgba(84,56,112,${a})`, DENTRO = .94, BOLA = .62; // BOLA = tamanho da bola face ao círculo
   // disco de vidro: vê-se o mapa por trás, um tom de cor por dentro e um aro branco fino. O número é a força do aro (mais fraco enquanto a barra enche)
   function vidro(X, { x, y, r }, tipo, aro = 1) { peca(X, `v${tipo}${aro}`, x, y, r * 1.3, q => { const R = r * DENTRO;
-    disco(q, 0, R, ROXO(tipo === 'prato' ? .13 : .3)); if (tipo === 'ataque') disco(q, 0, R, lin(q, -R, R, 'rgba(255,255,255,.3)', 'rgba(255,112,120,.62)')); else if (tipo === 'premido') disco(q, 0, R, lin(q, -R, R, 'rgba(255,170,160,.66)', 'rgba(250,92,108,.86)')); else if (tipo === 'super') { const g = q.createRadialGradient(0, 0, R * .55, 0, 0, R); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.4)'); disco(q, 0, R, g); }
-    q.beginPath(); q.arc(0, 0, r * .925, 0, DOIS); q.lineWidth = Math.max(1.5, r * .042); q.strokeStyle = `rgba(255,255,255,${tipo === 'prato' ? .4 : aro})`; if (tipo !== 'prato') { q.shadowColor = 'rgba(74,42,102,.32)'; q.shadowBlur = r * .09; q.shadowOffsetY = r * .03; } q.stroke(); }); }
+    disco(q, 0, R, ROXO(tipo === 'prato' ? .19 : .34)); if (tipo === 'ataque') disco(q, 0, R, lin(q, -R, R, 'rgba(255,168,164,.72)', 'rgba(250,88,106,.86)')); else if (tipo === 'premido') disco(q, 0, R, lin(q, -R, R, 'rgba(255,140,140,.9)', 'rgba(238,66,90,.96)')); else if (tipo === 'super') { const g = q.createRadialGradient(0, 0, R * .55, 0, 0, R); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,.5)'); disco(q, 0, R, g); }
+    q.beginPath(); q.arc(0, 0, r * .925, 0, DOIS); q.lineWidth = tipo === 'prato' ? 1.3 : Math.max(1.6, r * .06); q.strokeStyle = `rgba(255,255,255,${tipo === 'prato' ? .5 : aro})`; if (tipo !== 'prato') { q.shadowColor = 'rgba(74,42,102,.32)'; q.shadowBlur = r * .09; q.shadowOffsetY = r * .03; } q.stroke(); }); }
   // o super enche como um copo, com uma onda leve por cima
   function enche(X, { x, y, r }, k, t) { const R = r * .87; X.save(); X.beginPath(); X.arc(x, y, R, 0, DOIS); const g = X.createLinearGradient(0, y - R, 0, y + R); g.addColorStop(0, '#ffdc6b'); g.addColorStop(1, '#ffae3d'); X.fillStyle = g; if (k < 1) { X.clip(); const h = y + R - 2 * R * k, a = r * .07 * Math.min(1, k * 8, (1 - k) * 8); X.beginPath(); X.moveTo(x - R, y + R); for (let i = 0; i <= 12; i++) { const u = i / 12; X.lineTo(x - R + 2 * R * u, h + Math.sin(u * DOIS + t * 2.2) * a); } X.lineTo(x + R, y + R); X.closePath(); } X.fill(); X.restore(); }
   // a bola vai para o lado para onde se aponta e volta depressa ao centro. dx, dy = quanto o dedo se afastou
-  // `solta`: anda com o dedo e pode sair do prato, até FORA do seu tamanho; senão só desliza um pouco lá dentro
-  const FORA = .55;   const desl = {}; function puxa(id, r, dx, dy, agora, solta) { const s = desl[id] ??= { x: 0, y: 0, t: agora }, l = Math.hypot(dx, dy) || 1, m = solta ? Math.min(l, r + r * .83 * (2 * FORA - 1)) : Math.min(1, l / 55) * r * .15, k = 1 - Math.exp(-(solta ? 34 : 16) * Math.min(.1, Math.max(0, agora - s.t))); s.t = agora; s.x += (dx / l * m - s.x) * k; s.y += (dy / l * m - s.y) * k; return s; }
+  // A bola anda com o dedo e pode sair do círculo, até FORA do seu tamanho. r = raio do círculo
+  const FORA = .55;   const desl = {}; function puxa(id, r, dx, dy, agora) { const s = desl[id] ??= { x: 0, y: 0, t: agora }, l = Math.hypot(dx, dy) || 1, m = Math.min(l, r + r * BOLA * (2 * FORA - 1)), k = 1 - Math.exp(-34 * Math.min(.1, Math.max(0, agora - s.t))); s.t = agora; s.x += (dx / l * m - s.x) * k; s.y += (dy / l * m - s.y) * k; return s; }
   // anel de carga à volta: fundo escuro e arco com luz
   function anel(X, { x, y, r }, k, cor, larg = 4) { const R = r - larg * .9; X.lineCap = 'round'; X.beginPath(); X.arc(x, y, R, 0, DOIS); X.lineWidth = larg; X.strokeStyle = 'rgba(84,56,112,.16)'; X.stroke(); if (k > .01) { X.beginPath(); X.arc(x, y, R, -1.57, -1.57 + DOIS * Math.min(1, k)); X.strokeStyle = cor; X.stroke(); } }
   function halo(X, { x, y, r }, cor, k) { X.save(); X.globalAlpha *= k; peca(X, 'h' + cor, x, y, r * 1.6, q => { const g = q.createRadialGradient(0, 0, r * .85, 0, 0, r * 1.5); g.addColorStop(0, cor); g.addColorStop(1, cor.replace(/[\d.]+\)$/, '0)')); q.fillStyle = g; q.beginPath(); q.arc(0, 0, r * 1.55, 0, DOIS); q.fill(); }); X.restore(); }
@@ -28,6 +28,6 @@ const Botoes = (() => {
   };
   function icone(X, n, x, y, k) { peca(X, 'i' + n + k.toFixed(2), x, y, 44 * k, q => { q.scale(k, k); const c = document.createElement('canvas'), e = q.getTransform().a; c.width = c.height = Math.ceil(80 * e); const w = c.getContext('2d'); w.scale(e, e); w.translate(40, 40); w.lineJoin = w.lineCap = 'round'; ICONE[n](w); q.shadowColor = 'rgba(74,42,102,.38)'; q.shadowBlur = 2.5 * e; q.shadowOffsetY = 1.5 * e; q.drawImage(c, -40, -40, 80, 80); }); }
   // botão de andar, no mesmo vidro
-  function andar(X, x, y, bx, by, ativo) { X.save(); X.globalAlpha *= ativo ? 1 : .82; peca(X, 'a', x, y, 58, q => { disco(q, 0, 53, ROXO(.2)); q.beginPath(); q.arc(0, 0, 52.3, 0, DOIS); q.lineWidth = 1.4; q.strokeStyle = 'rgba(255,255,255,.6)'; q.stroke(); }); peca(X, 'b', x + bx, y + by, 40, q => { q.shadowColor = 'rgba(74,42,102,.3)'; q.shadowBlur = 9; q.shadowOffsetY = 4; disco(q, 0, 23.5, 'rgba(255,255,255,.92)'); }); X.restore(); }
-  return { vidro, enche, anel, halo, icone, andar, puxa, dentro: () => DENTRO };
+  function andar(X, x, y, bx, by, ativo) { X.save(); X.globalAlpha *= ativo ? 1 : .82; peca(X, 'a', x, y, 58, q => { disco(q, 0, 53, ROXO(.19)); q.beginPath(); q.arc(0, 0, 52.3, 0, DOIS); q.lineWidth = 1.3; q.strokeStyle = 'rgba(255,255,255,.5)'; q.stroke(); }); peca(X, 'b', x + bx, y + by, 40, q => { q.shadowColor = 'rgba(74,42,102,.3)'; q.shadowBlur = 9; q.shadowOffsetY = 4; disco(q, 0, 26, 'rgba(255,255,255,.9)'); }); X.restore(); }
+  return { vidro, enche, anel, halo, icone, andar, puxa, BOLA };
 })();
