@@ -2,7 +2,8 @@
 import sys,os
 from esculpe import *
 E=sys.modules["esculpe"]
-VOL=[];CX={};EXTRA=dict(fura=None,pinta=None,longe=(),lim=((-92,-1.5,-60),(92,125,34)),fino=None) # quem esculpe preenche isto
+VOL=[];CX={};EXTRA=dict(fura=None,pinta=None,longe=(),lim=((-92,-1.5,-60),(92,125,34)),fino=None,capa=(),folga=None,forro='#2b2436',peso=None) # quem esculpe preenche isto
+CAM=[None] # camada a esculpir: None = tudo junto; 'pele' ou 'roupa' quando a roupa é uma peça à parte, com corte e folga (EXTRA capa e folga)
 COR=('#35607e','#8fb9cf')
 def tile(s,p): return np.tile(hx(s),(len(p),1))
 def cad(p,P,k=1.5):
@@ -33,17 +34,22 @@ def pesosOsso(p,i): # pesos do volume i, dos dois lados
 def bloco(p,extra=None,margem=5.):
     """distância ao corpo num punhado de pontos vizinhos; com extra=True devolve também pesos e cor"""
     lo,hi=p.min(0),p.max(0); q=ab(p); ql,qh=q.min(0),q.max(0); d=np.full(len(p),30.); R=[]
+    cam=CAM[0]
     for i,(f,pw,c,k,s) in enumerate(VOL):
+        if cam and (f.__name__ in EXTRA['capa'])!=(cam=='roupa'): continue
         b=A(CX[f.__name__],float); a_,b_=(ql,qh) if s else (lo,hi)
         if (a_>b[3:]+margem).any() or (b_<b[:3]-margem).any(): continue
         e=f(q if s else p); d=smin(d,e,k) if k else np.minimum(d,e)
         if extra: R.append((e,('v',i),None,None))
     if EXTRA['fura']: d=EXTRA['fura'](p,d,lo,hi)
-    for m in MX:
+    for m in (MX if cam!='pele' else ()):
         if (lo>m['hi']+margem).any() or (hi<m['lo']-margem).any(): continue
         e,s,x=dMad(m,p); d=smin(d,e,.7)
         if extra: R.append((e,('m',m),s,x))
+    if cam=='roupa': # a roupa abre-se à volta do corpo, com uma folga nas bainhas
+        dp=dPele(p); d=smax(d,EXTRA['folga'](p)-dp,.35)
     if not extra: return d
+    if not R: return d,np.tile(W(p[:1],peito=1),(len(p),1)),np.tile(hx(COR[0]),(len(p),1))
     wt=np.zeros((len(p),NB));co=np.zeros((len(p),3));st=np.zeros(len(p)); mi=np.min([r[0] for r in R],0)
     for e,(t,o),s,x in R:
         a=np.exp(-(e-mi)/1.5); b=np.exp(-(e-mi)/.22)
@@ -52,7 +58,22 @@ def bloco(p,extra=None,margem=5.):
         wt+=w*a[:,None]; co+=c*b[:,None]; st+=b
     co=co/st[:,None]
     if EXTRA['pinta']: co=EXTRA['pinta'](p,co,lo,hi)
-    return d,wt/wt.sum(1,keepdims=True),co
+    if cam=='roupa': k=ss(.45,.1,dp-np.maximum(EXTRA['folga'](p),0))[:,None]*(EXTRA['folga'](p)>0)[:,None]; co=co*(1-k)+hx(EXTRA['forro'])*k # forro
+    wt=wt/wt.sum(1,keepdims=True)
+    if EXTRA['peso'] and cam!='roupa': wt=EXTRA['peso'](p,wt)
+    return d,wt,co
+def dPele(p):
+    a=CAM[0]; CAM[0]='pele'
+    try: return bloco(p)
+    finally: CAM[0]=a
+def dPeleB(p):
+    a=CAM[0]; CAM[0]='pele'
+    try: return porBlocos(p)
+    finally: CAM[0]=a
+def dRoupa(p):
+    a=CAM[0]; CAM[0]='roupa'
+    try: return porBlocos(p)
+    finally: CAM[0]=a
 def porBlocos(p,extra=None,t=9.):
     p=np.asarray(p,float); s=p.shape[:-1]; p=p.reshape(-1,3); k=np.floor(p/t).astype(int); _,inv=np.unique(k,axis=0,return_inverse=True); inv=inv.ravel(); o=np.argsort(inv,kind='stable'); c=np.flatnonzero(np.diff(inv[o]))+1; d=np.zeros(len(p)); w=np.zeros((len(p),NB)) if extra else None; co=np.zeros((len(p),3)) if extra else None
     for ix in np.split(o,c):
@@ -73,20 +94,27 @@ def fatia(a): # um pedaço da grelha
     d=bloco(c[None],margem=r+3)[0]
     if d>r+2.: return None
     return bloco(g).reshape(n,n,n).astype(np.float32)
-def esculpe(h=.5,n=16,faces=27000):
+def esculpe(h=.5,n=16,faces=27000,cam=None):
+    CAM[0]=cam
+    try: return esculpe_(h,n,faces)
+    finally: CAM[0]=None
+def esculpe_(h,n,faces):
     lo,hi=map(A,EXTRA['lim']); nb=np.ceil((hi-lo)/(h*n)).astype(int); G=np.full(nb*n,3.,np.float32); I=[(i,j,k) for i in range(nb[0]) for j in range(nb[1]) for k in range(nb[2])]
     with ProcessPoolExecutor(4) as ex:
         for (i,j,k),b in zip(I,ex.map(fatia,[(lo+A(t)*n*h,n,h) for t in I],chunksize=64)):
             if b is not None: G[i*n:i*n+n,j*n:j*n+n,k*n:k*n+n]=b
     v,t,_,_=marching_cubes(G,0,spacing=(h,)*3); v=v+lo; import pymeshlab as ml
+    if CAM[0]: # o que fica escondido por baixo da outra camada não faz falta
+        e=dRoupa(v) if CAM[0]=='pele' else dPeleB(v); k=(e>(-1.5 if CAM[0]=='pele' else -.9)); t=t[k[t].any(1)]; u,t=np.unique(t,return_inverse=True); v=v[u]; t=t.reshape(-1,3)
     # fica só a peça grande (sem bocados soltos)
     q=np.ones(len(v))+EXTRA['fino'](v) # mais detalhe na cara e nas mãos
     m=ml.MeshSet(); m.add_mesh(ml.Mesh(v.astype(float),t.astype(np.int32),v_scalar_array=q)); m.meshing_remove_connected_component_by_face_number(mincomponentsize=2000)
     m.meshing_decimation_quadric_edge_collapse(targetfacenum=faces,qualitythr=.35,preservenormal=True,qualityweight=True,optimalplacement=True); c=m.current_mesh(); v,t=c.vertex_matrix(),c.face_matrix()
-    e=.25; f=corpo; gr=lambda v:np.stack([f(v+A(o)*e)-f(v-A(o)*e) for o in np.eye(3)],-1)/(2*e); g=gr(v); s=f(v)[:,None]*g/((g*g).sum(1,keepdims=True)+1e-6); v=v-np.clip(s,-.25,.25)
+    ok=np.isfinite(v).all(1)&(v>A(EXTRA['lim'][0])-1).all(1)&(v<A(EXTRA['lim'][1])+1).all(1); t=t[ok[t].all(1)]; t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,2]!=t[:,0])]; u,t=np.unique(t,return_inverse=True); v=v[u]; t=t.reshape(-1,3); print('fora',(~ok).sum())
+    e=.25; f=corpo; gr=lambda v:np.stack([f(v+A(o)*e)-f(v-A(o)*e) for o in np.eye(3)],-1)/(2*e); g=gr(v); s=f(v)[:,None]*g/((g*g).sum(1,keepdims=True)+1e-6); s=np.clip(s,-.25,.25); mau=~np.isfinite(s).all(1); s[mau]=0; g[~np.isfinite(g).all(1)]=(0,1,0); v=v-s; print('sem direção',mau.sum())
     fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); 
     if (fn*g[t].sum(1)).sum()<0: t=t[:,::-1]; fn=-fn
-    vn=np.zeros_like(v); [np.add.at(vn,t[:,k],fn) for k in range(3)]; vn/=ln(vn)[:,None]+1e-9; g=gr(v); g/=ln(g)[:,None]+1e-9; bad=(g*vn).sum(1)<.35; g[bad]=vn[bad]; g=g*.65+vn*.35; g/=ln(g)[:,None]
+    vn=np.zeros_like(v); [np.add.at(vn,t[:,k],fn) for k in range(3)]; vn/=ln(vn)[:,None]+1e-9; g=gr(v); g/=ln(g)[:,None]+1e-9; bad=(g*vn).sum(1)<.35; bad|=~np.isfinite(g).all(1); g[bad]=vn[bad]; g=g*.65+vn*.35; g/=ln(g)[:,None]
     _,w,co=porBlocos(v,True); print('corpo',len(v),len(t)); return v,g,t,co,w
 def reduz(v,t,n):
     import pymeshlab as ml
@@ -96,8 +124,8 @@ def grava(fich,const,quem,mais,capn,faces=27000,h=.5):
     E.reduz=reduz
     K=E.PARTES # as peças primeiro: em processos novos, antes de o pymeshlab ser usado neste
     with ProcessPoolExecutor(4) as ex: R=dict(ex.map(E.faz,list(K)))
-    K['corpo']=pt(corpo,COR[0],'peito',10); C=esculpe(h,16,faces)
-    R['corpo']=[(C[0],C[1],C[2],C[3],C[4],0,1)]; ordem=list(capn)+[k for k in K if k not in capn]
+    K['corpo']=pt(corpo,COR[0],'peito',10); CC=[esculpe(h,16,faces)] if not EXTRA['capa'] else [esculpe(h,16,int(faces*.27),'pele'),esculpe(h,16,int(faces*.73),'roupa')]
+    R['corpo']=[(C[0],C[1],C[2],C[3],C[4],0,1) for C in CC]; ordem=list(capn)+[k for k in K if k not in capn]
     L=[(k,x) for k in ordem for x in R[k]]
     with ProcessPoolExecutor(4) as ex:
         ao=[]

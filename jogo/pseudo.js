@@ -87,6 +87,7 @@ const Pseudo = (() => {
   function veste(b, P, T, gira) { // gira(membro) = quanto roda esse membro em relação ao corpo, para não escorregar
     const O = b.O, A = O.anca, B = O.peito, H = O.cabeca, fera = b.kind === 'lobis', { mao, pe, rel } = Figura.kit;
     for (const n in O) if (O[n].isBone && O[n].p0) O[n].position.copy(O[n].p0); // a mudança de forma mexe no sítio dos ossos
+    if (!fera) { O.cabeca.position.y -= 3.5 * P.j; O.cabeca.position.z += 6.5 * P.j; } // de gatas, a cabeça desce entre os ombros e o pescoço não se vê
     A.position.set(P.a0, P.a1, P.a2); A.rotation.set(P.ar0, P.ar1, P.ar2); B.position.copy(B.p0); B.rotation.set(P.p0, P.p1, P.p2); const res = 1 + (P.res || 0); B.scale.set(res, 1 + (res - 1) * .4, res); rel(A); rel(B, A);
     for (const L of [-1, 1]) { const l = L < 0 ? 'D' : 'E', g = n => [P[n + l + 0], P[n + l + 1], P[n + l + 2]], roda = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; }, gm = gira('m' + l), gp = gira('p' + l), pp = roda(g('p'), gp);
       O['braco' + l].position.copy(O['braco' + l].p0); mao(O, L, roda(g('m'), gm), roda(g('f'), gm), roda(g('u'), gm), g('k'), true); O['mao' + l].scale.setScalar(fera ? .84 : 1); O['dedos' + l].rotation.set(0, 0, -L * (L > 0 ? P.dE ?? P.d : P.d));
