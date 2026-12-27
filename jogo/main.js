@@ -4,7 +4,7 @@ const KEY = 'bulha.v1', save = Object.assign({ med: {}, melhor: {}, xp: 0, berli
 // quem já jogou a versão com troféus e moedas não perde nada
 if (save.caricas == null) { save.caricas = save.moedas ?? CFG.caricas.inicio; if (save.trofeus) save.med[save.kind] = save.trofeus; if (typeof save.melhor !== 'object') save.melhor = {}; }
 if (!CFG.personagens[save.kind]) save.kind = 'obras';
-if (save.manhas.obras === 1) { save.manhas.obras = { capacete: 1 }; } save.usa = save.usa || {}; const manhaDe = k => { const t = save.manhas[k] || {}, u = save.usa[k]; return t[u] ? u : Object.keys(t)[0] || ''; }; // manhas compradas e a que se leva para a partida
+if (save.manhas.obras === 1) { save.manhas.obras = { capacete: 1 }; } save.usa = save.usa || {}; save.jogos = save.jogos || {}; const manhaDe = k => { const t = save.manhas[k] || {}, u = save.usa[k]; return t[u] ? u : Object.keys(t)[0] || ''; }; // manhas compradas e a que se leva para a partida
 if (save.viu2 && !save.viu3) save.kind = 'arvore'; save.viu3 = 1; if (save.viu2 && !save.viu4) save.kind = 'sombra'; save.viu4 = 1; if (save.viu1 && !save.viu2) save.kind = 'lobo'; save.viu2 = 1; // mostra logo a personagem nova
 if (!save.viu1) { save.viu1 = 1; save.kind = 'sombra'; }
 if (save.modo !== 'treino') save.modo = 'mercado'; // só há o supermercado e o treino
@@ -74,14 +74,15 @@ function loja() {
 }
 function novidades() {
   show(`${volta('Novidades')}<div class="duas"><section class="ficha"><h2>Missões de hoje</h2>${missoes().map((m, i) => { const [t, n, p] = CFG.missoes[m.id]; return `<div class="missao"><div><b>${t}</b><i><u style="width:${m.n / n * 100}%"></u></i><small>${Math.min(m.n, n)} de ${n}</small></div>${m.ok ? '<span>Recebida</span>' : `<button data-m="${i}" ${pronta(m) ? '' : 'disabled'}>${ic('carica')}${p}</button>`}</div>`; }).join('')}</section>
-  <section class="ficha"><h2>O que há de novo</h2><p><b>Agora joga-se deitado.</b> Os menus e as partidas estão sempre na horizontal.</p><p><b>Medalhas e cinturões.</b> Cada personagem junta as suas medalhas. Às 500 ganha o primeiro cinturão, e toda a gente o vê durante a partida.</p><p><b>Supermercado novo.</b> Agora há um só mapa, enorme, com 20 jogadores. O torneio, as missões e as medalhas voltam quando ele for jogado neste mapa.</p></section></div>`, 'folha');
+  <section class="ficha"><h2>O que há de novo</h2><p><b>Agora joga-se deitado.</b> Os menus e as partidas estão sempre na horizontal.</p><p><b>Medalhas e cinturões.</b> Cada personagem junta as suas medalhas. Às 500 ganha o primeiro cinturão, e toda a gente o vê durante a partida.</p><p><b>Medalhas no supermercado.</b> São 12 jogadores. Cada kill dá 1 medalha, os 6 primeiros ganham mais e os 5 últimos perdem. O torneio e as missões voltam mais tarde.</p></section></div>`, 'folha');
 }
 const porLigar = (t, p) => show(`${volta(t)}<section class="ficha"><h2>Ainda não está ligado</h2><p>${p}</p></section>`, 'folha');
 function perfil() {
-  const n = [['Torneios', save.torneios], ['Finais', save.finais], ['Vitórias', save.vitorias], ['KO', save.kos]], tot = K.reduce((a, k) => a + medalhas(k), 0), nv = nivel();
+  const s = K.map(numeros).reduce((a, n) => { for (const q in n) a[q] = q === 'maxK' ? Math.max(a[q] || 0, n[q]) : (a[q] || 0) + n[q]; return a; }, {}), v1 = x => x.toFixed(1).replace('.', ','), pc = x => s.j ? `${x} (${Math.round(x / s.j * 100)}%)` : x;
+  const topo = [['Jogos', s.j], ['Colocação média', s.j ? v1(s.soma / s.j) : '–'], ['K/D', s.j ? v1(s.kills / Math.max(1, s.mortes)) : '–']], n = [['Vitórias', pc(s.vit)], ['Top 6', pc(s.top6)], ['Kills', s.kills], ['Kills por jogo', s.j ? v1(s.kills / s.j) : '–'], ['Recorde de kills', s.maxK]], tot = K.reduce((a, k) => a + medalhas(k), 0), nv = nivel();
   show(`${volta('Perfil')}<div class="duas"><div class="pilha"><section class="ficha"><label for="nome">O teu nome no jogo</label><input id="nome" maxlength="12" autocomplete="off" placeholder="Tu" value="${esc(save.nome)}"><p class="nv">Nível ${nv.n}</p><i class="barra"><u style="width:${nv.pc}%"></u></i></section>
-  <section class="ficha"><h2>Medalhas<em>${tot}</em></h2><ol class="lista">${K.map(k => `<li>${face({ kind: k, tint: cor(k) })}<span>${CFG.personagens[k].nome}</span>${fita(medalhas(k))}<b>${medalhas(k)}</b></li>`).join('')}</ol></section></div>
-  <div class="pilha"><section class="ficha"><h2>Cinturões</h2><ol class="lista">${CFG.cinturoes.map(([q, a, c]) => `<li><u class="fita" style="background:${c}"></u><span>${a[0].toUpperCase() + a.slice(1)}</span><b>${q}</b></li>`).join('')}</ol></section><section class="ficha"><h2>Números</h2><dl class="numeros">${n.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></section></div></div>`, 'folha');
+  <section class="ficha"><h2>Medalhas totais<em>${tot}</em></h2><ol class="lista">${K.map(k => `<li>${face({ kind: k, tint: cor(k) })}<span>${CFG.personagens[k].nome}</span>${fita(medalhas(k))}<b>${medalhas(k)}</b></li>`).join('')}</ol></section></div>
+  <div class="pilha"><section class="ficha"><h2>Números</h2><div class="tres">${topo.map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join('')}</div><dl class="numeros">${n.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></section><section class="ficha"><h2>Cinturões</h2><ol class="lista">${CFG.cinturoes.map(([q, a, c]) => `<li><u class="fita" style="background:${c}"></u><span>${a[0].toUpperCase() + a.slice(1)}</span><b>${q}</b></li>`).join('')}</ol></section></div></div>`, 'folha');
 }
 function opcoes() {
   show(`${volta('Opções')}<div class="duas"><section class="ficha linha"><b>Som</b><button id="som" class="leve" aria-pressed="${!save.mudo}">${save.mudo ? 'Desligado' : 'Ligado'}</button></section>
@@ -109,7 +110,7 @@ ui.addEventListener('click', e => {
   else if (d.melh != null) { melhor = d.melh; treino(g?.me); }
   else if (d.manha) { const s = ui.scrollTop, k = ver.k, i = d.manha, q = CFG.personagens[k].manhas?.[i]; if (!q) return; if (!save.manhas[k]?.[i]) { if (save.caricas < q.preco) return; save.caricas -= q.preco; save.manhas[k] = { ...save.manhas[k], [i]: 1 }; } save.usa[k] = i; keep(); caixaReg(); gente(k, ver.t); ui.scrollTop = s; salta(); }
   else if (b.id === 'menu') menu();
-  else if (b.id === 'seguir') resume(); else if (b.id === 'sair') { paused = false; if (g?.treino) return menu(); if (g && !g.over) { if (!g.me.place) { g.me.by = null; kill(g, g.me, 'sair'); } results(true); } }
+  else if (b.id === 'seguir') resume(); else if (b.id === 'sair') { paused = false; if (g?.safe && !g.me.place) { g.me.place = g.ps.reduce((n, p) => n + !!p.alive, 0); fecha(); } if (g?.treino) return menu(); if (g && !g.over) { if (!g.me.place) { g.me.by = null; kill(g, g.me, 'sair'); } results(true); } }
 });
 let mapa1 = 'mercado', melhor = ''; const manhaT = {}; // no treino experimenta-se qualquer manha de graça
 let aCarregar = false;
@@ -123,7 +124,7 @@ function zona(ant) {
   if (!ZONAS[id]) { if (aCarregar) return; aCarregar = true; const b = $('#jogar'); if (b) { b.textContent = 'A abrir…'; b.disabled = true; } Zona.carrega(id).then(() => { aCarregar = false; if (!g) zona(ant); }).catch(() => { aCarregar = false; if ($('#jogar')) { menu(); $('#jogar').textContent = 'Tenta outra vez'; } }); return; }
   phase = 0; const k = save.kind; g = createGame(id, newZona(id, k, cor(k), nome(), medalhas(k), melhor, manhaT[k] || manhaDe(k) || true), { treino: true, skill: .3 }); g.me.aim = -Math.PI / 2; if (ant) { g.me.x = ant.x; g.me.y = ant.y; } comeca(ant ? .01 : 1.2); if (!ant) say(z.nome, z.dica, 3.4);
 }
-function trocar() { if (!g || paused) return; paused = true; show(`<h1>Trocar de personagem</h1><div class="trio quatro">${K.map(q => `<button data-troca="${q}" aria-pressed="${q === g.me.kind}">${face({ kind: q, tint: cor(q) })}<span>${CFG.personagens[q].nome}</span></button>`).join('')}</div>${g.me.c.melhorias ? `<div class="melh">${[['', 'Parede normal'], ...Object.entries(g.me.c.melhorias).map(([i, q]) => [i, q.nome])].map(([i, n]) => `<button data-melh="${i}" aria-pressed="${i === (g.me.melhoria || '')}">${n}</button>`).join('')}</div>` : ''}${Object.keys(g.me.c.manhas || {}).length > 1 ? `<div class="melh">${Object.entries(g.me.c.manhas).map(([i, q]) => `<button data-mt="${i}" aria-pressed="${i === g.me.manha}">${q.nome}</button>`).join('')}</div>` : ''}<button id="seguir" class="leve">Continuar</button>`, 'mau curto largo'); }
+function trocar() { if (!g || paused || acabou()) return; paused = true; show(`<h1>Trocar de personagem</h1><div class="trio quatro">${K.map(q => `<button data-troca="${q}" aria-pressed="${q === g.me.kind}">${face({ kind: q, tint: cor(q) })}<span>${CFG.personagens[q].nome}</span></button>`).join('')}</div>${g.me.c.melhorias ? `<div class="melh">${[['', 'Parede normal'], ...Object.entries(g.me.c.melhorias).map(([i, q]) => [i, q.nome])].map(([i, n]) => `<button data-melh="${i}" aria-pressed="${i === (g.me.melhoria || '')}">${n}</button>`).join('')}</div>` : ''}${Object.keys(g.me.c.manhas || {}).length > 1 ? `<div class="melh">${Object.entries(g.me.c.manhas).map(([i, q]) => `<button data-mt="${i}" aria-pressed="${i === g.me.manha}">${q.nome}</button>`).join('')}</div>` : ''}<button id="seguir" class="leve">Continuar</button>`, 'mau curto largo'); }
 function start(ph) {
   phase = ph; const skill = .3 + (ph === 2 ? .08 : 0);
   g = createGame(mapa1, ph === 1 ? T.arenas[T.mine] : finalists(T, perk), { skill, fase: ph === 1 ? 'fase1' : 'final' });
@@ -136,7 +137,8 @@ function comeca(espera) {
   size(); parts = []; Golpes.limpa(); endT = outra = 0; count = espera; pts = 0; cam.x = g.me.x; cam.y = g.me.y; paused = false; watching = null; joy = atkP = supP = null; keys.clear(); mouse.down = false; inp.super = false; inp.bate = null; ui.hidden = true; hud.hidden = false; last.v = '';
   $('#feed').textContent = ''; $('#aviso').classList.remove('on'); Aviso.tira(); frase = null; if (g.m.zona) for (const p of g.ps) Palco.cara(p.kind, p.tint || 0); // as caras ficam prontas antes de começar, para não prender o jogo a meio
 }
-let outra = 0; // segundos até começar outra partida
+let outra = 0; // segundos até voltar ao lobby, depois de cair ou de alguém ganhar
+const acabou = () => !!(g?.safe && (g.me.place || g.ganhou)); // já não se troca de personagem nem se recomeça
 let sayT = 0; function say(a, b = '', t = 2.4, o = {}) { const novo = !!g?.safe && b.length < 50; if (novo) Aviso.mostra(hud, { g: a.toLocaleUpperCase('pt'), p: b, dura: t, calmo: calm, ...o }); else Aviso.tira(); $('#aviso').classList.toggle('so', novo); /* o texto antigo fica escondido, só para leitores de ecrã */ $('#aviso').innerHTML = `<b></b><span></span>`; $('#aviso b').textContent = a; $('#aviso span').textContent = b; $('#aviso').classList.add('on'); sayT = t; }
 function feed(t, me) { const d = document.createElement('div'); d.textContent = t; if (me) d.className = 'eu'; const f = $('#feed'); f.append(d); while (f.children.length > 3) f.firstChild.remove(); setTimeout(() => d.remove(), 4200); }
 // quem matou quem: cara e nome, caveira, cara e nome. O rasto tem a cor de quem mata e o teu nome fica dourado
@@ -154,6 +156,18 @@ function fraseMinha() {
   const [x, y] = Cena.ecra(me.x, me.y, me.c.alt || (me.c.recarga ? 138 : 120)), k = calm ? 1 : Math.min(1, t / .16), e = .8 + .2 * k + (k < 1 ? .08 * Math.sin(k * Math.PI) : 0);
   X.save(); X.globalAlpha = Math.min(k, (1.7 - t) / .35); X.translate(x, y - 38); X.scale(e, e); X.font = '900 16px Barlow, sans-serif'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 2.2; X.strokeStyle = 'rgba(74,42,102,.7)'; X.strokeText(frase.s, 0, 0); X.fillStyle = '#ffd84a'; X.fillText(frase.s, 0, 0); X.restore();
 }
+// Medalhas e números de uma partida do supermercado. Só conta quando ficas com um lugar (cais, ganhas ou sais do mapa); trocar de personagem ou recomeçar a meio não conta.
+// Pode ser chamada as vezes que for preciso: só soma o que ainda não contou, porque um golpe teu ainda pode matar depois de caíres. Quem se levanta com o Revive não chegou a morrer, e por isso não é kill.
+// Devolve quantas medalhas esta partida já deu ou tirou. As medalhas de uma personagem nunca descem de 0.
+const pontosLugar = lugar => CFG.mercado.lugar[lugar - 1] || 0;
+const numeros = k => ({ j: 0, soma: 0, kills: 0, mortes: 0, vit: 0, top6: 0, maxK: 0, ...save.jogos[k] });
+function fecha() {
+  const me = g.me, k = me.kind; if (!g.safe || !me.place) return 0; const c = g.conta ||= { d: 0, k: 0, feita: false }, novas = me.kills - c.k; if (c.feita && !novas) return c.d;
+  const n = numeros(k), was = medalhas(k); save.med[k] = Math.max(0, was + novas * CFG.mercado.kill + (c.feita ? 0 : pontosLugar(me.place))); save.melhor[k] = Math.max(save.melhor[k] || 0, save.med[k]);
+  if (!c.feita) { n.j++; n.soma += me.place; if (me.place === 1) n.vit++; else n.mortes++; if (me.place <= 6) n.top6++; }
+  n.kills += novas; n.maxK = Math.max(n.maxK, me.kills); save.jogos[k] = n; c.k = me.kills; c.feita = true; c.d += save.med[k] - was; keep(); return c.d;
+}
+const ditas = d => `${sig(d)} ${Math.abs(d) === 1 ? 'medalha' : 'medalhas'}`;
 function results(desistiu) {
   const order = finalOrder(g), me = g.me, k = me.kind, base = g.cfg.medalhas[me.place - 1] || 0, was = medalhas(k), nb = nivel().n, C1 = cinturao(was), tm = CFG.caricas, P = CFG.premios;
   save.med[k] = Math.max(0, was + base + g.bounty); save.melhor[k] = Math.max(save.melhor[k] || 0, save.med[k]); const tot = save.med[k] - was, C2 = cinturao(save.med[k]);
@@ -176,9 +190,9 @@ function results(desistiu) {
   Palco.monta(ui.querySelector('.palco'), { quem: [me.kind, me.tint, cinto(k)], pose: tot > 0 ? 'festa' : 'triste' }); if (calm) Palco.desenha(.2, 1);
   tone(tot > 0 ? 440 : 300, tot > 0 ? 880 : 140, .4, 'triangle', .12); if (tot > 0) tone(660, 1320, .5, 'triangle', .1, .15);
 }
-function pause() { if (!g || paused || !ui.hidden) return; paused = true; show(`<h1>Pausa</h1><button id="seguir" class="grande">Continuar</button><button id="sair" class="leve">${g.m.zona ? 'Sair do mapa' : g.treino ? 'Sair do treino' : 'Desistir da partida'}</button>`, 'mau curto'); }
+function pause() { if (!g || paused || !ui.hidden) return; paused = true; show(`<h1>Pausa</h1><button id="seguir" class="grande">Continuar</button><button id="sair" class="leve">${g.m.zona ? 'Sair do mapa' : g.treino ? 'Sair do treino' : 'Desistir da partida'}</button>${g.safe && !g.me.place ? `<p class="nota">Se saíres agora, ficas em ${g.ps.reduce((n, p) => n + !!p.alive, 0)}.º lugar</p>` : ''}`, 'mau curto'); }
 function resume() { paused = false; ui.hidden = true; hud.hidden = false; }
-document.addEventListener('visibilitychange', () => document.hidden && pause()); $('#pausa').onclick = $('#pausa').onpointerdown = pause; $('#trocar').onclick = trocar; $('#repor').onclick = () => { if (g?.treino) treino(); }; $('#trocar').onpointerdown = trocar; // com um dedo a andar, o outro não gera click
+document.addEventListener('visibilitychange', () => document.hidden && pause()); $('#pausa').onclick = $('#pausa').onpointerdown = pause; $('#trocar').onclick = trocar; $('#repor').onclick = () => { if (g?.treino && !acabou()) treino(); }; $('#trocar').onpointerdown = trocar; // com um dedo a andar, o outro não gera click
 
 /* ---------- controlos ---------- */
 const inp = { mx: 0, my: 0, fire: false, aim: null, super: false }, keys = new Set(), mouse = { x: 0, y: 0, down: false, on: false }; let joy = null, atkP = null, supP = null;
@@ -276,15 +290,15 @@ function events() {
     else if (e.k === 'especial') { if (e.p === g.me) { say(...ESPECIAIS[e.it], 2.2, { cor: Itens.COR[e.it] }); tone(520, 1040, .14, 'triangle', .12); tone(1040, 1560, .16, 'sine', .09, .12); } if (s) burst(e.x, e.y, 14, ['#ffc21f', '#fff', '#ff8a1f'], 240, 90); }
     else if (e.k === 'queima') { if (e.p === g.me) { Golpes.texto(e.x, e.y, 150, '-' + e.n, '#c9a2ff'); tone(210, 120, .14, 'sawtooth', .07); shake = Math.max(shake, .1); } }
     else if (e.k === 'levanta1') { if (e.p === g.me) say('Revive', 'Estás de volta', 1.8); if (s) { burst(e.x, e.y, 22, ['#ffd34d', '#fff', '#7fdcc0'], 320, 140); tone(330, 990, .35, 'triangle', .13); } }
-    else if (e.k === 'ganhou') { outra = 4.6; if (e.v === g.me) { say('Ganhaste', 'Foste o último de pé', 4.4); tone(523, 1046, .4, 'triangle', .14); burst(g.me.x, g.me.y, 50, ['#ffd21f', '#ff3d7f', '#23d3ee', '#fff'], 520); } else say(`${e.v.name} ganhou`, g.me.place ? `Ficaste em ${g.me.place}.º lugar` : '', 4.4); }
+    else if (e.k === 'ganhou') { outra = 4.6; if (e.v === g.me) { say('Ganhaste', `Foste o último de pé, ${ditas(fecha())}`, 4.4); tone(523, 1046, .4, 'triangle', .14); burst(g.me.x, g.me.y, 50, ['#ffd21f', '#ff3d7f', '#23d3ee', '#fff'], 520); } else say(`${e.v.name} ganhou`, g.me.place ? `Ficaste em ${g.me.place}.º lugar` : '', 4.4); }
     else if (e.k === 'volta') { if (s) burst(e.x, e.y, 8, ['#fff', '#ffd21f'], 160, 40); }
-    else if (e.k === 'ko' && g.treino) { Cena.ko(e.v); if (s) { burst(e.x, e.y, 18, [PAL[e.v.kind][e.v.tint][0], '#fff', '#ffd21f'], 360); hiss(.25, 500, .25); } if (e.v === g.me) { shake = .3; if (g.safe) { watching = e.by; if (!g.ganhou) outra = 3.4; say(`${e.v.place}.º lugar`, e.by ? `${e.by.name} apanhou-te` : 'Ficaste fora da safe', 3.4, { cor: '#ff4f78' }); } else say('KO', 'Já voltas', 1.4); tone(400, 70, .6, 'sawtooth', .1); } else if (!g.m.zona || e.by === g.me) tone(500, 1000, .18, 'square', .07); if (g.m.zona && e.by && e.by !== e.v) abate(e.by, e.v); }
+    else if (e.k === 'ko' && g.treino) { Cena.ko(e.v); if (s) { burst(e.x, e.y, 18, [PAL[e.v.kind][e.v.tint][0], '#fff', '#ffd21f'], 360); hiss(.25, 500, .25); } if (e.v === g.me) { shake = .3; if (g.safe) { watching = e.by; if (!g.ganhou) outra = 3.4; say(`${e.v.place}.º lugar`, `${e.by ? `${e.by.name} apanhou-te` : 'Ficaste fora da safe'}, ${ditas(fecha())}`, 3.4, { cor: '#ff4f78' }); } else say('KO', 'Já voltas', 1.4); tone(400, 70, .6, 'sawtooth', .1); } else if (!g.m.zona || e.by === g.me) tone(500, 1000, .18, 'square', .07); if (g.m.zona && e.by && e.by !== e.v) abate(e.by, e.v); }
     else if (e.k === 'ko') { Cena.ko(e.v); if (e.by === g.me) avanca('ko');
       if (s) { burst(e.x, e.y, 22, [PAL[e.v.kind][e.v.tint][0], '#fff', '#ffd21f'], 380); hiss(.25, 500, .25); } feed(e.by ? (e.by === g.me ? `Puseste ${e.v.name} KO` : e.v === g.me ? `${e.by.name} pôs-te KO` : `${e.by.name} pôs ${e.v.name} KO`) : e.v === g.me ? (e.src === 'empilhador' ? 'Foste contra o empilhador' : 'Ficaste fora da zona') : e.src === 'empilhador' ? `${e.v.name} foi contra o empilhador` : `${e.v.name} ficou fora da zona`, mine);
       if (e.v === g.me) { endT = 1.7; watching = e.by; shake = .4; say(`${e.v.place}.º lugar`, e.by ? `${e.by.name} apanhou-te` : ''); tone(400, 70, .6, 'sawtooth', .1); }
       else { if (e.by === g.me) tone(500, 1000, .18, 'square', .07); if (phase === 1 && g.alive === 4 && g.me.alive) { say('Apurado para a final', 'Mais medalhas se ficares até ao fim'); tone(523, 1046, .4, 'triangle', .14); } if (phase === 2 && g.alive === 10 && g.me.alive) say('Estás no top 10', 'A partir daqui há medalhas extra'); }
     } else if (e.k === 'fim' && e.v === g.me) { endT = 2.2; say('Último de pé', phase === 1 ? 'A arena é tua' : 'Ganhaste o torneio'); burst(g.me.x, g.me.y, 50, ['#ffd21f', '#ff3d7f', '#23d3ee', '#fff'], 520); }
-  } g.ev.length = 0;
+  } g.ev.length = 0; fecha();
 }
 
 /* ---------- desenhar ---------- */
@@ -422,7 +436,7 @@ const repoe = () => g && andam(q => { if (q.xc != null) { q.x = q.xc; q.y = q.yc
 function tick(dt) {
   now += dt; if (count > 0) { const c = Math.ceil(count); count -= dt; if (Math.ceil(count) !== c) tone(count > 0 ? 440 : 880, count > 0 ? 440 : 880, .12, 'square', .06); }
   else { readInput(); acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; guarda(); if (!g.over) step(g, 1 / 60, inp); } }
-  events(); entre(acc * 60); render(dt); hudUp(dt); repoe(); if (endT > 0 && (endT -= dt) <= 0) results(); if (outra > 0 && (outra -= dt) <= 0) treino();
+  events(); entre(acc * 60); render(dt); hudUp(dt); repoe(); if (endT > 0 && (endT -= dt) <= 0) results(); if (outra > 0 && (outra -= dt) <= 0) menu(); // a partida acabou: volta-se ao lobby e é de lá que se começa outra (pedido do Jorge, 27/12)
 }
 Figura.carrega.then(() => { if (!g) menu(); }); Promise.all([Figura.carrega, document.fonts?.ready]).then(() => { if (!g) menu(); }); requestAnimationFrame(frame);
 window.BULHA = { Palco, Cena, get g() { return g; }, set g(v) { g = v; }, get T() { return T; }, start, treino, zona, tick, results, save, inp, menu, set perk(v) { perk = v; } };

@@ -36,6 +36,7 @@ const CFG = {
   parede: { larg: 243, maior: 378, grossa: 30, vida: 220, dura: 8, sobe: .5, dano: 15, estilhaco: [150, 32] },
   fase1: { medalhas: [10, 8, 6, 4, 0, -1, -2, -3, -4, -5], passam: 4, espera: 22, pausa: 9, fecho: 8 },
   final: { medalhas: [30, 22, 18, 15, 12, 10, 8, 6, 4, 2], espera: 30, pausa: 20, fecho: 12 },
+  mercado: { lugar: [10, 8, 6, 4, 2, 1, 0, -1, -2, -4, -6, -8], kill: 1 }, // medalhas no supermercado, por lugar (12 jogadores) e por kill. Provisórias: mais tarde dependem das medalhas que já se tem
   bonusLider: 3,
   caricas: { inicio: 100, berlindes: 10, fase1: [20, 16, 13, 11, 8, 7, 6, 5, 4, 3], final: [80, 60, 50, 42, 35, 30, 26, 22, 19, 16, 10], ko: 2 },
   visuais: { obras: [['Clássico', 0], ['Capacete verde', 150], ['Capacete branco', 15, 1]], lobo: [['Clássico', 0], ['Calções cor-de-rosa', 150], ['Calções verdes', 15, 1]], arvore: [['Clássico', 0], ['Outono', 150], ['Cerejeira', 15, 1]], sombra: [['Clássico', 0], ['Luz azul', 150], ['Luz verde', 15, 1]] }, // preço; 1 = em berlindes
@@ -635,9 +636,9 @@ function newTreino(kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true
   for (const [x, y] of [[620, 1020], [1080, 1020], [620, 1340], [1080, 1340], [850, 830]]) L.push(a(0, x, y)); L.push(a(1, 850, 520), a(2, 300, 640, { anda: 160 }), a(2, 300, 840, { anda: 160 }), a(3, 1420, 700)); for (let i = 0; i < 14; i++) L.push(a(4, 673 + i % 7 * 59, 150 + (i / 7 | 0) * 66)); return L;
 }
 
-// zona: quem joga e cinco bots, que voltam sempre. Não conta para medalhas
+// zona: quem joga e os bots. No supermercado (com safe) conta para medalhas; ver fecha() em main.js
 function newZona(id, kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true) {
-  const quantos = ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 10 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5 /* 10 bots, pedido do Jorge para os testes */, S = Bots.espalha(ZONAS[id].spawns, quantos + 1), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
+  const quantos = ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 11 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5 /* 11 bots: 12 jogadores, pedido do Jorge (27/12) */, S = Bots.espalha(ZONAS[id].spawns, quantos + 1), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
 }
 
 function think(g, p, dt) {
