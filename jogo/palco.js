@@ -27,6 +27,13 @@ const Palco = (() => {
   }
   const limpa = () => { if (poca) poca.visible = false; for (const b of [...bs, ...gente]) { sc.remove(b); Donny.larga(b); Pseudo.larga(b); } bs = []; gente = []; }, limites = () => ZU.zona.value.set(-1e5, -1e5, 1e5, 1e5), cenarioOn = on => { if (on && !loja) sc.add(loja = lojaInicial()); if (loja) loja.visible = on; chao.visible = !on; sc.background = on ? new THREE.Color('#1c8377') : null; };
   function cara(kind, tint = 0) { const k = kind + tint; if (caras[k]) return caras[k]; limpa(); cenarioOn(false); const b = criaBoneco(kind, tint, 0, true); sc.add(b); bs = [b]; animaBoneco(b, { a: 1.25, retrato: true, walk: 0, mv: false, atk: 0, hurt: 0, dash: 0, t: 0 }, 9); R.setPixelRatio(1); R.setSize(144, 144, false); cam.clearViewOffset(); cam.aspect = 1; cam.updateProjectionMatrix(); const y = b.M.cab * b.M.esc + 16; cam.position.set(0, y + 26, 165); cam.lookAt(0, y + 2, 0); limites(); R.render(sc, cam); caras[k] = cv.toDataURL('image/png'); limpa(); modo = null; return caras[k]; }
+  // retrato grande para os cartões: fundo transparente, largo para caberem os braços. [altura da cara, quanto se vê, volta do corpo, instante em que está de olhos abertos]
+  const RET = { obras: [82, 78, 1.42, 3.93], lobo: [86, 88, 1.45, 4.488], arvore: [84, 90, 1.45, 4.488], sombra: [106, 64, 1.38, 4.25] }, retratos = {};
+  function retrato(kind, tint = 0) {
+    const k = kind + tint; if (retratos[k]) return retratos[k]; limpa(); cenarioOn(false); chao.visible = false; const b = criaBoneco(kind, tint, 0, true); tamanhoDe(b); sc.add(b); bs = [b]; const [y, alt, a, t] = RET[kind] || [b.M.cab * b.M.esc, 88, 1.4, 4.488], W = 600, H = 380, D = alt / (2 * Math.tan(Math.PI / 22.5));
+    animaBoneco(b, { a, retrato: true, lado: 1, walk: 0, mv: false, atk: 0, hurt: 0, dash: 0, t }, 9); if (b.fig) b.mat.clarao.value = 0; R.setPixelRatio(1); R.setSize(W, H, false); const c = new THREE.PerspectiveCamera(16, W / H, 10, 5000); c.position.set(0, y - D * .06, D); c.lookAt(0, y, 0); limites(); R.render(sc, c);
+    retratos[k] = cv.toDataURL('image/png'); limpa(); chao.visible = true; modo = null; return retratos[k];
+  }
   // m: {quem:[tipo,cor], casa, pose:'festa'|'triste'|''}
   function monta(el, m) {
     el.append(cv); const id = JSON.stringify([m.quem, !!m.casa]); if (modo?.id !== id) {
@@ -45,5 +52,5 @@ const Palco = (() => {
     if (nasce) { const a = Math.PI / 2 + rumo; b.base = a; b.torce = b.olha = 0; b.ry = Math.PI / 2 - a; b.vry = 0; b.giro.rotation.set(0, b.ry, 0); Figura.nasce(b, { a, walk: 0, mv: false, dash: 0, t, lado: 1 }, entrou, dt); } else animaBoneco(b, { a: Math.PI / 2 + (modo.pose === 'festa' || !larga ? 0 : Math.sin(t * .7) * .22 * (ENT === Pseudo ? 0 : brota ? Math.min(1, Math.max(0, (entrou - Donny.FIM) / 1.5)) : 1)) + rumo, walk: 0, mv: false, escudo: sombra && T ? Math.max(.001, T) : 0, lado: toque < .45 ? vez : Math.floor(t / 6) % 2 ? 1 : -1, atk: sombra ? 0 : brota && T ? 1 - T : T, hurt: aterra ? 1 : 0, dash: 0, t, festa, triste: modo.pose === 'triste' }, dt); if (ENT === Donny) Donny.entra(b, entrou, dt, modo.quem[1] || 0, T > 0); if (b.fig) b.mat.clarao.value = 0; else b.mat.emissive.setRGB(0, 0, 0); if (ENT === Pseudo) Pseudo.entra(b, entrou, dt, modo.quem[1] || 0, T > 0, modo.quem[2]);
     gente.forEach((p, i) => { const L = 620, v = i ? 62 : 48, x = ((t * v + i * 330) % (L * 2)) - L, s = i ? -1 : 1; p.position.set(x * s, 0, i ? -150 : -262); /* de noite não passa ninguém; depois voltam a entrar por fora do ecrã */ if (ENT === Pseudo && nasceD) p.visible = false; else if (Math.abs(x) > L * .9) p.visible = true; animaBoneco(p, { a: i ? Math.PI : 0, walk: t * (i ? 9 : 7), mv: true, atk: 0, hurt: 0, dash: 0, t: t + i }, dt); }); R.render(sc, cam);
   }
-  return { init, cara, monta, desenha };
+  return { init, cara, retrato, monta, desenha };
 })();

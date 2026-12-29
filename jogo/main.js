@@ -70,7 +70,7 @@ function gente(k = ver?.k || save.kind, t = cor(k)) {
   Palco.monta(ui.querySelector('.palco'), { quem: [k, t, cinto(k)], pose: '' }); if (calm) Palco.desenha(1, 9);
 }
 function loja() {
-  show(`${volta('Loja')}<section class="ficha"><h2>Visuais</h2><div class="trio claro seis">${K.flatMap(k => CFG.visuais[k].map((v, i) => i ? `<button data-loja="${k},${i}">${face({ kind: k, tint: i })}<span>${v[0]}</span><small>${temVisual(k, i) ? 'É teu' : preco(v)}</small></button>` : '')).join('')}</div></section>`, 'folha');
+  show(`${volta('Loja')}<section class="ficha"><h2>Visuais</h2><div class="trio claro seis">${K.flatMap(k => CFG.visuais[k].map((v, i) => i ? `<button data-loja="${k},${i}">${face({ kind: k, tint: i })}<span>${v[0]}</span><small>${temVisual(k, i) ? 'É teu' : preco(v)}</small></button>` : '')).join('')}</div></section><section class="ficha"><h2>Para o teu cartão</h2><div class="trio quatro pecas">${Cartoes.TIPOS.flatMap(t => Object.keys(Cartoes.CAT[t]).filter(id => Cartoes.CAT[t][id].preco).map(id => peca(t, id, true))).join('')}</div></section>`, 'folha');
 }
 function novidades() {
   show(`${volta('Novidades')}<div class="duas"><section class="ficha"><h2>Missões de hoje</h2>${missoes().map((m, i) => { const [t, n, p] = CFG.missoes[m.id]; return `<div class="missao"><div><b>${t}</b><i><u style="width:${m.n / n * 100}%"></u></i><small>${Math.min(m.n, n)} de ${n}</small></div>${m.ok ? '<span>Recebida</span>' : `<button data-m="${i}" ${pronta(m) ? '' : 'disabled'}>${ic('carica')}${p}</button>`}</div>`; }).join('')}</section>
@@ -80,15 +80,30 @@ const porLigar = (t, p) => show(`${volta(t)}<section class="ficha"><h2>Ainda nã
 function perfil() {
   const s = K.map(numeros).reduce((a, n) => { for (const q in n) a[q] = q === 'maxK' ? Math.max(a[q] || 0, n[q]) : (a[q] || 0) + n[q]; return a; }, {}), v1 = x => x.toFixed(1).replace('.', ','), pc = x => s.j ? `${x} (${Math.round(x / s.j * 100)}%)` : x;
   const topo = [['Jogos', s.j], ['Colocação média', s.j ? v1(s.soma / s.j) : '–'], ['K/D', s.j ? v1(s.kills / Math.max(1, s.mortes)) : '–']], n = [['Vitórias', pc(s.vit)], ['Top 6', pc(s.top6)], ['Kills', s.kills], ['Kills por jogo', s.j ? v1(s.kills / s.j) : '–'], ['Recorde de kills', s.maxK]], tot = K.reduce((a, k) => a + medalhas(k), 0), nv = nivel();
-  show(`${volta('Perfil')}<div class="duas"><div class="pilha"><section class="ficha"><label for="nome">O teu nome no jogo</label><input id="nome" maxlength="12" autocomplete="off" placeholder="Tu" value="${esc(save.nome)}"><p class="nv">Nível ${nv.n}</p><i class="barra"><u style="width:${nv.pc}%"></u></i></section>
+  merecidos(); show(`${volta('Perfil')}<section class="ficha pcartao"><div class="amostra">${oMeu()}</div><button data-ir="cartao" class="grande">Mudar cartão</button></section><div class="duas"><div class="pilha"><section class="ficha"><label for="nome">O teu nome no jogo</label><input id="nome" maxlength="12" autocomplete="off" placeholder="Tu" value="${esc(save.nome)}"><p class="nv">Nível ${nv.n}</p><i class="barra"><u style="width:${nv.pc}%"></u></i></section>
   <section class="ficha"><h2>Medalhas totais<em>${tot}</em></h2><ol class="lista">${K.map(k => `<li>${face({ kind: k, tint: cor(k) })}<span>${CFG.personagens[k].nome}</span>${fita(medalhas(k))}<b>${medalhas(k)}</b></li>`).join('')}</ol></section></div>
   <div class="pilha"><section class="ficha"><h2>Números</h2><div class="tres">${topo.map(([a, b]) => `<div><b>${b}</b><span>${a}</span></div>`).join('')}</div><dl class="numeros">${n.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></section><section class="ficha"><h2>Cinturões</h2><ol class="lista">${CFG.cinturoes.map(([q, a, c]) => `<li><u class="fita" style="background:${c}"></u><span>${a[0].toUpperCase() + a.slice(1)}</span><b>${q}</b></li>`).join('')}</ol></section></div></div>`, 'folha');
+}
+// o teu cartão: fundo, emblema e moldura. Tocar numa peça tua usa-a logo; numa fechada mostra como fica e como se ganha
+let prova = null; const somas = () => K.map(numeros).reduce((a, n) => { for (const q of ['j', 'kills', 'vit', 'top6']) a[q] += n[q]; return a; }, { j: 0, kills: 0, vit: 0, top6: 0, med: K.reduce((a, k) => a + medalhas(k), 0) });
+const merecidos = () => { const n = Cartoes.merece(save, somas()); if (n.length) keep(); return n; };
+const oMeu = (c = Cartoes.meu(save)) => Cartoes.html({ name: nome(), kind: save.kind, tint: cor(save.kind), med: medalhas(save.kind), nivel: nivel().n, cartao: c, me: false }, Palco.retrato);
+const CADEADO = '<span class="cad"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" style="stroke:#fff;stroke-width:3"/><rect x="4" y="10.500" width="16" height="11" rx="3" fill="#ffd21f"/></svg></span>';
+function peca(t, id, naLoja) {
+  const q = Cartoes.CAT[t][id], r = Cartoes.RAR[q.rar], meu = Cartoes.tem(save, t, id), usa = Cartoes.meu(save)[t] === id, ver = prova ? prova[0] === t && prova[1] === id : usa;
+  const vista = t === 'fundo' ? `<span class="ver" style="background-image:url(${Cartoes.fundo(id)})"></span>` : t === 'emblema' ? `<span class="ver"><img src="${Cartoes.emblema(id)}" alt=""></span>` : `<span class="ver"><span class="mol m-${id}"><span class="ct-mol"><i></i></span><span class="ct-fundo" style="background:#1b9c8f"></span><span class="ct-canto"></span></span></span>`;
+  return `<button data-peca="${t},${id}" aria-pressed="${ver}" class="${meu || naLoja ? '' : 'fechado'}${usa ? ' usa' : ''}" aria-label="${q.nome}, ${r[0]}${usa ? ', em uso' : meu ? '' : ', por desbloquear'}">${vista}<span>${q.nome}</span><span class="rar" style="--r:${r[1]}">${r[0]}</span>${naLoja ? `<small>${meu ? 'É teu' : ic(q.preco[1].slice(0, -1)) + q.preco[0]}</small>` : meu ? '' : CADEADO}</button>`;
+}
+function cartao() {
+  merecidos(); const c = Cartoes.meu(save); if (prova && Cartoes.tem(save, ...prova)) prova = null; const q = prova && Cartoes.CAT[prova[0]][prova[1]], n = somas(), v = q?.preco, falta = v ? v[0] - save[v[1]] : 0;
+  const diz = !q ? '<p class="nota diz">Toca numa peça para a usar</p>' : v ? `<button id="cpeca" class="grande" ${falta > 0 ? 'disabled' : ''}>${falta > 0 ? `Faltam ${falta} ${v[1]}` : `Comprar por ${v[0]} ${v[1]}`}</button>` : `<p class="nota diz">Para desbloquear: ${q.meta[2][0].toLowerCase() + q.meta[2].slice(1)} (${Math.min(n[q.meta[0]], q.meta[1])} de ${q.meta[1]})</p>`;
+  show(`${volta('O teu cartão')}<div class="duas"><div class="esq"><div class="amostra">${oMeu(prova ? { ...c, [prova[0]]: prova[1] } : c)}</div>${diz}</div><div class="dta">${Cartoes.TIPOS.map(t => `<section class="ficha"><h2>${Cartoes.NOMES_TIPO[t]}</h2><div class="trio quatro pecas">${Object.keys(Cartoes.CAT[t]).map(id => peca(t, id)).join('')}</div></section>`).join('')}</div></div>`, 'folha');
 }
 function opcoes() {
   show(`${volta('Opções')}<div class="duas"><section class="ficha linha"><b>Som</b><button id="som" class="leve" aria-pressed="${!save.mudo}">${save.mudo ? 'Desligado' : 'Ligado'}</button></section>
   <section class="ficha"><h2>Como se joga</h2><p>Arrasta o polegar esquerdo para andar. O botão grande ataca o mais próximo, ou arrasta-o para apontar. O botão do super acende quando dás dano suficiente.</p><p>Bate nos carrinhos para os atirar aos outros. Parte os caixotes com uma estrela: a sandes cura, a bebida acelera e a caixa de cartão esconde-te. Cuidado com o chão molhado.</p><p>No computador: WASD para andar, rato para apontar e atacar, espaço para o super.</p></section></div>`, 'folha');
 }
-const IR = { casa: menu, gente: () => { ver = null; gente(); }, loja, novidades, perfil, opcoes, amigos: () => porLigar('Amigos', 'Os amigos precisam do jogo online, com contas de jogador. O lugar deles já fica guardado aqui.'), cla: () => porLigar('Clã', 'Os clãs precisam do jogo online, com contas de jogador. O lugar deles já fica guardado aqui.') }, ganha = n => { save.caricas += n; keep(); };
+const IR = { casa: menu, gente: () => { ver = null; gente(); }, loja, novidades, perfil, opcoes, cartao: () => { prova = null; cartao(); }, amigos: () => porLigar('Amigos', 'Os amigos precisam do jogo online, com contas de jogador. O lugar deles já fica guardado aqui.'), cla: () => porLigar('Clã', 'Os clãs precisam do jogo online, com contas de jogador. O lugar deles já fica guardado aqui.') }, ganha = n => { save.caricas += n; keep(); };
 const caixaReg = () => { tone(990, 990, .07, 'square', .07); tone(1320, 1320, .22, 'square', .07, .08); }, salta = () => { const b = $('#bolsa'); if (b && !calm) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 320); };
 ui.addEventListener('input', e => { if (e.target.id === 'nome') { save.nome = e.target.value.trim(); keep(); } });
 ui.addEventListener('click', e => {
@@ -96,6 +111,8 @@ ui.addEventListener('click', e => {
   if (d.ir) IR[d.ir]();
   else if (b.id === 'mapas') { const p = $('#depois'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden); }
   else if (d.loja) { const [k, t] = d.loja.split(','); gente(k, +t); }
+  else if (d.peca) { const s = ui.scrollTop, [t, id] = d.peca.split(','); if (Cartoes.tem(save, t, id)) { Cartoes.meu(save)[t] = id; prova = null; keep(); } else prova = [t, id]; cartao(); ui.scrollTop = s; foco(`[data-peca="${d.peca}"]`); }
+  else if (b.id === 'cpeca') { const s = ui.scrollTop, [t, id] = prova; if (Cartoes.compra(save, t, id)) { Cartoes.meu(save)[t] = id; prova = null; keep(); caixaReg(); } cartao(); ui.scrollTop = s; salta(); }
   else if (d.p) { const s = ui.scrollTop; gente(d.p); ui.scrollTop = s; foco(`[data-p=${d.p}]`); }
   else if (d.t) { const s = ui.scrollTop; gente(ver.k, +d.t); ui.scrollTop = s; foco(`[data-t="${d.t}"]`); }
   else if (b.id === 'usar') { const { k, t } = ver, s = ui.scrollTop; if (!temVisual(k, t)) { const v = CFG.visuais[k][t], q = bolso(v); if (save[q] < v[1]) return; save[q] -= v[1]; (save.tem[k] ||= []).push(t); caixaReg(); } save.visual[k] = t; save.kind = k; keep(); gente(k, t); ui.scrollTop = s; salta(); }
@@ -133,13 +150,13 @@ function start(ph) {
   comeca(2.2, { titulo: tit, depois: () => say(tit, dica, 3.2) });
 }
 function comeca(espera, arranque) {
-  Arranque.esconde(); aArrancar = false;
+  Arranque.esconde(); aArrancar = false; if (arranque) Cartoes.demo(g.ps, save, nivel().n); // antes da cena, para o cinturão bater certo com as medalhas do cartão
   Cena.abre(g); hud.classList.toggle('treino', !!g.treino); hud.classList.remove('commapa');
   size(); parts = []; Golpes.limpa(); endT = outra = 0; count = espera; pts = 0; cam.x = g.me.x; cam.y = g.me.y; paused = false; watching = null; joy = atkP = supP = null; keys.clear(); mouse.down = false; inp.super = false; inp.bate = null; ui.hidden = true; hud.hidden = !!arranque; last.v = '';
   $('#feed').textContent = ''; $('#aviso').classList.remove('on'); Aviso.tira(); frase = null; if (g.m.zona) for (const p of g.ps) Palco.cara(p.kind, p.tint || 0); // as caras ficam prontas antes de começar, para não prender o jogo a meio
   if (arranque) {
     aArrancar = true; render(0);
-    Arranque.mostra($('#app'), g, { titulo: arranque.titulo, face, fita, ic, som: tone, ruido: hiss, calmo: calm, onFim: () => { aArrancar = false; prev = performance.now(); if (!g) return; hud.hidden = false; arranque.depois?.(); } });
+    Arranque.mostra($('#app'), g, { titulo: arranque.titulo, retrato: Palco.retrato, som: tone, ruido: hiss, calmo: calm, onFim: () => { aArrancar = false; prev = performance.now(); if (!g) return; hud.hidden = false; arranque.depois?.(); } });
   }
 }
 let outra = 0; // segundos até voltar ao lobby, depois de cair ou de alguém ganhar
@@ -170,7 +187,7 @@ function fecha() {
   const me = g.me, k = me.kind; if (!g.safe || !me.place) return 0; const c = g.conta ||= { d: 0, k: 0, feita: false }, novas = me.kills - c.k; if (c.feita && !novas) return c.d;
   const n = numeros(k), was = medalhas(k); save.med[k] = Math.max(0, was + novas * CFG.mercado.kill + (c.feita ? 0 : pontosLugar(me.place))); save.melhor[k] = Math.max(save.melhor[k] || 0, save.med[k]);
   if (!c.feita) { n.j++; n.soma += me.place; if (me.place === 1) n.vit++; else n.mortes++; if (me.place <= 6) n.top6++; }
-  n.kills += novas; n.maxK = Math.max(n.maxK, me.kills); save.jogos[k] = n; c.k = me.kills; c.feita = true; c.d += save.med[k] - was; keep(); return c.d;
+  n.kills += novas; n.maxK = Math.max(n.maxK, me.kills); save.jogos[k] = n; c.k = me.kills; c.feita = true; c.d += save.med[k] - was; merecidos(); keep(); return c.d;
 }
 const ditas = d => `${sig(d)} ${Math.abs(d) === 1 ? 'medalha' : 'medalhas'}`;
 function results(desistiu) {
