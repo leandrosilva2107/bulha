@@ -9,7 +9,7 @@ if (save.viu2 && !save.viu3) save.kind = 'arvore'; save.viu3 = 1; if (save.viu2 
 if (!save.viu1) { save.viu1 = 1; save.kind = 'sombra'; }
 if (save.modo !== 'treino') save.modo = 'mercado'; // só há o supermercado e o treino
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } };
-let W, Hh, dpr, Z = 1, g = null, T = null, paused = false, endT = 0, cam = { x: 0, y: 0 }, parts = [], shake = 0, count = 0, now = 0, watching = null, perk = null, phase = 1, pts = 0;
+let W, Hh, dpr, Z = 1, g = null, T = null, paused = false, aArrancar = false, endT = 0, cam = { x: 0, y: 0 }, parts = [], shake = 0, count = 0, now = 0, watching = null, perk = null, phase = 1, pts = 0;
 function size() { W = Deitado.w; Hh = Deitado.h; const pr = devicePixelRatio || 1; dpr = Math.min(pr, 3); /* nomes e barras usam toda a nitidez do ecrã; o 3D fica no máximo a 2 */ cv.width = W * dpr; cv.height = Hh * dpr; Z = Math.max(.42, Math.min(1.25, Math.sqrt(W * Hh) / 880)) / (g?.m.zona ? CFG.camara.longeZona : CFG.camara.longe); Cena.size(W, Hh, Math.min(pr, 2), Z); }
 try { Cena.init($('#tela3d')); Palco.init(); } catch (e) { $('#ui').innerHTML = '<h1>Bulha!<small>Este browser não consegue mostrar 3D. Experimenta abrir o link no Chrome atualizado.</small></h1>'; throw e; }
 const ajusta = () => { if (deitar()) { size(); if (ui.classList.contains('casa') && !ui.hidden) menu(); } };
@@ -122,20 +122,25 @@ function treino(ant) { // sem zona, sem medalhas e sem fim
 function zona(ant) {
   const z = Object.values(MAPAS).find(q => q.id === g?.m.id) || MAPAS[modo()], id = z.id;
   if (!ZONAS[id]) { if (aCarregar) return; aCarregar = true; const b = $('#jogar'); if (b) { b.textContent = 'A abrir…'; b.disabled = true; } Zona.carrega(id).then(() => { aCarregar = false; if (!g) zona(ant); }).catch(() => { aCarregar = false; if ($('#jogar')) { menu(); $('#jogar').textContent = 'Tenta outra vez'; } }); return; }
-  phase = 0; const k = save.kind; g = createGame(id, newZona(id, k, cor(k), nome(), medalhas(k), melhor, manhaT[k] || manhaDe(k) || true), { treino: true, skill: .3 }); g.me.aim = -Math.PI / 2; if (ant) { g.me.x = ant.x; g.me.y = ant.y; } comeca(ant ? .01 : 1.2); if (!ant) say(z.nome, z.dica, 3.4);
+  phase = 0; const k = save.kind; g = createGame(id, newZona(id, k, cor(k), nome(), medalhas(k), melhor, manhaT[k] || manhaDe(k) || true), { treino: true, skill: .3 }); g.me.aim = -Math.PI / 2; if (ant) { g.me.x = ant.x; g.me.y = ant.y; } comeca(ant ? .01 : 1.0, !ant && { titulo: z.nome, depois: () => say(z.nome, z.dica, 3.4) });
 }
 function trocar() { if (!g || paused || acabou()) return; paused = true; show(`<h1>Trocar de personagem</h1><div class="trio quatro">${K.map(q => `<button data-troca="${q}" aria-pressed="${q === g.me.kind}">${face({ kind: q, tint: cor(q) })}<span>${CFG.personagens[q].nome}</span></button>`).join('')}</div>${g.me.c.melhorias ? `<div class="melh">${[['', 'Parede normal'], ...Object.entries(g.me.c.melhorias).map(([i, q]) => [i, q.nome])].map(([i, n]) => `<button data-melh="${i}" aria-pressed="${i === (g.me.melhoria || '')}">${n}</button>`).join('')}</div>` : ''}${Object.keys(g.me.c.manhas || {}).length > 1 ? `<div class="melh">${Object.entries(g.me.c.manhas).map(([i, q]) => `<button data-mt="${i}" aria-pressed="${i === g.me.manha}">${q.nome}</button>`).join('')}</div>` : ''}<button id="seguir" class="leve">Continuar</button>`, 'mau curto largo'); }
 function start(ph) {
   phase = ph; const skill = .3 + (ph === 2 ? .08 : 0);
   g = createGame(mapa1, ph === 1 ? T.arenas[T.mine] : finalists(T, perk), { skill, fase: ph === 1 ? 'fase1' : 'final' });
   if (ph === 2) { save.finais++; avanca('final'); } keep();
-  comeca(3.2);
-  say(ph === 1 ? `Fase 1, arena ${T.mine + 1}` : 'Final', ph === 1 ? 'Os 4 últimos de pé passam à final' : 'Restam os 20 melhores. O top 10 ganha extra', 3.2);
+  const tit = ph === 1 ? `Fase 1 · Arena ${T.mine + 1}` : 'Final', dica = ph === 1 ? 'Os 4 últimos de pé passam à final' : 'Restam os 20 melhores. O top 10 ganha extra';
+  comeca(2.2, { titulo: tit, depois: () => say(tit, dica, 3.2) });
 }
-function comeca(espera) {
+function comeca(espera, arranque) {
+  Arranque.esconde(); aArrancar = false;
   Cena.abre(g); hud.classList.toggle('treino', !!g.treino); hud.classList.remove('commapa');
-  size(); parts = []; Golpes.limpa(); endT = outra = 0; count = espera; pts = 0; cam.x = g.me.x; cam.y = g.me.y; paused = false; watching = null; joy = atkP = supP = null; keys.clear(); mouse.down = false; inp.super = false; inp.bate = null; ui.hidden = true; hud.hidden = false; last.v = '';
+  size(); parts = []; Golpes.limpa(); endT = outra = 0; count = espera; pts = 0; cam.x = g.me.x; cam.y = g.me.y; paused = false; watching = null; joy = atkP = supP = null; keys.clear(); mouse.down = false; inp.super = false; inp.bate = null; ui.hidden = true; hud.hidden = !!arranque; last.v = '';
   $('#feed').textContent = ''; $('#aviso').classList.remove('on'); Aviso.tira(); frase = null; if (g.m.zona) for (const p of g.ps) Palco.cara(p.kind, p.tint || 0); // as caras ficam prontas antes de começar, para não prender o jogo a meio
+  if (arranque) {
+    aArrancar = true; render(0);
+    Arranque.mostra($('#app'), g, { titulo: arranque.titulo, face, fita, ic, som: tone, ruido: hiss, calmo: calm, onFim: () => { aArrancar = false; prev = performance.now(); if (!g) return; hud.hidden = false; arranque.depois?.(); } });
+  }
 }
 let outra = 0; // segundos até voltar ao lobby, depois de cair ou de alguém ganhar
 const acabou = () => !!(g?.safe && (g.me.place || g.ganhou)); // já não se troca de personagem nem se recomeça
@@ -190,7 +195,7 @@ function results(desistiu) {
   Palco.monta(ui.querySelector('.palco'), { quem: [me.kind, me.tint, cinto(k)], pose: tot > 0 ? 'festa' : 'triste' }); if (calm) Palco.desenha(.2, 1);
   tone(tot > 0 ? 440 : 300, tot > 0 ? 880 : 140, .4, 'triangle', .12); if (tot > 0) tone(660, 1320, .5, 'triangle', .1, .15);
 }
-function pause() { if (!g || paused || !ui.hidden) return; paused = true; show(`<h1>Pausa</h1><button id="seguir" class="grande">Continuar</button><button id="sair" class="leve">${g.m.zona ? 'Sair do mapa' : g.treino ? 'Sair do treino' : 'Desistir da partida'}</button>${g.safe && !g.me.place ? `<p class="nota">Se saíres agora, ficas em ${g.ps.reduce((n, p) => n + !!p.alive, 0)}.º lugar</p>` : ''}`, 'mau curto'); }
+function pause() { if (!g || paused || aArrancar || !ui.hidden) return; paused = true; show(`<h1>Pausa</h1><button id="seguir" class="grande">Continuar</button><button id="sair" class="leve">${g.m.zona ? 'Sair do mapa' : g.treino ? 'Sair do treino' : 'Desistir da partida'}</button>${g.safe && !g.me.place ? `<p class="nota">Se saíres agora, ficas em ${g.ps.reduce((n, p) => n + !!p.alive, 0)}.º lugar</p>` : ''}`, 'mau curto'); }
 function resume() { paused = false; ui.hidden = true; hud.hidden = false; }
 document.addEventListener('visibilitychange', () => document.hidden && pause()); $('#pausa').onclick = $('#pausa').onpointerdown = pause; $('#trocar').onclick = trocar; $('#repor').onclick = () => { if (g?.treino && !acabou()) treino(); }; $('#trocar').onpointerdown = trocar; // com um dedo a andar, o outro não gera click
 
@@ -222,7 +227,7 @@ const up = (e, cancel) => {
   if (supP?.id === e.pointerId) { if (!cancel && !desiste(supP) && g && count <= 0) { const d = Math.hypot(supP.dx, supP.dy); inp.super = true; inp.superAim = d > 16 ? Math.atan2(supP.dy, supP.dx) : null; inp.superDist = Math.min(1, d / 85) * 500; } supP = null; }
 };
 addEventListener('pointerup', e => up(e)); addEventListener('pointercancel', e => up(e, true)); cv.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('keydown', e => { if (!g || !ui.hidden) return; if (/Key[JF]/.test(e.code) && !e.repeat) segura0 = now; keys.add(e.code); if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Escape') pause(); if (e.code === 'Space' && !e.repeat) inp.super = true; });
+addEventListener('keydown', e => { if (!g || !ui.hidden || aArrancar) return; if (/Key[JF]/.test(e.code) && !e.repeat) segura0 = now; keys.add(e.code); if (/Arrow|Space/.test(e.code)) e.preventDefault(); if (e.code === 'Escape') pause(); if (e.code === 'Space' && !e.repeat) inp.super = true; });
 addEventListener('keyup', e => { if (/Key[JF]/.test(e.code) && keys.has(e.code)) larga(); keys.delete(e.code); }); addEventListener('blur', () => { keys.clear(); mouse.down = false; });
 function readInput() {
   const k = (...c) => c.some(q => keys.has(q)) ? 1 : 0; inp.mx = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'); inp.my = k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp');
@@ -425,7 +430,7 @@ function hudUp(dt) {
 }
 let prev = performance.now(), acc = 0;
 function frame(t) {
-  const dt = Math.min(.12, (t - prev) / 1000); prev = t; requestAnimationFrame(frame); if (!g && !calm && !ui.hidden) Palco.desenha(t / 1000, dt); if (!g || paused) return; tick(dt);
+  const dt = Math.min(.12, (t - prev) / 1000); prev = t; requestAnimationFrame(frame); if (!g && !calm && !ui.hidden) Palco.desenha(t / 1000, dt); if (!g || paused || aArrancar) return; tick(dt);
 }
 // As regras andam 60 vezes por segundo certas, mas o ecrã não. Sem isto, quem corre depressa avança aos solavancos e o nome e a barra parecem desfocados.
 // Só para desenhar, cada coisa que anda fica entre a posição anterior e a atual; depois volta ao sítio certo, por isso as regras não mudam

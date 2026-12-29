@@ -62,8 +62,54 @@ label{display:block;font-weight:900;margin-bottom:6px}input{width:100%;height:46
 @container (max-height:450px){.depois>b,.depois .carta small{display:none}.depois:not([hidden]){gap:4px 6px}.depois .carta{padding:2px 5px}.depois .carta img{height:28px;width:44px}}@container (max-height:335px){.depois:not([hidden]){gap:3px 6px;padding:5px 8px}.depois .carta img{height:25px;width:40px}}@container (max-width:640px){.depois .carta{gap:6px}.depois .carta b{font-size:14.5px;white-space:nowrap}}
 @container (max-width:640px){.perfil{width:140px}.lado{width:58px}.lado span{display:none}.quadro{justify-content:center}.jogo{width:180px}.bolsa{padding-right:8px;font-size:16px}.jogo{width:196px}.carta{gap:7px}.carta img{width:46px}.carta b{font-size:15px}.carta small{font-size:13px}}
 @container (min-height:480px){.lado{top:110px}.jogo{width:260px}.jogo .grande{min-height:92px;font-size:42px}.lado{width:200px}.quadro{height:62px;font-size:20px}}
-.depois:not([hidden]){width:auto;margin-left:0;grid-template-columns:1fr}</style></head><body><div id="app"><canvas id="tela3d" aria-hidden="true"></canvas><canvas id="tela" aria-label="Arena do jogo"></canvas>
+.depois:not([hidden]){width:auto;margin-left:0;grid-template-columns:1fr}
+#arranque{position:absolute;inset:0;z-index:20;container:arr / size;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(6px,2cqh,14px);padding:clamp(8px,2.4cqh,20px) clamp(12px,3cqw,32px);background:#104f49;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:pointer;transition:opacity .32s ease,transform .32s ease}
+#arranque.sai{opacity:0;transform:scale(1.04);pointer-events:none}
+.arr-fundo{position:absolute;inset:-40%;z-index:0;background:repeating-conic-gradient(from 0deg at 50% 50%,#126159 0 12deg,#1b7d72 12deg 24deg);animation:arr-gira 42s linear infinite;pointer-events:none}
+.arr-fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(20,96,88,0) 28%,rgba(30,10,44,.68) 100%)}
+@keyframes arr-gira{to{transform:rotate(360deg)}}
+.arr-topo{position:relative;z-index:1;display:flex;align-items:baseline;gap:12px;text-align:center}
+.arr-topo b{font:400 clamp(20px,5.2cqh,34px)/1 'Bowlby One',Barlow,sans-serif;color:var(--am);text-transform:uppercase;letter-spacing:.5px;text-shadow:0 3px 0 var(--ink)}
+.arr-topo span{font:700 clamp(12px,2.6cqh,16px)/1 Barlow,sans-serif;color:#e7fff9;text-shadow:0 2px 0 rgba(43,18,51,.7)}
+.arr-grelha{position:relative;z-index:1;flex:1;min-height:0;width:min(100%,1160px);max-height:min(calc(100cqh - 84px),60cqw);display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(6px,1.8cqh,12px) clamp(6px,1.1cqw,12px);perspective:980px;align-content:center}
+.arr-carta{position:relative;min-height:0;perspective:760px}
+.arr-eixo{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .52s cubic-bezier(.2,1.32,.38,1)}
+.arr-carta.virada .arr-eixo{transform:rotateY(180deg)}
+.arr-face{position:absolute;inset:0;border-radius:clamp(10px,2cqh,15px);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:clamp(2.5px,.55cqh,4px) solid var(--ink);box-shadow:0 clamp(3px,.8cqh,5px) 0 rgba(43,18,51,.85)}
+.arr-tras{display:grid;place-items:center;background:repeating-linear-gradient(-45deg,#331842 0 10px,#402052 10px 20px)}
+.arr-tras::before{content:"";position:absolute;inset:clamp(4px,1cqh,7px);border:2px dashed rgba(255,210,31,.48);border-radius:clamp(6px,1.4cqh,10px)}
+.arr-tras span{font:400 clamp(12px,3.2cqh,22px)/1 'Bowlby One',Barlow,sans-serif;color:rgba(255,210,31,.92);letter-spacing:1px;transform:rotate(-8deg);text-shadow:0 2px 0 rgba(20,6,28,.85)}
+.arr-carta.eu .arr-tras{background:repeating-linear-gradient(-45deg,#b52018 0 10px,#d42c22 10px 20px);border-color:#ff4c3e;box-shadow:0 0 0 2px var(--ink),0 clamp(3px,.8cqh,5px) 0 rgba(43,18,51,.9),0 0 18px rgba(232,57,44,.55)}
+.arr-carta.eu .arr-tras::before{border-color:rgba(255,226,115,.72)}
+.arr-carta.eu .arr-tras span{font-size:clamp(20px,5.6cqh,38px);color:var(--am);transform:none}
+.arr-frente{transform:rotateY(180deg);container-type:size;display:flex;align-items:center;gap:clamp(4px,3cqw,12px);padding:clamp(4px,4cqh,10px) clamp(6px,4cqw,14px) clamp(4px,4cqh,10px) clamp(2px,1.5cqw,8px);background:radial-gradient(circle at 22% 52%,rgba(255,255,255,.36),transparent 52%),linear-gradient(145deg,var(--c1),var(--c2))}
+.arr-frente::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.46) 46%,transparent 64%);transform:translateX(-120%)}
+.arr-carta.virada .arr-frente::after{animation:arr-brilho .58s ease-out .16s forwards}
+@keyframes arr-brilho{to{transform:translateX(120%)}}
+.arr-carta.eu .arr-frente{border-color:var(--verm);box-shadow:0 0 0 2.5px var(--am),0 clamp(3px,.8cqh,5px) 0 rgba(43,18,51,.9),0 0 22px rgba(255,210,31,.55)}
+.arr-tu{position:absolute;top:clamp(4px,4cqh,8px);right:clamp(5px,2.2cqw,10px);font:900 clamp(9px,8cqh,12px)/1 Barlow,sans-serif;font-style:normal;background:var(--verm);color:#fff;border:2px solid var(--ink);border-radius:6px;padding:2px 7px;box-shadow:0 1.5px 0 var(--ink);z-index:2}
+.arr-retrato{flex:0 0 40%;max-width:42%;height:96%;min-height:0;min-width:0;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden}
+.arr-retrato::before{content:"";position:absolute;left:50%;top:50%;width:min(96%,92cqh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.42),rgba(255,255,255,.08) 70%,transparent 72%)}
+.arr-retrato img.cara{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 5px rgba(43,18,51,.42))}
+.arr-info{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,1.8cqh,6px);text-align:left}
+.arr-pers{font:700 clamp(9px,7cqh,13px)/1 Barlow,sans-serif;color:rgba(255,255,255,.92);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(43,18,51,.65)}
+.arr-nome{font:900 clamp(13px,12.5cqh,24px)/1.05 Barlow,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(43,18,51,.85)}
+.arr-carta.eu .arr-nome{color:var(--am)}
+.arr-med{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:clamp(1px,1.2cqh,4px);font:900 clamp(11px,10cqh,18px)/1 Barlow,sans-serif;color:#fff;text-shadow:0 1.5px 0 rgba(43,18,51,.85)}
+.arr-med svg{width:clamp(13px,11cqh,20px);height:clamp(13px,11cqh,20px);flex:none}
+.arr-med .fita{width:clamp(16px,14cqh,26px);height:clamp(7px,5.5cqh,11px);border-width:2px}
+.arr-carta.larga .arr-retrato{flex:0 0 32%;max-width:34%}
+.arr-carta.larga .arr-info{padding-left:clamp(4px,1.5cqw,10px);gap:clamp(3px,2.2cqh,7px)}
+.arr-carta.larga .arr-nome{font-size:clamp(18px,19cqh,34px)}
+.arr-carta.larga .arr-pers{font-size:clamp(10px,8.5cqh,16px)}
+.arr-carta.larga .arr-med{font-size:clamp(14px,13cqh,24px)}
+.arr-carta.larga .arr-med svg{width:clamp(16px,14cqh,24px);height:clamp(16px,14cqh,24px)}
+.arr-pe{position:relative;z-index:1;font:700 clamp(11px,2.4cqh,14px)/1 Barlow,sans-serif;color:rgba(255,255,255,.78);text-shadow:0 1.5px 0 rgba(43,18,51,.7)}
+#arranque.calmo .arr-fundo,#arranque.calmo .arr-frente::after{animation:none}
+#arranque.calmo .arr-eixo{transition:none}
+@container arr (max-height:360px){.arr-grelha{max-height:calc(100cqh - 58px)}.arr-pe{display:none}}
+@container arr (max-width:700px){.arr-frente{flex-direction:column;justify-content:center;gap:2px;padding:4px 5px 5px}.arr-retrato{flex:0 0 54%;max-width:100%;width:100%;height:54%}.arr-info{width:100%;flex:none;align-items:center;text-align:center;gap:1px}.arr-pers{display:none}.arr-nome{font-size:clamp(11px,10.5cqh,16px);max-width:100%}.arr-med{justify-content:center;margin-top:0;font-size:clamp(10px,9cqh,14px)}.arr-med svg{width:clamp(12px,10cqh,15px);height:clamp(12px,10cqh,15px)}.arr-carta.larga .arr-frente{flex-direction:row;text-align:left;padding:6px 12px}.arr-carta.larga .arr-retrato{flex:0 0 36%;width:auto;height:94%}.arr-carta.larga .arr-info{flex:1;align-items:flex-start;text-align:left}.arr-carta.larga .arr-pers{display:block}}</style></head><body><div id="app"><canvas id="tela3d" aria-hidden="true"></canvas><canvas id="tela" aria-label="Arena do jogo"></canvas>
 <div id="hud" hidden><div id="fora"></div><div id="estado"></div><button id="pausa" aria-label="Pausa"><i></i><i></i></button><button id="repor" class="leve" aria-label="Repor"><svg viewBox="0 0 24 24" class="traco"><path d="M5.2 9A8 8 0 1 1 4.2 13.5M5 4V9H10"/></svg></button><button id="trocar" class="leve" aria-label="Trocar de personagem"><svg viewBox="0 0 24 24" class="traco"><path d="M4 8.500H18.500L15 5M20 15.500H5.500L9 19"/></svg></button><canvas id="mapa" width="176" height="150"></canvas><div id="feed"></div><div id="aviso" role="status"></div></div>
 <main id="ui" class="bom"><h1>Bulha!<small>A abrir a loja…</small></h1></main></div>
 <script src="three.min.js"></script><script src="sim.js"></script><script src="doces.js"></script><script src="safe.js"></script><script src="itens.js"></script><script src="bots.js"></script><script src="draw.js"></script><script src="modelos.js"></script><script src="obras.js"></script><script src="lobo.js"></script><script src="lobis.js"></script><script src="arvore.js"></script><script src="sombra.js"></script><script src="figura.js"></script><script src="donny.js"></script>
-<script src="muda.js"></script><script src="pseudo.js"></script><script src="vinhas.js"></script><script src="zona.js"></script><script src="golpes.js"></script><script src="mira.js"></script><script src="botoes.js"></script><script src="gosma.js"></script><script src="cena.js"></script><script src="palco.js"></script><script src="avisos.js"></script><script src="main.js"></script></body></html>
+<script src="muda.js"></script><script src="pseudo.js"></script><script src="vinhas.js"></script><script src="zona.js"></script><script src="golpes.js"></script><script src="mira.js"></script><script src="botoes.js"></script><script src="gosma.js"></script><script src="cena.js"></script><script src="palco.js"></script><script src="avisos.js"></script><script src="arranque.js"></script><script src="main.js"></script></body></html>

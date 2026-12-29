@@ -638,7 +638,7 @@ function newTreino(kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true
 
 // zona: quem joga e os bots. No supermercado (com safe) conta para medalhas; ver fecha() em main.js
 function newZona(id, kind, tint = 0, name = 'Tu', med = 0, perk = '', manha = true) {
-  const quantos = ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 11 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5 /* 11 bots: 12 jogadores, pedido do Jorge (27/12) */, S = Bots.espalha(ZONAS[id].spawns, quantos + 1), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: 0, casa }))];
+  const quantos = ZONAS[id].w * ZONAS[id].h > 1.2e7 ? 11 : ZONAS[id].w * ZONAS[id].h > 4e6 ? 8 : 5 /* 11 bots: 12 jogadores, pedido do Jorge (27/12) */, S = Bots.espalha(ZONAS[id].spawns, quantos + 1), n = shuffle(NOMES), ks = shuffle(['obras', 'lobo', 'arvore', 'sombra']); return [{ name, kind, tint, med, me: true, perk, manha, casa: S[0] }, ...S.slice(1).map((casa, i) => ({ name: n[i], kind: ks[i % 4], tint: 1 + i % 2, med: Math.max(0, Math.round(med + rnd(-250, 350) + (Math.random() < .12 ? rnd(400, 900) : 0))), casa }))];
 }
 
 function think(g, p, dt) {
