@@ -204,17 +204,17 @@
 },
 "jogo/entrada.css": {
 "pasta": [
-0,
-0
+8881,
+1798671555554
 ],
-"repo": "d36e08361abc7d4c8050be33311bd655f376c204"
+"repo": "d8b08d0b2879a7347b1619f6a00d6f11a63370ff"
 },
 "jogo/entrada.js": {
 "pasta": [
-0,
-0
+14708,
+1798671555301
 ],
-"repo": "c1fadaea3eb15114f6dd9118b1f15e6e7bcca672"
+"repo": "29d7bda3f6fb708ad61c23919b227f608d184da9"
 },
 "jogo/figura.js": {
 "pasta": [
@@ -5221,12 +5221,19 @@
 ],
 "repo": "6581dcbf207dab866c4cf94ce3e9135078edadc7"
 },
+"mapas/testes/entrada-nomes.js": {
+"pasta": [
+2126,
+1798671348703
+],
+"repo": "265987d8113aba574c342bd259adb610a4465226"
+},
 "mapas/testes/entrada.js": {
 "pasta": [
-0,
-0
+4555,
+1798671123191
 ],
-"repo": "238aa1fa0685c0ba1dda95c524dd2f56f7a609f4"
+"repo": "ae50b5fc18597e69de4579855129244adca7b34b"
 },
 "mapas/testes/es.js": {
 "pasta": [
