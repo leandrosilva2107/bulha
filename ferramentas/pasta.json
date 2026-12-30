@@ -55,6 +55,13 @@
 ],
 "repo": "6898a00a0236923f5306af8be8b1115d0cc5deed"
 },
+"jogo/animacoes/ferramentas/folha-zebob.js": {
+"pasta": [
+1265,
+1798672036647
+],
+"repo": "a142c48bf2ec24f8176f49c0ede98959b716c6cc"
+},
 "jogo/animacoes/ferramentas/folha.js": {
 "pasta": [
 1267,
@@ -69,12 +76,26 @@
 ],
 "repo": "51686bf2ad0244e017ba8ae05c6f524cc001becb"
 },
+"jogo/animacoes/ferramentas/mede-zebob.js": {
+"pasta": [
+1815,
+1798672036675
+],
+"repo": "155d642113c63f16889a5f5fed7504fc3c827a13"
+},
 "jogo/animacoes/ferramentas/monta-entrada-pseudo.py": {
 "pasta": [
 1809,
 1798321590447
 ],
 "repo": "678cdc4c47d84b222ca473a1de344b9f8dcf42d0"
+},
+"jogo/animacoes/ferramentas/monta-entrada-zebob.py": {
+"pasta": [
+1798,
+1798672036513
+],
+"repo": "fe6f89b706a08248f86319ae9d8da8aa6855c397"
 },
 "jogo/animacoes/ferramentas/monta-entrada.py": {
 "pasta": [
@@ -96,6 +117,13 @@
 1798318188755
 ],
 "repo": "48e438419942bd82a5b2e5770d9aa2e6ab3904f0"
+},
+"jogo/animacoes/ferramentas/palco-entrada-zebob.js": {
+"pasta": [
+2566,
+1798672036560
+],
+"repo": "77241fd228f9f1e8c4a076fc560f0151f8ec2445"
 },
 "jogo/animacoes/ferramentas/palco-entrada.js": {
 "pasta": [
@@ -407,10 +435,10 @@
 },
 "jogo/index.html": {
 "pasta": [
-21526,
-1798514382880
+21558,
+1798672036710
 ],
-"repo": "6b48157f6f6e4f37a163b0f7b0c902e9f811bd58"
+"repo": "a6f244e0a06a108791724a81cd0d5b9f2390722e"
 },
 "jogo/itens.js": {
 "pasta": [
@@ -498,10 +526,10 @@
 },
 "jogo/palco.js": {
 "pasta": [
-11606,
-1798512887094
+11797,
+1798672036230
 ],
-"repo": "6c6882fa65b11193a02f65082ff56f16acf6025d"
+"repo": "d278c1adc53f22ded315c248c601ded36d4d9770"
 },
 "jogo/pseudo.js": {
 "pasta": [
@@ -544,6 +572,13 @@
 1798257656753
 ],
 "repo": "576341dc581e606005a22feb933d02eb7455afe4"
+},
+"jogo/zebob.js": {
+"pasta": [
+40796,
+1798672036474
+],
+"repo": "f261d4fa1b1b38e57492eccc8bf60892394d7dbb"
 },
 "jogo/zona-mercado.json": {
 "pasta": [

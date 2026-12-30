@@ -6,10 +6,10 @@ Atualizado a 30/12/2026.
 Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro personagens. Antes da partida: cartões dos 12 jogadores e escolha do local de entrada. Na partida: safe à sorte, rebuçados, drops com itens especiais, minimapa e lista de kills. No fim: medalhas e perfil.
 
 ## A ser feito a 30/12/2026, noutras conversas
-- Entrada do Zé Bob no ecrã inicial. Donny, Pseudo e Yipsilon já têm.
 - Mapa novo no editor.
 
 ## À espera da opinião do Jorge
+- Entrada do Zé Bob no ecrã inicial (30/12): martelada que racha o chão e parte o muro, mapa rodado nos dedos, martelo ao ombro.
 - Cartões de entrada (29/12) e escolha do local, polida a 30/12: marcadores em três estados, zona acesa, 6 segundos.
 - Cara, luvas e roupa do Pseudo; modelo novo do lobisomem.
 - Super e passada do Yipsilon.
