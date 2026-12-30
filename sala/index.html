@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sala do Bulha!</title>
+<meta name="claude:search" content="Sala de controlo de um jogo de telemóvel em desenvolvimento: uma parede de telas, cada uma com a imagem e o estado de uma parte do jogo, e uma mesa amarela onde se escrevem notas sobre o que mudar. Também se pode chamar painel do projeto, quadro de estado ou lista de alterações.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;background:#34204e;color:#fff;font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:18px}
+p{margin:0}button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #35c9e8;outline-offset:3px}
+.d{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+/* parede */
+.parede{overflow-x:clip;background:linear-gradient(#472c69,#34204e 60%);padding-top:clamp(22px,3vw,40px)}
+.topo{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding-bottom:46px}
+.topo p{color:#d9cbee;margin-top:8px}
+.bot{display:inline-flex;align-items:center;justify-content:center;background:#ffd21f;color:#2b1233;border:0;border-radius:12px;padding:10px 22px;font-weight:800;text-decoration:none;min-height:44px;box-shadow:0 4px 0 #2b1233}
+.bot:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1233}.bot[disabled]{opacity:.5;cursor:default}
+#telas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,34px) clamp(12px,2.2vw,30px)}
+.tela{position:relative;background:#1b0b22;border:0;border-radius:16px;padding:8px 8px 12px;text-align:left;box-shadow:0 0 0 3px #2b1233,0 14px 0 -4px #25133a,0 0 46px #8a5fc733;transition:transform .15s}
+.tela::before,.tela::after{content:"";position:absolute;top:-34px;width:4px;height:34px;background:#25133a;z-index:0}
+.tela::before{left:22%}.tela::after{right:22%}
+.tela:hover{transform:translateY(-4px)}
+.vidro{display:block;position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#1f8f83}
+.vidro img{width:100%;height:100%;object-fit:cover;display:block}
+.vidro .inteira{object-fit:contain;background:#34204e}
+.vidro::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff3 0 18%,#fff0 18.5%);pointer-events:none}
+.vidro ul{margin:0;padding:clamp(8px,1.4vw,20px);list-style:none;display:grid;align-content:center;gap:clamp(2px,.6vw,8px);height:100%;font-weight:700;font-size:clamp(13px,1.5vw,18px);line-height:1.25}
+.vidro li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vidro.ti{background:#d8332a}
+.tela b{display:block;font-weight:800;font-size:clamp(15px,1.5vw,18px);line-height:1.2;padding:12px 6px 0}
+.tela small{display:block;font-size:14px;line-height:1.35;color:#cdbfe0;padding:4px 6px 0}
+.luz{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:8px 6px 0;color:#7ff0cf}
+.luz i{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:none}
+.luz.ti{color:#ffd21f}.luz.curso{color:#5fd4ff}
+.conta{position:absolute;top:-9px;right:-7px;background:#fff;color:#2b1233;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:800;z-index:2;box-shadow:0 0 0 3px #2b1233}
+/* chão */
+.chao{height:clamp(60px,9vw,120px);margin-top:44px;border-top:10px solid #25133a;background:repeating-conic-gradient(#bfe9d6 0 25%,#8fd3b9 0 50%) 50% 0/90px 60px;transform:perspective(300px) rotateX(38deg);transform-origin:top;margin-inline:-20vw}
+/* mesa */
+.mesa{position:relative;background:#ffd21f;color:#2b1233;padding-block:clamp(28px,4vw,52px) 70px;margin-top:-34px;border-top:12px solid #fff3a8;box-shadow:0 -10px 0 #2b1233}
+.mesa .d{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px clamp(24px,4vw,60px);align-items:start}
+form{display:grid;gap:12px;margin-top:18px}label{font-weight:800}
+textarea,select{width:100%;background:#fff;border:3px solid #2b1233;border-radius:12px;padding:11px 13px;font-size:16px}
+textarea{min-height:128px;resize:vertical;display:block}select{min-height:48px}
+.mesa .bot{background:#d8332a;color:#fff}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.linha h2{margin-right:auto}
+.lev{background:none;border:0;border-radius:10px;padding:8px 12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.sep{border:3px solid #2b1233;background:none;border-radius:12px;padding:6px 14px;font-weight:800}.sep[aria-pressed=true]{background:#2b1233;color:#fff}
+#notas{display:grid;gap:12px;margin-top:18px}
+.nota{background:#fff;border-radius:12px;padding:14px 16px 6px;box-shadow:0 4px 0 #c99a00;display:grid;gap:4px}
+.nota>p{white-space:pre-wrap;overflow-wrap:anywhere}.nota small{font-size:13px;font-weight:700;color:#6b5674}
+.nota.feita>p:not(.resp){color:#6b5674;text-decoration:line-through}
+.resp{background:#dff6ee;border-radius:8px;padding:8px 11px;margin-top:4px!important}
+.vazio{border:3px dashed #2b123366;border-radius:12px;padding:26px 18px;font-weight:700}
+#aviso{font-weight:700}#aviso:empty{display:none}
+/* tela aberta */
+dialog{border:0;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:18px;background:#fff;color:#2b1233;overflow:auto}
+dialog::backdrop{background:#14061cd9}
+dialog>img{width:100%;max-height:52vh;object-fit:contain;background:#1b0b22;display:block}
+.corpo{padding:20px clamp(16px,3vw,30px) 26px;display:grid;gap:18px}
+.corpo .luz{color:#08735b;padding:6px 0 0}.corpo .luz.ti{color:#a8231b}.corpo .luz.curso{color:#0b6485}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:18px 30px}
+.duas ul{margin:8px 0 0;padding-left:19px}.duas li{margin-bottom:6px}
+code{background:#f0e8f7;border-radius:6px;padding:2px 7px;font-size:14px;overflow-wrap:anywhere;display:inline-block;margin:0 5px 5px 0}
+#fecha{position:sticky;top:10px;float:right;margin:10px 10px -54px 0;z-index:3;background:#2b1233;color:#fff;border:0;border-radius:12px;padding:8px 18px;font-weight:800}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2b1233;color:#fff;border-radius:14px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 0 0 3px #fff;z-index:9;width:max-content;max-width:calc(100vw - 24px)}#toast[hidden]{display:none}
+@media(max-width:760px){#telas{grid-template-columns:repeat(2,minmax(0,1fr))}.mesa .d{grid-template-columns:minmax(0,1fr)}.vidro ul{font-size:13px;padding:8px 10px}#telas>:last-child:nth-child(odd){grid-column:span 2}:last-child:nth-child(odd)>.vidro{aspect-ratio:16/5}.linha h2{width:100%}}
+@media(max-width:480px){.tela small{display:none}.tela{padding:6px 6px 10px}.vidro li:nth-child(n+4){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<section class="parede"><div class="d"><div class="topo"><div><h1>Sala do Bulha!</h1><p id="quando">A ligar as telas…</p></div><a class="bot" id="jogar" href="https://claude.ai/artifact/TmuBYTizecSztHvbWT8AwE">Abrir o jogo</a></div>
+<div id="telas"></div></div><div class="chao" aria-hidden="true"></div></section>
+<section class="mesa" id="mesa"><div class="d">
+<div><h2>O que queres mudar?</h2><form id="nova"><label for="texto">A tua nota</label><textarea id="texto" maxlength="4000" placeholder="Por exemplo: o martelo do Zé Bob podia ser maior"></textarea><label for="onde">Sobre que tela?</label><select id="onde"><option value="geral">O jogo em geral</option></select><button class="bot" id="guarda" disabled>Guardar nota</button><p id="aviso" role="status">A abrir as notas…</p></form></div>
+<div><div class="linha"><h2>As tuas notas</h2><button class="sep" id="v-nova" aria-pressed="true">Por fazer</button><button class="sep" id="v-feita" aria-pressed="false">Feitas</button></div><div id="notas"></div><button class="lev" id="copia" hidden>Copiar as notas por fazer</button></div>
+</div></section>
+</main>
+<dialog id="aberta" aria-labelledby="a-nome"></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),LUZ={ok:'No jogo',ti:'À tua espera',curso:'Em curso'};
+const seguro=u=>/^https:\/\//.test(u)?esc(u):'#';
+let E={telas:[]},N=[],db=null,ver='nova',edita=null,pronto=false,tToast;
+const nomeDe=id=>E.telas.find(t=>t.id===id)?.nome||'O jogo em geral',porFazer=id=>N.filter(n=>n.estado!=='feita'&&(!id||n.tela===id));
+const lampada=t=>`<span class="luz ${esc(t.luz)}"><i></i>${esc(t.dizluz||LUZ[t.luz])}</span>`;
+const guardaLocal=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},leLocal=k=>{try{return localStorage.getItem(k)||''}catch{return ''}};
+function telas(){
+  $('telas').innerHTML=E.telas.map(t=>`<button class="tela" id="t-${esc(t.id)}"><span class="conta" hidden></span><span class="vidro ${t.img?'':esc(t.luz)}">${t.img?`<img src="${esc(t.img)}" alt=""${t.inteira?' class="inteira"':''}>`:`<ul>${(t.lista||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}</span><b>${esc(t.nome)}</b><small>${esc(t.resumo)}</small>${lampada(t)}</button>`).join('');
+  E.telas.forEach(t=>$('t-'+t.id).onclick=()=>abre(t));
+  $('onde').insertAdjacentHTML('beforeend',E.telas.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join(''));$('onde').value=leLocal('sala.onde')||'geral';if(!$('onde').value)$('onde').value='geral';
+  const q=E.telas.filter(t=>t.luz==='ti').length;$('quando').textContent=`Atualizada a ${E.atualizado}. ${q} telas à tua espera.`;$('jogar').href=seguro(E.jogo)==='#'?$('jogar').href:E.jogo;contas();
+}
+function contas(){for(const t of E.telas){const c=$('t-'+t.id)?.querySelector('.conta'),n=porFazer(t.id).length;if(c){c.hidden=!n;c.textContent=n+(n===1?' nota':' notas')}}}
+function abre(t){
+  const l=(h,a)=>a?.length?`<div><h3>${h}</h3><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'',ns=porFazer(t.id);
+  $('aberta').innerHTML=`<button id="fecha">Fechar</button>${t.img?`<img src="${esc(t.img)}" alt="Imagem de ${esc(t.nome)}">`:''}<div class="corpo"><div><h2 id="a-nome">${esc(t.nome)}</h2>${lampada(t)}</div><div class="duas">${l(t.id==='decidir'?'Para decidires':'Como está',t.esta)}${l('O que falta',t.falta)}${l('As tuas notas por fazer',ns.map(n=>n.texto))}</div><div><h3>Blocos de código</h3><p style="margin-top:8px">${(t.codigo||[]).map(c=>`<code>${esc(c)}</code>`).join('')}</p></div><div class="linha"><button class="bot" id="anota">Escrever uma nota</button>${t.link?`<a class="lev" style="color:inherit" href="${seguro(t.link[1])}">${esc(t.link[0])}</a>`:''}</div></div>`;
+  $('fecha').onclick=()=>$('aberta').close();$('anota').onclick=()=>{$('aberta').close();$('onde').value=t.id;guardaLocal('sala.onde',t.id);$('mesa').scrollIntoView();$('texto').focus({preventScroll:true})};
+  $('aberta').showModal();$('aberta').scrollTop=0;
+}
+$('aberta').onclick=e=>{if(e.target===$('aberta'))$('aberta').close()};
+function dia(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+function notas(){
+  contas();if(edita)return;
+  const L=N.filter(n=>(n.estado==='feita')===(ver==='feita')).sort((a,b)=>String(b.criada).localeCompare(String(a.criada)));
+  $('notas').innerHTML=L.map(n=>`<article class="nota ${n.estado==='feita'?'feita':''}" data-id="${esc(n.id)}"><small>${esc(nomeDe(n.tela))}, ${esc(dia(n.criada))}</small><p>${esc(n.texto)}</p>${n.resposta?`<p class="resp"><b>Claude:</b> ${esc(n.resposta)}</p>`:''}<div class="linha"><button class="lev" data-a="muda">${n.estado==='feita'?'Voltar a pôr por fazer':'Está feita'}</button><button class="lev" data-a="edita">Editar</button><button class="lev" data-a="apaga">Apagar</button></div></article>`).join('')||`<p class="vazio">${!pronto?'A abrir as notas…':ver==='feita'?'Ainda não há notas feitas.':'Nada por fazer. Escreve a primeira nota ou abre uma tela para anotar sobre ela.'}</p>`;
+  $('copia').hidden=!(ver==='nova'&&L.length);
+}
+function diz(t,f){clearTimeout(tToast);const o=$('toast');o.replaceChildren(t);if(f){const b=document.createElement('button');b.className='lev';b.textContent='Desfazer';b.onclick=()=>{o.hidden=true;f()};o.append(b)}else o.style.padding='12px 18px';if(f)o.style.padding='';o.hidden=false;tToast=setTimeout(()=>o.hidden=true,f?8000:4000)}
+const tenta=async f=>{try{await f();return true}catch(e){console.error(e);diz('Não ficou guardado. Tenta outra vez.');return false}};
+$('notas').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!db)return;const c=b.closest('.nota'),n=N.find(x=>x.id===c.dataset.id);if(!n)return;const d=db.doc('notas/'+n.id),{id,...dados}=n;
+  if(b.dataset.a==='muda'){const v=n.estado==='feita'?'nova':'feita';b.disabled=true;if(!await tenta(()=>d.update({estado:v})))b.disabled=false}
+  if(b.dataset.a==='apaga'){b.disabled=true;if(await tenta(()=>d.delete()))diz('Nota apagada.',()=>tenta(()=>d.set(dados)));else b.disabled=false}
+  if(b.dataset.a==='edita'){if(edita)return;edita=n.id;const t=document.createElement('textarea'),r=document.createElement('div');t.id='edita-texto';t.setAttribute('aria-label','Editar nota');t.maxLength=4000;t.value=n.texto;r.className='linha';r.innerHTML='<button class="lev" id="e-ok">Guardar</button><button class="lev" id="e-nao">Cancelar</button>';c.querySelector('p').replaceWith(t);c.querySelector('.linha').replaceWith(r);t.focus();
+    $('e-nao').onclick=()=>{edita=null;notas()};$('e-ok').onclick=async()=>{const v=t.value.trim();if(!v)return;$('e-ok').disabled=true;if(v===n.texto||await tenta(()=>d.update({texto:v}))){edita=null;const m=N.find(x=>x.id===n.id);if(m)m.texto=v;notas()}else $('e-ok').disabled=false}}
+};
+for(const v of ['nova','feita'])$('v-'+v).onclick=()=>{ver=v;edita=null;for(const x of ['nova','feita'])$('v-'+x).setAttribute('aria-pressed',x===v);notas()};
+$('texto').value=leLocal('sala.rascunho');$('texto').oninput=e=>guardaLocal('sala.rascunho',e.target.value);$('onde').onchange=e=>guardaLocal('sala.onde',e.target.value);
+$('nova').onsubmit=async e=>{e.preventDefault();const v=$('texto').value.trim();if(!v){$('texto').focus();return}if(!db)return;$('guarda').disabled=true;const agora=new Date().toISOString(),id=agora.replace(/\D/g,'').slice(0,17)+Math.random().toString(36).slice(2,6);
+  if(await tenta(()=>db.doc('notas/'+id).set({texto:v,tela:$('onde').value,estado:'nova',criada:agora}))){if($('texto').value.trim()===v){$('texto').value='';guardaLocal('sala.rascunho','')}if(ver!=='nova')$('v-nova').click();diz('Nota guardada.')}$('guarda').disabled=false};
+$('copia').onclick=async()=>{try{await navigator.clipboard.writeText(porFazer().map(n=>`- [${nomeDe(n.tela)}] ${n.texto}`).join('\n'));diz('Notas copiadas.')}catch{diz('O browser não deixou copiar.')}};
+fetch('estado.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{E=j;telas();notas()}).catch(e=>{console.error(e);$('quando').textContent='As telas não abriram. Recarrega a página.'});
+notas();
+const demora=setTimeout(()=>{if(!pronto)$('aviso').textContent='As notas estão a demorar a abrir. O que escreveres fica aqui como rascunho.'},10000);
+(async()=>{
+  let d=null;try{d=await window.claude?.use('db')}catch(e){console.error(e)}
+  if(!d){clearTimeout(demora);$('aviso').textContent='Aqui não dá para guardar notas. Abre a sala no claude.ai, com a tua conta.';return}
+  db=d;d.collection('notas').onSnapshot(s=>{clearTimeout(demora);N=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata?.fromCache||N.length){pronto=true;$('guarda').disabled=false;$('aviso').textContent=''}notas()},e=>{console.error(e);clearTimeout(demora);$('aviso').textContent='As notas não abriram. Recarrega a página.'});
+})();
+}
+</script></body></html>
