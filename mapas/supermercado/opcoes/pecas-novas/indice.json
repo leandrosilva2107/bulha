@@ -1,0 +1,338 @@
+[
+{
+"id": "moita",
+"nome": "Moita",
+"seccao": "Jardim",
+"classe": "esconde",
+"mini": "moita-0.webp",
+"v": [
+{
+"f": "moita-0.bin",
+"nv": 3828,
+"op": 12960,
+"vd": 0,
+"cx": [
+-1.497,
+-1.217,
+1.49,
+1.252
+],
+"h": 1.822,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "moita-longa",
+"nome": "Moita comprida",
+"seccao": "Jardim",
+"classe": "esconde",
+"mini": "moita-longa-0.webp",
+"v": [
+{
+"f": "moita-longa-0.bin",
+"nv": 5967,
+"op": 19950,
+"vd": 0,
+"cx": [
+-2.324,
+-1.226,
+2.233,
+1.262
+],
+"h": 1.767,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "carro-azul",
+"nome": "Carro azul",
+"seccao": "Rua",
+"classe": "tapa",
+"mini": "carro-azul-0.webp",
+"v": [
+{
+"f": "carro-azul-0.bin",
+"nv": 1056,
+"op": 5976,
+"vd": 0,
+"cx": [
+-1.785,
+-0.919,
+1.805,
+0.919
+],
+"h": 1.648,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "carro-vermelho",
+"nome": "Carro com malas",
+"seccao": "Rua",
+"classe": "tapa",
+"mini": "carro-vermelho-0.webp",
+"v": [
+{
+"f": "carro-vermelho-0.bin",
+"nv": 1120,
+"op": 6312,
+"vd": 0,
+"cx": [
+-1.785,
+-0.919,
+1.805,
+0.919
+],
+"h": 2.009,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "carro-verde",
+"nome": "Carro verde",
+"seccao": "Rua",
+"classe": "tapa",
+"mini": "carro-verde-0.webp",
+"v": [
+{
+"f": "carro-verde-0.bin",
+"nv": 1056,
+"op": 5976,
+"vd": 0,
+"cx": [
+-1.785,
+-0.919,
+1.805,
+0.919
+],
+"h": 1.648,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "camiao",
+"nome": "Camião das entregas",
+"seccao": "Rua",
+"classe": "tapa",
+"mini": "camiao-0.webp",
+"v": [
+{
+"f": "camiao-0.bin",
+"nv": 2060,
+"op": 11820,
+"vd": 0,
+"cx": [
+-3.48,
+-1.116,
+3.457,
+1.116
+],
+"h": 2.229,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "tombadas",
+"nome": "Estantes tombadas",
+"seccao": "Corredores",
+"classe": "esconde",
+"mini": "tombadas-0.webp",
+"v": [
+{
+"f": "tombadas-0.bin",
+"nv": 688,
+"op": 3264,
+"vd": 0,
+"cx": [
+-2.021,
+-1.697,
+2.109,
+1.81
+],
+"h": 1.984,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "arvore-grande",
+"nome": "Árvore com banco",
+"seccao": "Rua",
+"classe": "tapa",
+"mini": "arvore-grande-0.webp",
+"v": [
+{
+"f": "arvore-grande-0.bin",
+"nv": 5140,
+"op": 18144,
+"vd": 0,
+"cx": [
+-1.655,
+-1.647,
+1.683,
+1.677
+],
+"h": 2.877,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "fonte",
+"nome": "Fonte",
+"seccao": "Rua",
+"classe": "tapa",
+"mini": "fonte-0.webp",
+"v": [
+{
+"f": "fonte-0.bin",
+"nv": 1058,
+"op": 6180,
+"vd": 0,
+"cx": [
+-2.05,
+-2.05,
+2.05,
+2.05
+],
+"h": 2.29,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "castelo-caixas",
+"nome": "Castelo de caixas",
+"seccao": "Armazém",
+"classe": "esconde",
+"mini": "castelo-caixas-0.webp",
+"v": [
+{
+"f": "castelo-caixas-0.bin",
+"nv": 620,
+"op": 2880,
+"vd": 0,
+"cx": [
+-1.803,
+-1.463,
+1.868,
+1.465
+],
+"h": 2.61,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "iglu",
+"nome": "Iglu",
+"seccao": "Frio",
+"classe": "esconde",
+"mini": "iglu-0.webp",
+"v": [
+{
+"f": "iglu-0.bin",
+"nv": 1546,
+"op": 8580,
+"vd": 0,
+"cx": [
+-1.437,
+-1.795,
+1.423,
+1.438
+],
+"h": 1.715,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "gelado-gigante",
+"nome": "Gelado gigante",
+"seccao": "Frio",
+"classe": "tapa",
+"mini": "gelado-gigante-0.webp",
+"v": [
+{
+"f": "gelado-gigante-0.bin",
+"nv": 1988,
+"op": 11292,
+"vd": 0,
+"cx": [
+-0.95,
+-0.95,
+0.95,
+0.95
+],
+"h": 3.22,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "barco",
+"nome": "Barco da peixaria",
+"seccao": "Peixe",
+"classe": "tapa",
+"mini": "barco-0.webp",
+"v": [
+{
+"f": "barco-0.bin",
+"nv": 2260,
+"op": 13020,
+"vd": 0,
+"cx": [
+-2.363,
+-1.05,
+2.36,
+0.991
+],
+"h": 1.999,
+"tam": "",
+"cor": ""
+}
+]
+},
+{
+"id": "saldos",
+"nome": "Cesto gigante de saldos",
+"seccao": "Roupa",
+"classe": "esconde",
+"mini": "saldos-0.webp",
+"v": [
+{
+"f": "saldos-0.bin",
+"nv": 1506,
+"op": 8628,
+"vd": 0,
+"cx": [
+-1.06,
+-1.099,
+1.094,
+1.064
+],
+"h": 1.745,
+"tam": "",
+"cor": ""
+}
+]
+}
+]

@@ -1,0 +1,13 @@
+<body style="margin:0"><canvas id=c></canvas><script src="jogo/three.min.js"></script><script src="jogo/sim.js"></script><script src="jogo/draw.js"></script><script src="jogo/modelos.js"></script><script src="jogo/obras.js"></script><script src="jogo/lobo.js"></script><script src="jogo/lobis.js"></script><script src="jogo/arvore.js"></script><script src="jogo/sombra.js"></script><script src="jogo/figura.js"></script>
+<script>
+{const R=new THREE.WebGLRenderer({canvas:document.getElementById("c"),preserveDrawingBuffer:true,antialias:true});R.autoClear=false;const sc=new THREE.Scene();sc.background=new THREE.Color('#9fc7bd');sc.add(new THREE.HemisphereLight('#fff','#b7a0e0',2));
+const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#cfe5dd';x.fillRect(0,0,128,128);x.fillStyle='#a9cfc3';x.fillRect(0,0,64,64);x.fillRect(64,64,64,64);const T=new THREE.CanvasTexture(cv);T.wrapS=T.wrapT=THREE.RepeatWrapping;T.repeat.set(100,100);const f=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshBasicMaterial({map:T}));f.rotation.x=-Math.PI/2;sc.add(f);ZU.zona.value.set(-1e5,-1e5,1e5,1e5);
+
+window.folha=function(o){const n=o.n,cols=o.cols||n,w=o.w||230,h=o.h||200,V=o.vistas||['lado','jogo'],rows=Math.ceil(n/cols)*V.length;R.setPixelRatio(1);R.setSize(cols*w,rows*h);if(o.kind==="sombra")sc.background.set("#7fb2e6");R.setScissorTest(true);
+const b=criaBoneco(o.kind,0,0);tamanhoDe(b);sc.add(b);const sp=o.sp??236;let X=0,walk=0,t=1;const q={a:0,dir:o.dir??0,lado:1,mv:sp>0,hurt:0,dash:0,cima:true};const D=1/60;
+const passo=(e)=>{const s=(e.sp??sp);if(e.pos!=null)X=e.pos;else X+=s*D;walk+=D*Math.abs(s)/26;t+=D;b.position.set(X,0,0);Object.assign(q,{mv:Math.abs(s)>0,walk,t},e);animaBoneco(b,q,D)};
+for(let i=0;i<90;i++)passo({});let fr=0;
+for(let i=0;i<n;i++){for(;fr<=Math.round(i*o.cada);fr++)passo(o.f?o.f(fr*D):{});
+V.forEach((v,j)=>{const cam=new THREE.PerspectiveCamera(v=='jogo'?20:18,w/h,10,5000),yy=o.alt||45;const d=o.zoom||620;if(v=='lado')cam.position.set(X,60,d);else if(v=='frente')cam.position.set(X+d,90,0);else if(v=='tres')cam.position.set(X+d*.6,150,d*.75);else cam.position.set(X,d*.85,d*.53);cam.lookAt(X,yy,0);
+const r=Math.floor(i/cols)*V.length+j,cc=i%cols;R.setViewport(cc*w,(rows-1-r)*h,w,h);R.setScissor(cc*w,(rows-1-r)*h,w,h);R.render(sc,cam)})}sc.remove(b)}
+}</script>

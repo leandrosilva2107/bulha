@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:600,height:300},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERRO',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text().slice(0,300)));
+await p.addInitScript(()=>{localStorage['bulha.v1']=JSON.stringify({kind:'lobo',viu1:1,viu2:1,viu3:1,viuMercado:1,modo:'mercado'})});await p.goto('http://localhost:8124/index.html');await p.waitForSelector('#jogar');await p.waitForTimeout(400);await p.screenshot({path:'/root/w/m0.png'});await p.click('#jogar');await p.waitForFunction(()=>window.BULHA&&BULHA.g,null,{timeout:40000});
+await p.evaluate(()=>{window.requestAnimationFrame=()=>0;window.K=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c}));window.T=n=>{for(let i=0;i<n;i++)BULHA.tick(1/60)}});
+let n=1;const F=async f=>{await p.evaluate(f);await p.screenshot({path:`/root/w/m${n++}.png`,clip:{x:120,y:20,width:360,height:260}})};
+await p.evaluate("{document.querySelector('#aviso').style.display='none';const g=BULHA.g;for(const q of g.ps)if(q!==g.me){q.ai=null;q.x=60;q.y=60}g.me.x=2000;g.me.y=2600;for(let y=2600;y<4000&&g.m.polis.some(w=>noPoli(w.P,g.me.x,g.me.y)<150);y+=20)g.me.y=y;for(let i=0;i<6;i++)BULHA.tick(.05);K('KeyD',1);T(6);K('KeyD',0);T(6)}");
+await F("T(1)");await F("BULHA.g.me.aim=.5;transforma(BULHA.g,BULHA.g.me);T(22)");await F("T(26)");await F("T(18)");
+await F("K('KeyD',1);T(10)");await F("K('KeyD',0);{const g=BULHA.g,o=g.ps.find(q=>q!==g.me);o.x=g.me.x+170;o.y=g.me.y;salta(g,g.me,0,170);T(14)}");await F("T(12)");await F("T(9)");
+await b.close()})()

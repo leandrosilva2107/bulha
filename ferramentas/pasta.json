@@ -1,0 +1,5637 @@
+{
+"jogo/2d/draw.js": {
+"pasta": [
+15429,
+1798140218543
+],
+"repo": "0b5287faef470eedd507a4ab808abd84b42189ac"
+},
+"jogo/2d/index.html": {
+"pasta": [
+7179,
+1798140218519
+],
+"repo": "6e626f4a9aaddf47e92187e2c1c85156b416f9be"
+},
+"jogo/2d/main.js": {
+"pasta": [
+29235,
+1798140218557
+],
+"repo": "3925604bea7fd2211a000689e6a80ad9db0ecadd"
+},
+"jogo/2d/sim.js": {
+"pasta": [
+28362,
+1798140218527
+],
+"repo": "e60a93b87d91acfaefd52a5050d63a16975d9514"
+},
+"jogo/animacoes/donny/donny-lobby.js": {
+"pasta": [
+8133,
+1798312420352
+],
+"repo": "2e51bc7016173ad4ec82e9b2a3a40dff60142998"
+},
+"jogo/animacoes/donny/donny-lobby.txt": {
+"pasta": [
+8133,
+1798312446569
+],
+"repo": "2e51bc7016173ad4ec82e9b2a3a40dff60142998"
+},
+"jogo/animacoes/ferramentas/compara.js": {
+"pasta": [
+1287,
+1798312442556
+],
+"repo": "3bcfcd0d3b0e8c081843db36f8921ebd0afa01b5"
+},
+"jogo/animacoes/ferramentas/folha-pseudo.js": {
+"pasta": [
+1264,
+1798318188829
+],
+"repo": "6898a00a0236923f5306af8be8b1115d0cc5deed"
+},
+"jogo/animacoes/ferramentas/folha.js": {
+"pasta": [
+1267,
+1798314479332
+],
+"repo": "8044ca69bf98debeb64d18fe0f80df34101525b8"
+},
+"jogo/animacoes/ferramentas/mede-pseudo.js": {
+"pasta": [
+1384,
+1798318188881
+],
+"repo": "51686bf2ad0244e017ba8ae05c6f524cc001becb"
+},
+"jogo/animacoes/ferramentas/monta-entrada-pseudo.py": {
+"pasta": [
+1809,
+1798321590447
+],
+"repo": "678cdc4c47d84b222ca473a1de344b9f8dcf42d0"
+},
+"jogo/animacoes/ferramentas/monta-entrada.py": {
+"pasta": [
+1801,
+1798314496937
+],
+"repo": "a68040a8a308c2c32f6b4f73673ba49dcf7412eb"
+},
+"jogo/animacoes/ferramentas/monta.py": {
+"pasta": [
+1878,
+1798312442569
+],
+"repo": "d1faea96c9b9d49cabd80b84b96c005a49d3b4d7"
+},
+"jogo/animacoes/ferramentas/palco-entrada-pseudo.js": {
+"pasta": [
+2657,
+1798318188755
+],
+"repo": "48e438419942bd82a5b2e5770d9aa2e6ab3904f0"
+},
+"jogo/animacoes/ferramentas/palco-entrada.js": {
+"pasta": [
+2737,
+1798315466236
+],
+"repo": "eba27579675c1f2ed427bd05b210fd798a1772ee"
+},
+"jogo/animacoes/ferramentas/palco.js": {
+"pasta": [
+2226,
+1798312442618
+],
+"repo": "fdbe5aaa5266431ad23b836aaa02769462088851"
+},
+"jogo/arranque.js": {
+"pasta": [
+2695,
+1798512825033
+],
+"repo": "2bea311cdd2611540e0b2a1b324b09453e810fee"
+},
+"jogo/arvore.js": {
+"pasta": [
+724909,
+1798257655702
+],
+"repo": "a7c5919844f4f8d3bd52d307376f089562a87827"
+},
+"jogo/avisos.js": {
+"pasta": [
+3096,
+1798311031463
+],
+"repo": "41e7729c53f8eefde74f2271a32b9927053ef710"
+},
+"jogo/berlinde.png": {
+"pasta": [
+23631,
+1798144933294
+],
+"repo": "f0812a700bc3f2da634c7c019730d4c05e283017"
+},
+"jogo/botoes.js": {
+"pasta": [
+6039,
+1798288721420
+],
+"repo": "061fd605a4ecdab4f2175855180d3dc1d3221f1d"
+},
+"jogo/bots.js": {
+"pasta": [
+15506,
+1798303492256
+],
+"repo": "224f9df32645f4701b8b72c18fc86a87d2839027"
+},
+"jogo/carica.png": {
+"pasta": [
+19547,
+1798144933307
+],
+"repo": "1a64ea5c306ef4c0100f3cc52a0f3e3abb092aa1"
+},
+"jogo/cartoes.css": {
+"pasta": [
+11350,
+1798512998154
+],
+"repo": "1d8c27154ea15fd7da89a5ae593d2bded247efd2"
+},
+"jogo/cartoes.js": {
+"pasta": [
+14316,
+1798514383017
+],
+"repo": "4d39419ba3e924f4c1f86062c3539a893f129fea"
+},
+"jogo/cena.js": {
+"pasta": [
+39209,
+1798302995708
+],
+"repo": "50801335f6f285f2882ad25e04ee8db67dc2d561"
+},
+"jogo/doces.js": {
+"pasta": [
+12437,
+1798305633119
+],
+"repo": "1aaf91cb7747a3fa51632e76fcdbef333b292e6c"
+},
+"jogo/donny.js": {
+"pasta": [
+42423,
+1798317319902
+],
+"repo": "3b8bf910e13327d8106a7d0e2eb89863e1608e85"
+},
+"jogo/draw.js": {
+"pasta": [
+3175,
+1798257655886
+],
+"repo": "fa0cfe00e3d5e1651b76ab23bed6d043af7e61a6"
+},
+"jogo/entrada.css": {
+"pasta": [
+0,
+0
+],
+"repo": "d36e08361abc7d4c8050be33311bd655f376c204"
+},
+"jogo/entrada.js": {
+"pasta": [
+0,
+0
+],
+"repo": "c1fadaea3eb15114f6dd9118b1f15e6e7bcca672"
+},
+"jogo/figura.js": {
+"pasta": [
+102257,
+1798320521455
+],
+"repo": "5d79f0d3317a53f12fcdbf70106248f22cda5c75"
+},
+"jogo/fontes/arvore-esculpe.py": {
+"pasta": [
+17135,
+1798164240162
+],
+"repo": "69a1775d27497bf9d19b5a439cabb3c9b20106fc"
+},
+"jogo/fontes/lobisomem-esculpe.py": {
+"pasta": [
+16991,
+1798254838929
+],
+"repo": "c04848e210e96ca7cebf7f36b1803d1b96a5532f"
+},
+"jogo/fontes/lobisomem2-esculpe.py": {
+"pasta": [
+20989,
+1798321590290
+],
+"repo": "2beb67100e855f1da95444ec0b684c1e6f0a1adf"
+},
+"jogo/fontes/lobo-esculpe.py": {
+"pasta": [
+13034,
+1798154316420
+],
+"repo": "56e7579db586c853fb01c72bc5c91d7073f8c454"
+},
+"jogo/fontes/lobo2-esculpe.py": {
+"pasta": [
+22445,
+1798326410176
+],
+"repo": "d49f63bb3a7658f6930ab09ab17c7b0befafe130"
+},
+"jogo/fontes/muda-lobisomem.py": {
+"pasta": [
+5285,
+1798322083592
+],
+"repo": "b39e2516b2236bc522eb42e72024eae6e38450b8"
+},
+"jogo/fontes/obras-esculpe.py": {
+"pasta": [
+17282,
+1798252944530
+],
+"repo": "a9adbdfe5f6af57d4f79173767eeb2e24812bd55"
+},
+"jogo/fontes/obras-faz.py": {
+"pasta": [
+12704,
+1798147301471
+],
+"repo": "9512784e28f01dab1a53694259d8ea8863e572da"
+},
+"jogo/fontes/obras.png": {
+"pasta": [
+1512103,
+1798147226322
+],
+"repo": "8c5a43bbcb978f65ec05fdece5713a62269dd947"
+},
+"jogo/fontes/pele.py": {
+"pasta": [
+11267,
+1798326410293
+],
+"repo": "9695d0a1a13c84aa3ea20d291cd4dc3400049c3a"
+},
+"jogo/fontes/sombra-esculpe.py": {
+"pasta": [
+13660,
+1798256616839
+],
+"repo": "fee4c7c9d6c00adafad508dcbec96c334c80e530"
+},
+"jogo/golpes.js": {
+"pasta": [
+8198,
+1798254839310
+],
+"repo": "3dc74694fc09b8fa876a43145d50c7753b47ee1a"
+},
+"jogo/gosma.js": {
+"pasta": [
+9206,
+1798256616980
+],
+"repo": "51300e7db6a404677469b2b5f8ea33e20cb41274"
+},
+"jogo/imagens/arvore/referencia-jorge.png": {
+"pasta": [
+1634222,
+1798160892505
+],
+"repo": "17434aa4159a3c10e461a0d81740c8de269a92d3"
+},
+"jogo/imagens/estilo/as-quatro.jpg": {
+"pasta": [
+222309,
+1798254102053
+],
+"repo": "92769fd7f25973436f2b806ea6398ad1f367b2d0"
+},
+"jogo/imagens/lobo/ataque-desenho-2-jorge.jpg": {
+"pasta": [
+276663,
+1798153792392
+],
+"repo": "315ba85ceac6a901bb832170e6c108006a71b375"
+},
+"jogo/imagens/lobo/ataque-desenho-3-jorge.jpg": {
+"pasta": [
+161679,
+1798157114146
+],
+"repo": "bb43a0c4e312d6ca668047e1b43685bbbfefc833"
+},
+"jogo/imagens/lobo/ataque-desenho-jorge.jpg": {
+"pasta": [
+167024,
+1798152159293
+],
+"repo": "85a6a16248c470b79850419c21ae82a59b7eadba"
+},
+"jogo/imagens/lobo/lobisomem-referencia-jorge.png": {
+"pasta": [
+1713398,
+1798156744789
+],
+"repo": "ca2f674d6cb5e7fe8c05d0617210cf23de1cc6ca"
+},
+"jogo/imagens/lobo/referencia-jorge.png": {
+"pasta": [
+1560276,
+1798152159440
+],
+"repo": "03826f455942f1223f98571ff327a40ee9f498a1"
+},
+"jogo/imagens/retratos/quatro-close.jpg": {
+"pasta": [
+561309,
+1798424174872
+],
+"repo": "8795131a776514523e75f8c5e52903cf7f39039f"
+},
+"jogo/imagens/retratos/quatro-de-frente.jpg": {
+"pasta": [
+440934,
+1798424174795
+],
+"repo": "03fb87c982e901e68f6130ab020d48032721fbe3"
+},
+"jogo/imagens/sombra/aparecimento-jorge.gif": {
+"pasta": [
+382389,
+1798251011659
+],
+"repo": "d4553d2e332dce9eb1bdb231634f86c2469f1b9b"
+},
+"jogo/imagens/sombra/ataques-jorge.jpg": {
+"pasta": [
+153532,
+1798251011605
+],
+"repo": "a097db695607c11e43b953865dc682c1ca88cecf"
+},
+"jogo/imagens/sombra/referencia-2-jorge.png": {
+"pasta": [
+1373178,
+1798252585239
+],
+"repo": "b5d6dd5a4cbc3d760610ea635ccb9a5548314125"
+},
+"jogo/imagens/sombra/referencia-jorge.png": {
+"pasta": [
+1808498,
+1798251011674
+],
+"repo": "8e020ea62fcafe9646f785f0d7d4c62713656b60"
+},
+"jogo/index.html": {
+"pasta": [
+21526,
+1798514382880
+],
+"repo": "6b48157f6f6e4f37a163b0f7b0c902e9f811bd58"
+},
+"jogo/itens.js": {
+"pasta": [
+4405,
+1798304199086
+],
+"repo": "ee59bf035de7a6bce2f8eb54eaf5437837a04ea0"
+},
+"jogo/lobis.js": {
+"pasta": [
+1160260,
+1798321591055
+],
+"repo": "7414dc90025ce60784992748310516a1ccaf0092"
+},
+"jogo/lobo.js": {
+"pasta": [
+1252614,
+1798326410196
+],
+"repo": "c44270f5fd755fcc95fb9121b92af3fee86bed09"
+},
+"jogo/main.js": {
+"pasta": [
+80613,
+1798514383030
+],
+"repo": "4b6fba1935f0abdd27404026a4deb6a58b444d2b"
+},
+"jogo/mapa-entrada.jpg": {
+"pasta": [
+343363,
+1798514382906
+],
+"repo": "fc5cd7044f149da55d644f2da93caa29683eb481"
+},
+"jogo/mapa-mercado.jpg": {
+"pasta": [
+25985,
+1798241686321
+],
+"repo": "ca104957dedf4fe2e091fb801e027d1843de1520"
+},
+"jogo/mapa-treino.jpg": {
+"pasta": [
+17485,
+1798149192341
+],
+"repo": "459a9be25d8f785bf583290a235a7fda74fd38ff"
+},
+"jogo/mini-mercado.jpg": {
+"pasta": [
+228168,
+1798295669885
+],
+"repo": "696cbb1ee87fa1e1738abd0268b5fff633601bba"
+},
+"jogo/mira.js": {
+"pasta": [
+6029,
+1798234917367
+],
+"repo": "cb64283361092df72d355319fae6409799cb183c"
+},
+"jogo/modelos.js": {
+"pasta": [
+28162,
+1798257656418
+],
+"repo": "731f97dade112fd606a3aa528d95c4cdb3da1335"
+},
+"jogo/muda.js": {
+"pasta": [
+439750,
+1798326410081
+],
+"repo": "42fa59b5c6a0f0e263b80eb42ec3aae4331fb831"
+},
+"jogo/obras.js": {
+"pasta": [
+575602,
+1798257656562
+],
+"repo": "8c1027945c364d3830b0ec204b7a40130fe78e83"
+},
+"jogo/palco.js": {
+"pasta": [
+11606,
+1798512887094
+],
+"repo": "6c6882fa65b11193a02f65082ff56f16acf6025d"
+},
+"jogo/pseudo.js": {
+"pasta": [
+33967,
+1798326410138
+],
+"repo": "5a6354c69e77db5efbb401eec85751f97fb5b875"
+},
+"jogo/safe.js": {
+"pasta": [
+17219,
+1798305803769
+],
+"repo": "93b4bfed9b8cdfb583683c107fe15b00715a0032"
+},
+"jogo/sim.js": {
+"pasta": [
+85943,
+1798377929660
+],
+"repo": "52206dd9b63c1399078150adfbec2f66d0986324"
+},
+"jogo/sombra.js": {
+"pasta": [
+428747,
+1798257656604
+],
+"repo": "661b645835a969c8199ba9340a77ef9611f947b8"
+},
+"jogo/three.min.js": {
+"pasta": [
+669884,
+1798160266387
+],
+"repo": "ccabb6c3b0fe669a2a571546e109bbb43ec31fa6"
+},
+"jogo/vinhas.js": {
+"pasta": [
+10779,
+1798257656753
+],
+"repo": "576341dc581e606005a22feb933d02eb7455afe4"
+},
+"jogo/zona-mercado.json": {
+"pasta": [
+7770217,
+1798282016236
+],
+"repo": "6a53ef18d446ce7225574b30664c23e73c03d4a0"
+},
+"jogo/zona.js": {
+"pasta": [
+20936,
+1798257656934
+],
+"repo": "b877048545368efdbc8c080b1ea852d913220fd1"
+},
+"mapas/alivia.py": {
+"pasta": [
+4191,
+1798257657037
+],
+"repo": "6b50bef74e26431df0f9504b3829f84167e3580a"
+},
+"mapas/editor/empacota.py": {
+"pasta": [
+2139,
+1798219964298
+],
+"repo": "8265828c501de56a4467b5d8af1448ca7307faf9"
+},
+"mapas/editor/exporta.py": {
+"pasta": [
+15199,
+1798242689336
+],
+"repo": "b7e2004d2cf3781c8ae76c524e0a682ccce1bfcd"
+},
+"mapas/editor/faz-modelo.py": {
+"pasta": [
+4562,
+1798203053091
+],
+"repo": "30bc3b756c9a5749b4d390f43f3028550eb6d66b"
+},
+"mapas/editor/pagina/colide.js": {
+"pasta": [
+7292,
+1798203049036
+],
+"repo": "48a48e19238b56fb9b265c3237ce376b48ce94b0"
+},
+"mapas/editor/pagina/editor.js": {
+"pasta": [
+67323,
+1798220624919
+],
+"repo": "31c2d3e302d3cf5f53c6bb66dae80df79f4022d9"
+},
+"mapas/editor/pagina/importa.js": {
+"pasta": [
+10963,
+1798220603795
+],
+"repo": "5e3304795f315bbb51c6488d658a0307b34684c8"
+},
+"mapas/editor/pagina/index.html": {
+"pasta": [
+9907,
+1798219964016
+],
+"repo": "523d1ac538e335454a8e81600aa3e80657e7b927"
+},
+"mapas/editor/pagina/modelo-supermercado.json": {
+"pasta": [
+8171,
+1798203124201
+],
+"repo": "5ab78501a1e1ef475249a3177b9ac8895e012e0b"
+},
+"mapas/editor/pagina/modelos.json": {
+"pasta": [
+486,
+1798218677177
+],
+"repo": "343bb568de5883ccae9d7104b0dc108724014bce"
+},
+"mapas/editor/pagina/modelos/jorge-continuado.json": {
+"pasta": [
+28197,
+1798218661857
+],
+"repo": "0b8f8346c3a8fe3f9aeb37617c63a51766e42b54"
+},
+"mapas/editor/pagina/modelos/opcao-acidente.json": {
+"pasta": [
+16865,
+1798211043408
+],
+"repo": "acdd7ffdf1e3e99b21aac811da206e440c9159b0"
+},
+"mapas/editor/pagina/modelos/opcao-avenida.json": {
+"pasta": [
+20742,
+1798211043418
+],
+"repo": "8e26d908f22ccfdcde35c2139d557505d489e263"
+},
+"mapas/editor/pagina/modelos/opcao-bairro.json": {
+"pasta": [
+18670,
+1798211043415
+],
+"repo": "3192f386282ee5fe062b6e82b10c7825237fda3c"
+},
+"mapas/editor/pagina/modelos/supermercado-grande.json": {
+"pasta": [
+17312,
+1798203069794
+],
+"repo": "3e73d9b36091a6abc62bd57a9ca98be10db57327"
+},
+"mapas/editor/pagina/modelos/supermercado-loja.json": {
+"pasta": [
+22000,
+1798205603286
+],
+"repo": "0dcbf7a7df2362568a62b196fd45bc8b011ee22d"
+},
+"mapas/editor/pagina/modelos/supermercado-real.json": {
+"pasta": [
+20531,
+1798211626134
+],
+"repo": "ce0aecdd3ec760ac6f5d97e82ac9f4a6f0b9cd86"
+},
+"mapas/editor/pagina/pecas/abrigo-carrinhos-0.bin": {
+"pasta": [
+25628,
+1798205635522
+],
+"repo": "6032a107185821b2651a1950944c214e726cf5a1"
+},
+"mapas/editor/pagina/pecas/abrigo-carrinhos-0.webp": {
+"pasta": [
+10292,
+1798205638051
+],
+"repo": "9e88e9232569afb6451211730a34b5835f86b106"
+},
+"mapas/editor/pagina/pecas/alarme-0.bin": {
+"pasta": [
+8280,
+1798202308865
+],
+"repo": "4afad05fa793a2732e1c5fe6a720daf83b4b5497"
+},
+"mapas/editor/pagina/pecas/alarme-0.webp": {
+"pasta": [
+8716,
+1798202308930
+],
+"repo": "cb0310e556b2cd6d4e948ae4b999219e780ff4b5"
+},
+"mapas/editor/pagina/pecas/aquario-0.bin": {
+"pasta": [
+19876,
+1798202308861
+],
+"repo": "460c796bc8ca6c0e88360e644be0a4aa0a2801cc"
+},
+"mapas/editor/pagina/pecas/aquario-0.webp": {
+"pasta": [
+11548,
+1798202308921
+],
+"repo": "ab825566892143b1404d23c6f53d5004197a1f63"
+},
+"mapas/editor/pagina/pecas/arbusto-0.bin": {
+"pasta": [
+74180,
+1798242822631
+],
+"repo": "88215203d3070349bd23b82c7a65a2329937c3c0"
+},
+"mapas/editor/pagina/pecas/arbusto-0.webp": {
+"pasta": [
+9768,
+1798242822916
+],
+"repo": "75f6ff592f0717fe45c3e0b285a30aba22b0c4cb"
+},
+"mapas/editor/pagina/pecas/arbusto-partido-0.bin": {
+"pasta": [
+25556,
+1798242822688
+],
+"repo": "2cb568f1c6eeed6d6ae35f80237b4aedebda0549"
+},
+"mapas/editor/pagina/pecas/arbusto-partido-0.webp": {
+"pasta": [
+9976,
+1798242822917
+],
+"repo": "913b243bb770ebd23ecba22fc50c37c72c538ca7"
+},
+"mapas/editor/pagina/pecas/arca-0.bin": {
+"pasta": [
+8612,
+1798202309079
+],
+"repo": "878e452faf5c1895d86977b743db17fce3a510f7"
+},
+"mapas/editor/pagina/pecas/arca-0.webp": {
+"pasta": [
+9200,
+1798202309187
+],
+"repo": "490e09060d4ce5120a0d290f5a892a26d4f0ea08"
+},
+"mapas/editor/pagina/pecas/arvore-grande-0.bin": {
+"pasta": [
+144536,
+1798211061756
+],
+"repo": "4059a57d0642d4684fc831f85d0129b56efdd8bd"
+},
+"mapas/editor/pagina/pecas/arvore-grande-0.webp": {
+"pasta": [
+9946,
+1798211063170
+],
+"repo": "1f02e38b8a9e486ae198240b9b070c4d2c108724"
+},
+"mapas/editor/pagina/pecas/bacalhau-0.bin": {
+"pasta": [
+55248,
+1798202309209
+],
+"repo": "a033efa2aa9b9a39e5004fead4775ddcba13f450"
+},
+"mapas/editor/pagina/pecas/bacalhau-0.webp": {
+"pasta": [
+12434,
+1798202309303
+],
+"repo": "8c34d6e76ab766e609f9361417a174356eb17e32"
+},
+"mapas/editor/pagina/pecas/balanca-0.bin": {
+"pasta": [
+17108,
+1798202309297
+],
+"repo": "5134d12b0f0dbbb7b7b3bd2fd2f9210f0616d84c"
+},
+"mapas/editor/pagina/pecas/balanca-0.webp": {
+"pasta": [
+9376,
+1798202309434
+],
+"repo": "085a4e2bd86530b86032cf35cb44e41c608ce841"
+},
+"mapas/editor/pagina/pecas/balcao-roupa-0.bin": {
+"pasta": [
+16288,
+1798238062570
+],
+"repo": "35d98057d9fd481e3ca7734324b3c0676191e89a"
+},
+"mapas/editor/pagina/pecas/balcao-roupa-0.webp": {
+"pasta": [
+11016,
+1798238062798
+],
+"repo": "688ae362d547f035474c07c915b4eb7750a859b5"
+},
+"mapas/editor/pagina/pecas/baloes-0.bin": {
+"pasta": [
+29740,
+1798233263636
+],
+"repo": "7a43668fc189691fed9fa3904da94cf3419a8422"
+},
+"mapas/editor/pagina/pecas/baloes-0.webp": {
+"pasta": [
+8948,
+1798233263695
+],
+"repo": "55c6b38b27ff97aa4fc94e37f950bc9ced52d6b3"
+},
+"mapas/editor/pagina/pecas/banca-cenouras-0.bin": {
+"pasta": [
+126400,
+1798202309440
+],
+"repo": "090068ec9016e428987c369d90c8fdf4bc133f43"
+},
+"mapas/editor/pagina/pecas/banca-cenouras-0.webp": {
+"pasta": [
+12118,
+1798202309506
+],
+"repo": "72837f7225520337e880dac1d3e2a625df994a72"
+},
+"mapas/editor/pagina/pecas/banca-fruta-0.bin": {
+"pasta": [
+137216,
+1798202309505
+],
+"repo": "3f119f6b5b6c41e4ef59139665f1868d5a3295ae"
+},
+"mapas/editor/pagina/pecas/banca-fruta-0.webp": {
+"pasta": [
+12602,
+1798202309647
+],
+"repo": "8a2a93c448ad348aa1718a30fbdcef3bd891f5db"
+},
+"mapas/editor/pagina/pecas/banca-fruta-1.bin": {
+"pasta": [
+142168,
+1798202309654
+],
+"repo": "b590d40dae3aa18046c3b0f9e60610edf917148c"
+},
+"mapas/editor/pagina/pecas/banca-legumes-0.bin": {
+"pasta": [
+112112,
+1798202309700
+],
+"repo": "fd50dc5ad9de5f2af9c5953cb1920fd5c553235f"
+},
+"mapas/editor/pagina/pecas/banca-legumes-0.webp": {
+"pasta": [
+12112,
+1798202309734
+],
+"repo": "2507cec413cf3695aee0b822722ca5fda73df81a"
+},
+"mapas/editor/pagina/pecas/banca-legumes-1.bin": {
+"pasta": [
+135808,
+1798202309871
+],
+"repo": "c0366be77fef830ac72a305629fa1d9ac77e7864"
+},
+"mapas/editor/pagina/pecas/banca-legumes-2.bin": {
+"pasta": [
+149016,
+1798202309807
+],
+"repo": "9e4352d4d0e02b1cfb32914054afd83083c01f60"
+},
+"mapas/editor/pagina/pecas/banca-pao-0.bin": {
+"pasta": [
+143304,
+1798202309875
+],
+"repo": "d873dc23fbd0818d46bcdb748b5ef6e53ae9551f"
+},
+"mapas/editor/pagina/pecas/banca-pao-0.webp": {
+"pasta": [
+12744,
+1798202309953
+],
+"repo": "373495e671cd65841c365cdb445b407de0a6747f"
+},
+"mapas/editor/pagina/pecas/banca-pao-1.bin": {
+"pasta": [
+150192,
+1798202309971
+],
+"repo": "26ec668b97d433942381d5b04ecf9b7b9f56f6b9"
+},
+"mapas/editor/pagina/pecas/bancada-pao-0.bin": {
+"pasta": [
+39184,
+1798231671197
+],
+"repo": "75b262f774307f6bdc45f454daedac0ff3c4c0c0"
+},
+"mapas/editor/pagina/pecas/bancada-pao-0.webp": {
+"pasta": [
+10176,
+1798231671377
+],
+"repo": "409df40fc1b8b2e4304373fea1edc7e4ef41ba87"
+},
+"mapas/editor/pagina/pecas/banco-0.bin": {
+"pasta": [
+53528,
+1798234103428
+],
+"repo": "c9421c8b6faa2be56dbf72737e75e900792918c2"
+},
+"mapas/editor/pagina/pecas/banco-0.webp": {
+"pasta": [
+10540,
+1798234103457
+],
+"repo": "956a69f6f5cf55e5a7b7cacb672bb612bfd40300"
+},
+"mapas/editor/pagina/pecas/barco-0.bin": {
+"pasta": [
+83720,
+1798211061809
+],
+"repo": "0503b7b92ce1d007bd8404a7369452d38b39112a"
+},
+"mapas/editor/pagina/pecas/barco-0.webp": {
+"pasta": [
+9732,
+1798211063224
+],
+"repo": "2985be328ad9607e0c58e4c4e54a187cbc4a3f77"
+},
+"mapas/editor/pagina/pecas/barril-prova-0.bin": {
+"pasta": [
+50968,
+1798239289598
+],
+"repo": "8011b49822e9fa108a7939a6f660e814e653be45"
+},
+"mapas/editor/pagina/pecas/barril-prova-0.webp": {
+"pasta": [
+9020,
+1798239290354
+],
+"repo": "3d7ebd7e97105a005b8aaa9329a22ed70c7d7631"
+},
+"mapas/editor/pagina/pecas/bolas-0.bin": {
+"pasta": [
+214288,
+1798202310078
+],
+"repo": "bb7cf05beadf983c2274be1a11240b6f09ddeb97"
+},
+"mapas/editor/pagina/pecas/bolas-0.webp": {
+"pasta": [
+12964,
+1798202310101
+],
+"repo": "7cd3fae64635bd61b0e9db63dab6bb84ce1906cf"
+},
+"mapas/editor/pagina/pecas/bolas-partido-0.bin": {
+"pasta": [
+72864,
+1798244198371
+],
+"repo": "09472f64fb20cd79d81171542c15b1528a0a49bc"
+},
+"mapas/editor/pagina/pecas/bolas-partido-0.webp": {
+"pasta": [
+9616,
+1798244198746
+],
+"repo": "0e6d27e32e7b370619b91f902c78812d723ac3cd"
+},
+"mapas/editor/pagina/pecas/boneco-arvore-0.bin": {
+"pasta": [
+127640,
+1798202310144
+],
+"repo": "440e6eab8241543be8498b9621dd910e3e7f3c26"
+},
+"mapas/editor/pagina/pecas/boneco-arvore-0.webp": {
+"pasta": [
+11734,
+1798202315132
+],
+"repo": "e9b53e315301701c3bec27b7e4cf4738521a0b73"
+},
+"mapas/editor/pagina/pecas/boneco-lobo-0.bin": {
+"pasta": [
+128716,
+1798202314983
+],
+"repo": "75157a0137f5df4404acceec91269aabab2818e1"
+},
+"mapas/editor/pagina/pecas/boneco-lobo-0.webp": {
+"pasta": [
+10460,
+1798202314952
+],
+"repo": "9a7f01779adb31bbbf531374c01b74ba9aaa3c69"
+},
+"mapas/editor/pagina/pecas/boneco-obras-0.bin": {
+"pasta": [
+129644,
+1798202314915
+],
+"repo": "88755dfce06397b13ad96b53e7bfff029102e1e6"
+},
+"mapas/editor/pagina/pecas/boneco-obras-0.webp": {
+"pasta": [
+9908,
+1798202314914
+],
+"repo": "9a9c2a1e3358895d7be5bea586d415cb041f1057"
+},
+"mapas/editor/pagina/pecas/buxo-0.bin": {
+"pasta": [
+63348,
+1798233937421
+],
+"repo": "04c345237a3e5c63586a7e110dbbcf71dbff7c89"
+},
+"mapas/editor/pagina/pecas/buxo-0.webp": {
+"pasta": [
+10116,
+1798233937628
+],
+"repo": "2324331b63f9075d54763fe51436bd6dfed9cabe"
+},
+"mapas/editor/pagina/pecas/cacifos-0.bin": {
+"pasta": [
+25276,
+1798235261087
+],
+"repo": "90a82ec7dc6ef6dcc423099f7a0c04a5acb46278"
+},
+"mapas/editor/pagina/pecas/cacifos-0.webp": {
+"pasta": [
+12442,
+1798235261546
+],
+"repo": "221596d1613890d2755cce0e00f4840d182aa063"
+},
+"mapas/editor/pagina/pecas/cafe-0.bin": {
+"pasta": [
+47916,
+1798202310144
+],
+"repo": "022fa06cb5121d6219281c1d2d7d5668e58e4c8b"
+},
+"mapas/editor/pagina/pecas/cafe-0.webp": {
+"pasta": [
+10780,
+1798202318568
+],
+"repo": "41520a157271804e7475e8099d662c810b565bc0"
+},
+"mapas/editor/pagina/pecas/caixa-auto-0.bin": {
+"pasta": [
+14476,
+1798235260871
+],
+"repo": "81fbcaa8e15778fad0719df87c9caed3bec56c2d"
+},
+"mapas/editor/pagina/pecas/caixa-auto-0.webp": {
+"pasta": [
+9992,
+1798235261439
+],
+"repo": "9d605bb0abe28cb7c94511e8700698d3bdce9f15"
+},
+"mapas/editor/pagina/pecas/caixa-dupla-1-0.bin": {
+"pasta": [
+97408,
+1798235260860
+],
+"repo": "f2567dcd2250dd72ed25afe9909f179c2f307898"
+},
+"mapas/editor/pagina/pecas/caixa-dupla-1-0.webp": {
+"pasta": [
+12772,
+1798235261299
+],
+"repo": "4c3478e1c1e149dec4ab801ca860ee961020f958"
+},
+"mapas/editor/pagina/pecas/caixa-dupla-2-0.bin": {
+"pasta": [
+98624,
+1798235261025
+],
+"repo": "8d3b6b1b1f2c8fd87f2ca410e9d6de005fdc2c4b"
+},
+"mapas/editor/pagina/pecas/caixa-dupla-2-0.webp": {
+"pasta": [
+12954,
+1798235261291
+],
+"repo": "8b4c542884cbb0854f1ce485680eff2aa6c066aa"
+},
+"mapas/editor/pagina/pecas/caixa-dupla-3-0.bin": {
+"pasta": [
+98624,
+1798235260853
+],
+"repo": "70ff7ff4c2ae979c05e53c5f715b86e41094bebc"
+},
+"mapas/editor/pagina/pecas/caixa-dupla-3-0.webp": {
+"pasta": [
+12422,
+1798235261369
+],
+"repo": "1a3777adfeaa3a8ec69c2115525618f1a5a161c2"
+},
+"mapas/editor/pagina/pecas/caixa-espalmada-0.bin": {
+"pasta": [
+1792,
+1798242469502
+],
+"repo": "38038c38ef6842b6a7c013f3fee92f61a7808749"
+},
+"mapas/editor/pagina/pecas/caixa-espalmada-0.webp": {
+"pasta": [
+7642,
+1798242470368
+],
+"repo": "1ea788a9a65a897f77010755982be551099ffeb2"
+},
+"mapas/editor/pagina/pecas/caixa-gigante-0.bin": {
+"pasta": [
+5232,
+1798205635608
+],
+"repo": "96929a943dcaf1c7ae123d85eadb68d0810eb226"
+},
+"mapas/editor/pagina/pecas/caixa-gigante-0.webp": {
+"pasta": [
+8804,
+1798205638139
+],
+"repo": "b185f63664fbea0bb938a99b4bcfa152055cc439"
+},
+"mapas/editor/pagina/pecas/caixa-melancias-0.bin": {
+"pasta": [
+129464,
+1798202315276
+],
+"repo": "4f7a0de43e910ddb227effc164284e1242e04f78"
+},
+"mapas/editor/pagina/pecas/caixa-melancias-0.webp": {
+"pasta": [
+9736,
+1798202315187
+],
+"repo": "1615ebd35057b637e850ef786ff9ed55e1ed4b47"
+},
+"mapas/editor/pagina/pecas/caixa-pagamento-0.bin": {
+"pasta": [
+8704,
+1798202313366
+],
+"repo": "00deb5af3eb5ab78caa7075de4cf9ebfe6b0faa6"
+},
+"mapas/editor/pagina/pecas/caixa-pagamento-0.webp": {
+"pasta": [
+9142,
+1798202313347
+],
+"repo": "a0c4325d95ef1f3b4a7b61b07fc424c0ec3ff02d"
+},
+"mapas/editor/pagina/pecas/caixa-pagamento-1.bin": {
+"pasta": [
+8704,
+1798202313383
+],
+"repo": "eefda518f0ea1ba1d94b5bbc543054d18f50e791"
+},
+"mapas/editor/pagina/pecas/caixa-tapete-0.bin": {
+"pasta": [
+37640,
+1798202316206
+],
+"repo": "3e4d68cef48e316d0086b73dc3b74182975864fa"
+},
+"mapas/editor/pagina/pecas/caixa-tapete-0.webp": {
+"pasta": [
+9308,
+1798202316209
+],
+"repo": "feefd8bab0ef38bc0d013256b23aecffe9ffec0b"
+},
+"mapas/editor/pagina/pecas/caixas-cartao-0.bin": {
+"pasta": [
+3584,
+1798202313772
+],
+"repo": "85593a945e3be2a6f0b1ac608221c259cab68ce3"
+},
+"mapas/editor/pagina/pecas/caixas-cartao-0.webp": {
+"pasta": [
+9118,
+1798202313761
+],
+"repo": "b91ab77859b174fb54184eb7946b75269d3359c7"
+},
+"mapas/editor/pagina/pecas/caixas-peixe-0.bin": {
+"pasta": [
+29392,
+1798202315763
+],
+"repo": "59349f625d2ec8a14a56d6fad26174d9c374812e"
+},
+"mapas/editor/pagina/pecas/caixas-peixe-0.webp": {
+"pasta": [
+10374,
+1798202315752
+],
+"repo": "fd16d23376b292babd87fa373deee7e50264e949"
+},
+"mapas/editor/pagina/pecas/caixas-vinho-0.bin": {
+"pasta": [
+37980,
+1798239289580
+],
+"repo": "09ad61ff78b710886bcb3a6d4cc584fccef5b099"
+},
+"mapas/editor/pagina/pecas/caixas-vinho-0.webp": {
+"pasta": [
+10964,
+1798239290043
+],
+"repo": "58d5a6e906be316a11b58462f4da125ea0488620"
+},
+"mapas/editor/pagina/pecas/caixote-0.bin": {
+"pasta": [
+16248,
+1798202313562
+],
+"repo": "015bee1e86fe2b15cc542ca3b2ec13eeb7ca4555"
+},
+"mapas/editor/pagina/pecas/caixote-0.webp": {
+"pasta": [
+9964,
+1798202313625
+],
+"repo": "b156cfef4f7ccf0619cc082afc01a7aa1fa4ab9e"
+},
+"mapas/editor/pagina/pecas/camara-fria-0.bin": {
+"pasta": [
+17500,
+1798202316134
+],
+"repo": "0f064a12b6a90bc98b2293fb26f87b1ab7ac748a"
+},
+"mapas/editor/pagina/pecas/camara-fria-0.webp": {
+"pasta": [
+9584,
+1798202316154
+],
+"repo": "2fbdfe0aca12cd6585b46bd1dce0abc0d96cd722"
+},
+"mapas/editor/pagina/pecas/camiao-0.bin": {
+"pasta": [
+76120,
+1798211062000
+],
+"repo": "ddd2b4bd51587bf37008f8102ac41baf4d3e0130"
+},
+"mapas/editor/pagina/pecas/camiao-0.webp": {
+"pasta": [
+9174,
+1798211063321
+],
+"repo": "86739f481a40ec9bbc52eee2ca952c3633d5c954"
+},
+"mapas/editor/pagina/pecas/camiao-aberto-0.bin": {
+"pasta": [
+50248,
+1798236054921
+],
+"repo": "1e86c8e7936a1ae28bc2f5c843ad6210bb496adb"
+},
+"mapas/editor/pagina/pecas/camiao-aberto-0.webp": {
+"pasta": [
+9302,
+1798236055316
+],
+"repo": "e918d1d741bb83dccc282e0b009a23d1675d8ec9"
+},
+"mapas/editor/pagina/pecas/canteiro-fruta-0.bin": {
+"pasta": [
+216420,
+1798202312300
+],
+"repo": "ad8ef83c86ff67feb327945fbf4ff389b5f8c6a7"
+},
+"mapas/editor/pagina/pecas/canteiro-fruta-0.webp": {
+"pasta": [
+10210,
+1798202312277
+],
+"repo": "e2cda2d37079c8a818ab1fc9c3e9f8bf5d7f2ebd"
+},
+"mapas/editor/pagina/pecas/carne-pendurada-0.bin": {
+"pasta": [
+112200,
+1798242568454
+],
+"repo": "7d5e94c7f0a518b740b9b5793358a0ef596582c8"
+},
+"mapas/editor/pagina/pecas/carne-pendurada-0.webp": {
+"pasta": [
+13002,
+1798242568547
+],
+"repo": "99917c7a6e3819754a8dc77a9a4bfebf1f0e309a"
+},
+"mapas/editor/pagina/pecas/carrinho-0.bin": {
+"pasta": [
+40192,
+1798202313497
+],
+"repo": "5ce7ba83470b4eae5431e240be30d18569dafbfc"
+},
+"mapas/editor/pagina/pecas/carrinho-0.webp": {
+"pasta": [
+14944,
+1798202313489
+],
+"repo": "89f0114d0e8273dabe8e274dbbc4bfaa1f4088d7"
+},
+"mapas/editor/pagina/pecas/carro-azul-0.bin": {
+"pasta": [
+38688,
+1798211062012
+],
+"repo": "51b5981c429e8c25524b0e2dfd76840855f76b3e"
+},
+"mapas/editor/pagina/pecas/carro-azul-0.webp": {
+"pasta": [
+9150,
+1798211063405
+],
+"repo": "93b81f224f5a7f9205cbf754e5c9930291c2013a"
+},
+"mapas/editor/pagina/pecas/carro-capa-0.bin": {
+"pasta": [
+41192,
+1798205635696
+],
+"repo": "58cf303a26f2c4e67ce2a77ae8874c74653eb88f"
+},
+"mapas/editor/pagina/pecas/carro-capa-0.webp": {
+"pasta": [
+8766,
+1798205638213
+],
+"repo": "0614a365ca20a0a7c121974d1e81b01a2dd26478"
+},
+"mapas/editor/pagina/pecas/carro-carne-0.bin": {
+"pasta": [
+107804,
+1798230468024
+],
+"repo": "6c440c977a121f879e3f24b1cdfe93e062194c15"
+},
+"mapas/editor/pagina/pecas/carro-carne-0.webp": {
+"pasta": [
+11694,
+1798230468063
+],
+"repo": "ebd961c1817530b105e5d77089b9ec0661a414b4"
+},
+"mapas/editor/pagina/pecas/carro-exposto-0.bin": {
+"pasta": [
+100344,
+1798233937579
+],
+"repo": "3533f8d11ef9e0cf2475c12af728325cf21c6769"
+},
+"mapas/editor/pagina/pecas/carro-exposto-0.webp": {
+"pasta": [
+11462,
+1798233937775
+],
+"repo": "9f31999338f619425fbea54de5c19299bc3c58a8"
+},
+"mapas/editor/pagina/pecas/carro-pao-0.bin": {
+"pasta": [
+134272,
+1798202315610
+],
+"repo": "7250da184283395af22c500ac91b49686e2e8a7b"
+},
+"mapas/editor/pagina/pecas/carro-pao-0.webp": {
+"pasta": [
+11308,
+1798202315528
+],
+"repo": "b1edbf030ddea5db168576437177e933642cf6c1"
+},
+"mapas/editor/pagina/pecas/carro-sorteio-0.bin": {
+"pasta": [
+59884,
+1798205635802
+],
+"repo": "4a4cc70be72bb97c83073d9d905e7093f2e0da1e"
+},
+"mapas/editor/pagina/pecas/carro-sorteio-0.webp": {
+"pasta": [
+9816,
+1798205638266
+],
+"repo": "259099f53a6b0fc8b72159c59793b9e9302905d4"
+},
+"mapas/editor/pagina/pecas/carro-verde-0.bin": {
+"pasta": [
+38688,
+1798211062125
+],
+"repo": "3a819758966f98d79c5e5e1ba9fcac1bf190d047"
+},
+"mapas/editor/pagina/pecas/carro-verde-0.webp": {
+"pasta": [
+8992,
+1798211063529
+],
+"repo": "635deb1b89d86b08a23473f2f595be1b5c170ec5"
+},
+"mapas/editor/pagina/pecas/carro-vermelho-0.bin": {
+"pasta": [
+40928,
+1798211062190
+],
+"repo": "52fdd4e44559e19d7a2b4a18a60f1a4c0503275e"
+},
+"mapas/editor/pagina/pecas/carro-vermelho-0.webp": {
+"pasta": [
+9470,
+1798211063523
+],
+"repo": "6e29443b066d00a581cafbc5af706396c79511c0"
+},
+"mapas/editor/pagina/pecas/castelo-caixas-0.bin": {
+"pasta": [
+20200,
+1798211062331
+],
+"repo": "492a76c294737af3766785c48686d561ca60236a"
+},
+"mapas/editor/pagina/pecas/castelo-caixas-0.webp": {
+"pasta": [
+11350,
+1798211063598
+],
+"repo": "506a6c8899fc19018a9554051beb49cc2cc924e3"
+},
+"mapas/editor/pagina/pecas/cepo-0.bin": {
+"pasta": [
+27368,
+1798229695932
+],
+"repo": "7a82b4b8d686ff2c96c2e99c936c291ed30c50c2"
+},
+"mapas/editor/pagina/pecas/cepo-0.webp": {
+"pasta": [
+9274,
+1798229695929
+],
+"repo": "007178ead3ca0fd52442a0806580eae376889609"
+},
+"mapas/editor/pagina/pecas/cesto-gigante-0.bin": {
+"pasta": [
+128536,
+1798242822625
+],
+"repo": "7b8de09fb36738d0ef04459153423cb8fa9049eb"
+},
+"mapas/editor/pagina/pecas/cesto-gigante-0.webp": {
+"pasta": [
+10326,
+1798242823067
+],
+"repo": "d99de82414344038d35fdce039ae261b66878a8f"
+},
+"mapas/editor/pagina/pecas/cesto-partido-0.bin": {
+"pasta": [
+78340,
+1798242822831
+],
+"repo": "9bc95b51f317d8e9ac0bb45305adcbb1c6be56f3"
+},
+"mapas/editor/pagina/pecas/cesto-partido-0.webp": {
+"pasta": [
+9852,
+1798242823148
+],
+"repo": "d70a3021632cb973e95197b6bd5950a8f48014bc"
+},
+"mapas/editor/pagina/pecas/cestos-fruta-0.bin": {
+"pasta": [
+132020,
+1798202315310
+],
+"repo": "9320e477ecdfd80dbf2731e0022bec9f7793c661"
+},
+"mapas/editor/pagina/pecas/cestos-fruta-0.webp": {
+"pasta": [
+9744,
+1798202315382
+],
+"repo": "bb18bd4d3b11b33b5dfabf5602bc5ed1d2ba4594"
+},
+"mapas/editor/pagina/pecas/chapeus-0.bin": {
+"pasta": [
+79668,
+1798202318313
+],
+"repo": "a0e46fbf73126fbbd35e1274af534637c2294b39"
+},
+"mapas/editor/pagina/pecas/chapeus-0.webp": {
+"pasta": [
+10068,
+1798202318303
+],
+"repo": "19ca2af364683738c18d2953cce6483663448aaf"
+},
+"mapas/editor/pagina/pecas/cipreste-0.bin": {
+"pasta": [
+58108,
+1798233937368
+],
+"repo": "b0f5b52122614bb60c9a7e3c1bc99b21ba0e168a"
+},
+"mapas/editor/pagina/pecas/cipreste-0.webp": {
+"pasta": [
+9622,
+1798233937420
+],
+"repo": "bd36f0be088479fdb09d9060d29b027b6b722a7b"
+},
+"mapas/editor/pagina/pecas/congelador-0.bin": {
+"pasta": [
+70236,
+1798205635884
+],
+"repo": "56a9dae55cfd4554726595d6adf3bee970f10d82"
+},
+"mapas/editor/pagina/pecas/congelador-0.webp": {
+"pasta": [
+12394,
+1798205638360
+],
+"repo": "afb8fbb1275b3e1ba594d82c1baeafb588a17ebd"
+},
+"mapas/editor/pagina/pecas/contentor-0.bin": {
+"pasta": [
+7280,
+1798202316966
+],
+"repo": "4cb2fd53e44cd96a8e283efd38a4aac9798fd641"
+},
+"mapas/editor/pagina/pecas/contentor-0.webp": {
+"pasta": [
+8566,
+1798202316954
+],
+"repo": "500ea562614ffca5bb6ef169fcaddab1da158196"
+},
+"mapas/editor/pagina/pecas/contentor-base-0.bin": {
+"pasta": [
+8716,
+1798244198138
+],
+"repo": "a9eba64dfd7546955b79610f94cbc2b931590223"
+},
+"mapas/editor/pagina/pecas/contentor-base-0.webp": {
+"pasta": [
+8658,
+1798244198398
+],
+"repo": "059589fae4b5861cbd2cbc71f42762b038492516"
+},
+"mapas/editor/pagina/pecas/contentor-tampa-0.bin": {
+"pasta": [
+1120,
+1798244198146
+],
+"repo": "56029255ce523ef9b1eb5be3d258f138ba57c2a5"
+},
+"mapas/editor/pagina/pecas/contentor-tampa-0.webp": {
+"pasta": [
+7470,
+1798244198530
+],
+"repo": "d80a224c3081bd44b475d49bc868166d98825382"
+},
+"mapas/editor/pagina/pecas/cortina-caida-0-0.bin": {
+"pasta": [
+5424,
+1798242469679
+],
+"repo": "02826a163cf4d505b60e3184fe6aa390de805773"
+},
+"mapas/editor/pagina/pecas/cortina-caida-0-0.webp": {
+"pasta": [
+7760,
+1798242470595
+],
+"repo": "038e2863c71c3446516c26f022dd9ccc481fd248"
+},
+"mapas/editor/pagina/pecas/cortina-caida-1-0.bin": {
+"pasta": [
+5424,
+1798242469776
+],
+"repo": "ef7136abe8bffcd9391159e32593757b2c7843b2"
+},
+"mapas/editor/pagina/pecas/cortina-caida-1-0.webp": {
+"pasta": [
+7622,
+1798242470698
+],
+"repo": "2ec8ad18de8084430579ba451a9f916cd5437177"
+},
+"mapas/editor/pagina/pecas/cortina-tiras-0.bin": {
+"pasta": [
+18256,
+1798202317117
+],
+"repo": "0d7570ef589db627c9a0db2fac12f8517780771a"
+},
+"mapas/editor/pagina/pecas/cortina-tiras-0.webp": {
+"pasta": [
+12292,
+1798202317114
+],
+"repo": "626338d2e4e6b72a7df0dda86c3f34aaa6719a30"
+},
+"mapas/editor/pagina/pecas/covo-0.bin": {
+"pasta": [
+48140,
+1798222520264
+],
+"repo": "6e9e3984c0150162eece004a2e3abc720f05c837"
+},
+"mapas/editor/pagina/pecas/covo-0.webp": {
+"pasta": [
+11580,
+1798222520803
+],
+"repo": "36c4db3f89f7ae708850e0c3a3e4523895f4424b"
+},
+"mapas/editor/pagina/pecas/covo-partido-0.bin": {
+"pasta": [
+24464,
+1798244198182
+],
+"repo": "59f14e21b15b37afa60cc6e0ee095fc3b00780b9"
+},
+"mapas/editor/pagina/pecas/covo-partido-0.webp": {
+"pasta": [
+8842,
+1798244198604
+],
+"repo": "347c525bb7e1b3650fe8b8d1ca81c7a6379f132b"
+},
+"mapas/editor/pagina/pecas/empilhador-0.bin": {
+"pasta": [
+30896,
+1798202316582
+],
+"repo": "fbb087583d1e3c7d8f7c9003312a0ad8ec26c723"
+},
+"mapas/editor/pagina/pecas/empilhador-0.webp": {
+"pasta": [
+11428,
+1798202316577
+],
+"repo": "4cf44e9d1cc6e50c64f39ef23274f0a8d3b6a16d"
+},
+"mapas/editor/pagina/pecas/enchidos-0.bin": {
+"pasta": [
+76608,
+1798229696116
+],
+"repo": "6540e0c7c357d6794755a24a940fec907dd6661e"
+},
+"mapas/editor/pagina/pecas/enchidos-0.webp": {
+"pasta": [
+13636,
+1798229696156
+],
+"repo": "f620fc059406e9fb4dd536852c1ede4d11a769b3"
+},
+"mapas/editor/pagina/pecas/escritorio-0.bin": {
+"pasta": [
+9784,
+1798236055099
+],
+"repo": "f5cf523a33ac6bdada042196ad294a56cd4a3a95"
+},
+"mapas/editor/pagina/pecas/escritorio-0.webp": {
+"pasta": [
+10724,
+1798236055566
+],
+"repo": "473b554a266cf796a9f0f159ef80329bf5d3ab70"
+},
+"mapas/editor/pagina/pecas/espelho-prova-0.bin": {
+"pasta": [
+6608,
+1798238062572
+],
+"repo": "524d47ab3938e5f92b7efc8d9a01719014674613"
+},
+"mapas/editor/pagina/pecas/espelho-prova-0.webp": {
+"pasta": [
+8982,
+1798238062858
+],
+"repo": "1c94aa4fc6bf33bc4182971ec4432d7c03372faf"
+},
+"mapas/editor/pagina/pecas/estacao-cestos-0.bin": {
+"pasta": [
+38492,
+1798205636022
+],
+"repo": "e6f82a63f878a1752fac089e488e5bde25054f8e"
+},
+"mapas/editor/pagina/pecas/estacao-cestos-0.webp": {
+"pasta": [
+13168,
+1798205638445
+],
+"repo": "116bffd194710d15f99c35dd7302f7687f0e44d9"
+},
+"mapas/editor/pagina/pecas/estante-plantas-0.bin": {
+"pasta": [
+137384,
+1798205636097
+],
+"repo": "08e1ffa5f55d21e7e237e1ed89da9e20d3ff943e"
+},
+"mapas/editor/pagina/pecas/estante-plantas-0.webp": {
+"pasta": [
+14284,
+1798205638534
+],
+"repo": "0e859fdcd4879d2c00a5d65006c7757ed58aaa8d"
+},
+"mapas/editor/pagina/pecas/estante-tunel-0.bin": {
+"pasta": [
+10648,
+1798236054927
+],
+"repo": "f2e78e98e18b249fd7e4e2017e0326d75aba8047"
+},
+"mapas/editor/pagina/pecas/estante-tunel-0.webp": {
+"pasta": [
+10956,
+1798236055328
+],
+"repo": "c2e9f3656b70287211ad8e81cd74681b053fcc70"
+},
+"mapas/editor/pagina/pecas/estufa-0.bin": {
+"pasta": [
+27312,
+1798205636214
+],
+"repo": "b8dc175481c395790b556e00da73e862e1248f22"
+},
+"mapas/editor/pagina/pecas/estufa-0.webp": {
+"pasta": [
+9684,
+1798205638657
+],
+"repo": "dc8c9365a75699b6c6adbce9ecf19155afa86f05"
+},
+"mapas/editor/pagina/pecas/farinha-0.bin": {
+"pasta": [
+48220,
+1798202315610
+],
+"repo": "327e556da4aece975ddbccd8bd64aff08d048eba"
+},
+"mapas/editor/pagina/pecas/farinha-0.webp": {
+"pasta": [
+9398,
+1798202315646
+],
+"repo": "8bae44404b8728ec392a9807ed1d1c0f5f3d1ebf"
+},
+"mapas/editor/pagina/pecas/ferramentas-0.bin": {
+"pasta": [
+36576,
+1798205636324
+],
+"repo": "91a0a35f250623bb5670b2db03e7cdf1f33d6ed1"
+},
+"mapas/editor/pagina/pecas/ferramentas-0.webp": {
+"pasta": [
+11244,
+1798205638735
+],
+"repo": "54e6aff43cbaa3d971307a78f9f21d373fbce84c"
+},
+"mapas/editor/pagina/pecas/fila-carrinhos-0.bin": {
+"pasta": [
+133004,
+1798205636636
+],
+"repo": "4cd9391cac12cbd0d8bf88a4cb8a4d6ad54b63b1"
+},
+"mapas/editor/pagina/pecas/fila-carrinhos-0.webp": {
+"pasta": [
+15730,
+1798205638819
+],
+"repo": "6518ccea025fa31fe92b55949af0dc5fc895f548"
+},
+"mapas/editor/pagina/pecas/floreira-0.bin": {
+"pasta": [
+129804,
+1798233937560
+],
+"repo": "8ec5bd987696107b93d6047871f2bba1fcaabbad"
+},
+"mapas/editor/pagina/pecas/floreira-0.webp": {
+"pasta": [
+12386,
+1798233937632
+],
+"repo": "16171a283ca8e781077699f507c9e72e498a3cae"
+},
+"mapas/editor/pagina/pecas/flores-0.bin": {
+"pasta": [
+321240,
+1798202318722
+],
+"repo": "1cbfda3d4f9198ccd4ba54e0295a8dfdbb0d6240"
+},
+"mapas/editor/pagina/pecas/flores-0.webp": {
+"pasta": [
+14590,
+1798202318744
+],
+"repo": "c3729ee18fc5a5516c8f68e511960eb572460d49"
+},
+"mapas/editor/pagina/pecas/foguetao-0.bin": {
+"pasta": [
+39108,
+1798235323989
+],
+"repo": "173ff1ac1f77e90ff64353f3f3dd0726f5f57d65"
+},
+"mapas/editor/pagina/pecas/foguetao-0.webp": {
+"pasta": [
+9514,
+1798235324081
+],
+"repo": "bf4a54c054285dc84e5e83ea7c561ada0a03c507"
+},
+"mapas/editor/pagina/pecas/fonte-0.bin": {
+"pasta": [
+39532,
+1798211062397
+],
+"repo": "56d2dd0e6862e75187958d0080612382b7ef6951"
+},
+"mapas/editor/pagina/pecas/fonte-0.webp": {
+"pasta": [
+8900,
+1798211063714
+],
+"repo": "f33d02c0d951c7b76caa5d2206503d5f3e823abb"
+},
+"mapas/editor/pagina/pecas/forno-0.bin": {
+"pasta": [
+22916,
+1798202312582
+],
+"repo": "302074a679be0acb00e2d013c9403eaefc6f8e83"
+},
+"mapas/editor/pagina/pecas/forno-0.webp": {
+"pasta": [
+8434,
+1798202312567
+],
+"repo": "832e3989b1e5de005749e5c3d648bf5a799dea80"
+},
+"mapas/editor/pagina/pecas/fotocabine-0.bin": {
+"pasta": [
+18796,
+1798202319109
+],
+"repo": "c2030a055a77145e635dc2c1f3547faaffad0f73"
+},
+"mapas/editor/pagina/pecas/fotocabine-0.webp": {
+"pasta": [
+9156,
+1798202319139
+],
+"repo": "b03772bc02c4cf2cc0fe4dab3c641c565264bad8"
+},
+"mapas/editor/pagina/pecas/fotocabine-base-0.bin": {
+"pasta": [
+9128,
+1798242469796
+],
+"repo": "93c6b19149e3df09705957de75a844dc93fb0562"
+},
+"mapas/editor/pagina/pecas/fotocabine-base-0.webp": {
+"pasta": [
+9006,
+1798242470750
+],
+"repo": "b33245ac5bfc1543870e4f504d92306bdf2a2879"
+},
+"mapas/editor/pagina/pecas/fotocabine-cortina-0.bin": {
+"pasta": [
+6640,
+1798242469844
+],
+"repo": "3f74e4239a638e57977f682dccdfe78a2f5ec6d2"
+},
+"mapas/editor/pagina/pecas/fotocabine-cortina-0.webp": {
+"pasta": [
+7996,
+1798242470762
+],
+"repo": "3d30524538f5087fe6eecffe0f78f560f772abf0"
+},
+"mapas/editor/pagina/pecas/fotocortina-caida-0.bin": {
+"pasta": [
+5424,
+1798242469833
+],
+"repo": "0f98a42c7116b2d8a39e5f6a04a9122887243c64"
+},
+"mapas/editor/pagina/pecas/fotocortina-caida-0.webp": {
+"pasta": [
+8130,
+1798242470820
+],
+"repo": "700c74b489b0650a5a4416736f24cc9ac9bc0d3d"
+},
+"mapas/editor/pagina/pecas/frangos-0.bin": {
+"pasta": [
+60084,
+1798202318469
+],
+"repo": "e1dc382fe46c3ba517c4a48002766a196b4e8dd8"
+},
+"mapas/editor/pagina/pecas/frangos-0.webp": {
+"pasta": [
+11134,
+1798202318532
+],
+"repo": "77908207852b051a416749645c2c136eccfe7736"
+},
+"mapas/editor/pagina/pecas/frigorifico-0.bin": {
+"pasta": [
+96448,
+1798202312908
+],
+"repo": "cff89def99b3c6e5007b3abdd275d759ea2fb789"
+},
+"mapas/editor/pagina/pecas/frigorifico-0.webp": {
+"pasta": [
+10966,
+1798202312898
+],
+"repo": "263ccd11aef9f461d58bbce71176b88e06ab127a"
+},
+"mapas/editor/pagina/pecas/frigorifico-1.bin": {
+"pasta": [
+133416,
+1798202312960
+],
+"repo": "53d68b29b225d997803e488772855df1a74ccf93"
+},
+"mapas/editor/pagina/pecas/frigorifico-2.bin": {
+"pasta": [
+143328,
+1798202312994
+],
+"repo": "5381ecdc30f2f6f72bfe4510402982e4b05e620c"
+},
+"mapas/editor/pagina/pecas/frigorifico-3.bin": {
+"pasta": [
+96448,
+1798202313068
+],
+"repo": "6b5fc5a271f87e7da6527c5edbdaacfeddaeb133"
+},
+"mapas/editor/pagina/pecas/frigorifico-4.bin": {
+"pasta": [
+133416,
+1798202313084
+],
+"repo": "1ed2ea8fd3d56d5565cf0b4fbefdd5b420542e2e"
+},
+"mapas/editor/pagina/pecas/frigorifico-5.bin": {
+"pasta": [
+143328,
+1798202313131
+],
+"repo": "99ec5e96677d30ba087ea499cc7f805b63939028"
+},
+"mapas/editor/pagina/pecas/gaiola-0.bin": {
+"pasta": [
+16600,
+1798202316727
+],
+"repo": "44c3d3441a32c3c03608967baeeb0396dd5138d3"
+},
+"mapas/editor/pagina/pecas/gaiola-0.webp": {
+"pasta": [
+12572,
+1798202316718
+],
+"repo": "925dc88a002f6228aaff43e2a05735e7f23579a7"
+},
+"mapas/editor/pagina/pecas/gelado-gigante-0.bin": {
+"pasta": [
+73000,
+1798211062510
+],
+"repo": "e298a2db806a43976de397b60530be9bbb4b1ed0"
+},
+"mapas/editor/pagina/pecas/gelado-gigante-0.webp": {
+"pasta": [
+8626,
+1798211063782
+],
+"repo": "c2532d2dcf46964a9da7f5b8136b62634d79bfd0"
+},
+"mapas/editor/pagina/pecas/gelados-0.bin": {
+"pasta": [
+18052,
+1798202317283
+],
+"repo": "b57c23eb392ab9aa2aaa6001e12af117ffb79fdc"
+},
+"mapas/editor/pagina/pecas/gelados-0.webp": {
+"pasta": [
+8656,
+1798202317346
+],
+"repo": "57804acafc91a3caa86b9a43e99bc1c48c973369"
+},
+"mapas/editor/pagina/pecas/gelo-0.bin": {
+"pasta": [
+26300,
+1798230467952
+],
+"repo": "a13b4408835979ea1375f444faea9b5dd9f39a71"
+},
+"mapas/editor/pagina/pecas/gelo-0.webp": {
+"pasta": [
+9950,
+1798230467996
+],
+"repo": "b4383c9e5818fc5c6cfd85ec0b213111e50439bc"
+},
+"mapas/editor/pagina/pecas/girassois-0.bin": {
+"pasta": [
+90708,
+1798232442073
+],
+"repo": "635fb4fba8cdd44f19d9e65ab13060bf7c8023a0"
+},
+"mapas/editor/pagina/pecas/girassois-0.webp": {
+"pasta": [
+12328,
+1798232442108
+],
+"repo": "b8bddcc6367a9c1bce5c0a70c9018f2e5910bb09"
+},
+"mapas/editor/pagina/pecas/grades-0.bin": {
+"pasta": [
+59728,
+1798202316903
+],
+"repo": "91443cb4826f366a78e5267cdd3660caae28e341"
+},
+"mapas/editor/pagina/pecas/grades-0.webp": {
+"pasta": [
+10454,
+1798202316943
+],
+"repo": "cd5246285d6d654a67254e6ef75be5c25a9ebacc"
+},
+"mapas/editor/pagina/pecas/grua-0.bin": {
+"pasta": [
+61396,
+1798235261071
+],
+"repo": "b91b08f1124e80c090f94df205720c4663b2e953"
+},
+"mapas/editor/pagina/pecas/grua-0.webp": {
+"pasta": [
+10622,
+1798235261595
+],
+"repo": "d6928627e6b2f5aa29f786a24f0bfecbac9152d3"
+},
+"mapas/editor/pagina/pecas/guloseimas-0.bin": {
+"pasta": [
+29628,
+1798202316350
+],
+"repo": "5987944a5d6d16034aa417472e5b2ac7ad87a278"
+},
+"mapas/editor/pagina/pecas/guloseimas-0.webp": {
+"pasta": [
+10636,
+1798202316332
+],
+"repo": "4f1549a6faf1f39d0a69203980cb6c5ad0d1e904"
+},
+"mapas/editor/pagina/pecas/iglu-0.bin": {
+"pasta": [
+55964,
+1798211062601
+],
+"repo": "5ea832a4c4f9114d1575b411b8711bbb523f2a47"
+},
+"mapas/editor/pagina/pecas/iglu-0.webp": {
+"pasta": [
+9764,
+1798211063868
+],
+"repo": "47862f07d535e30d69bd07e902a9dc7fa7d6bd99"
+},
+"mapas/editor/pagina/pecas/ilha-congelados-0.bin": {
+"pasta": [
+37096,
+1798205636723
+],
+"repo": "e207522c7ad00443e399679b3d2679d754f8bed6"
+},
+"mapas/editor/pagina/pecas/ilha-congelados-0.webp": {
+"pasta": [
+11866,
+1798205638910
+],
+"repo": "d2975053dd1a85de56e5e45fca2507456ff42423"
+},
+"mapas/editor/pagina/pecas/indice.json": {
+"pasta": [
+100417,
+1798244222034
+],
+"repo": "21c96b1032e0fee8ca5036e94ed35b4da760c1a0"
+},
+"mapas/editor/pagina/pecas/iogurtes-0.bin": {
+"pasta": [
+102016,
+1798202317166
+],
+"repo": "5f0fca10cd0c48c20de6724edc65a682b5a3bb5d"
+},
+"mapas/editor/pagina/pecas/iogurtes-0.webp": {
+"pasta": [
+13488,
+1798202317155
+],
+"repo": "bf2961a413ca28ba29b5aeea1da6c4cb5c48e463"
+},
+"mapas/editor/pagina/pecas/laranjeira-0.bin": {
+"pasta": [
+70176,
+1798205636831
+],
+"repo": "0f7e9af2969b2672f501ddd9e072487cc37d4f45"
+},
+"mapas/editor/pagina/pecas/laranjeira-0.webp": {
+"pasta": [
+10140,
+1798205638962
+],
+"repo": "46db2c54bc749e29a0042b33f307bccaa0696d82"
+},
+"mapas/editor/pagina/pecas/legumes-0.bin": {
+"pasta": [
+178792,
+1798202315115
+],
+"repo": "c7877d3e1d75931e4c8cb1dcf0d2ea1c5e32f5c5"
+},
+"mapas/editor/pagina/pecas/legumes-0.webp": {
+"pasta": [
+11966,
+1798202315143
+],
+"repo": "b9257fe3af4ba47e687acf7c1d83dc0b87a3d706"
+},
+"mapas/editor/pagina/pecas/limpeza-0.bin": {
+"pasta": [
+68056,
+1798202318929
+],
+"repo": "b43d4a56e74f2d126dd32316d62dabb3f6041dc5"
+},
+"mapas/editor/pagina/pecas/limpeza-0.webp": {
+"pasta": [
+11658,
+1798202318944
+],
+"repo": "7dd02ad81fffbc3660558b1705a505efd7fdd67b"
+},
+"mapas/editor/pagina/pecas/manequins-0.bin": {
+"pasta": [
+45880,
+1798202318184
+],
+"repo": "e1bb12eb5a54bbb98060c90b4ce052e39ad91d32"
+},
+"mapas/editor/pagina/pecas/manequins-0.webp": {
+"pasta": [
+10892,
+1798202318166
+],
+"repo": "3b989730cdf043f40f56d2326c45894c66914848"
+},
+"mapas/editor/pagina/pecas/maquina-0.bin": {
+"pasta": [
+47904,
+1798202313220
+],
+"repo": "d0d2ecbab7b4a76401bf7698fd9cce4ecd70a45e"
+},
+"mapas/editor/pagina/pecas/maquina-0.webp": {
+"pasta": [
+9772,
+1798202313200
+],
+"repo": "5c7bc612fcd40450760f1163d749c0d252bb8990"
+},
+"mapas/editor/pagina/pecas/maquina-1.bin": {
+"pasta": [
+47904,
+1798202313246
+],
+"repo": "7993ecd2783aedf207fc18bfc611c4b6ec3d6c68"
+},
+"mapas/editor/pagina/pecas/maquina-sumo-0.bin": {
+"pasta": [
+108076,
+1798221908542
+],
+"repo": "120fd6d10567c026446ed665c0a6ec94a4afd045"
+},
+"mapas/editor/pagina/pecas/maquina-sumo-0.webp": {
+"pasta": [
+10896,
+1798221909335
+],
+"repo": "c439958beaba3e3d9feb76c01c029d8433e39f2a"
+},
+"mapas/editor/pagina/pecas/maturacao-0.bin": {
+"pasta": [
+51908,
+1798229696056
+],
+"repo": "21593fe32979b4c2e315410fe7665784b0fe328d"
+},
+"mapas/editor/pagina/pecas/maturacao-0.webp": {
+"pasta": [
+9852,
+1798229696157
+],
+"repo": "fb10c81c50abee2e9d9490294287cf2d6051154c"
+},
+"mapas/editor/pagina/pecas/melancias-partido-0.bin": {
+"pasta": [
+120056,
+1798244198312
+],
+"repo": "ed4bc5088e0214c5bde39eccf7878b3b52a89d86"
+},
+"mapas/editor/pagina/pecas/melancias-partido-0.webp": {
+"pasta": [
+9046,
+1798244198639
+],
+"repo": "26566eadfef5a45f6fd653ee5ba827c7acf9daa5"
+},
+"mapas/editor/pagina/pecas/mesa-roupa-0.bin": {
+"pasta": [
+58384,
+1798238062629
+],
+"repo": "2aa0bacd3fa8fbeb9c2ee672547c6079eab1ac70"
+},
+"mapas/editor/pagina/pecas/mesa-roupa-0.webp": {
+"pasta": [
+9452,
+1798238062981
+],
+"repo": "5db0ff3ad3138b1e34991226f637c046ee12a27e"
+},
+"mapas/editor/pagina/pecas/mesa-sol-0.bin": {
+"pasta": [
+23968,
+1798205636908
+],
+"repo": "3749e149d4972aa28ad09c2516adcb25644ef9e4"
+},
+"mapas/editor/pagina/pecas/mesa-sol-0.webp": {
+"pasta": [
+9906,
+1798205639039
+],
+"repo": "678a5a5b8407738a5168da272a3a08344558a218"
+},
+"mapas/editor/pagina/pecas/moita-0.bin": {
+"pasta": [
+105432,
+1798211062766
+],
+"repo": "eddfc664b0217c77bd7dfc5fa26ce7e7cce4b178"
+},
+"mapas/editor/pagina/pecas/moita-0.webp": {
+"pasta": [
+10582,
+1798211063950
+],
+"repo": "c951ba41f2c12f8446674a440183c62277d95ba2"
+},
+"mapas/editor/pagina/pecas/moita-longa-0.bin": {
+"pasta": [
+163340,
+1798211062878
+],
+"repo": "251fe4f59764d3da69faa66c9104eeb8f6923dc4"
+},
+"mapas/editor/pagina/pecas/moita-longa-0.webp": {
+"pasta": [
+10122,
+1798211064023
+],
+"repo": "d0181a8733538649b9d4b2d3efbe7c8abde41326"
+},
+"mapas/editor/pagina/pecas/molhado-0.bin": {
+"pasta": [
+7844,
+1798202317530
+],
+"repo": "5f1a94c46246d6306eaeaf386d98dfb8adad2e79"
+},
+"mapas/editor/pagina/pecas/molhado-0.webp": {
+"pasta": [
+8360,
+1798202317587
+],
+"repo": "60a5f248f954140a42d2a6f006aa84648dccc3bf"
+},
+"mapas/editor/pagina/pecas/monte-caixas-0.bin": {
+"pasta": [
+8960,
+1798202313648
+],
+"repo": "41735aea9df207ff8caf4f0a9e12378ca7f66d00"
+},
+"mapas/editor/pagina/pecas/monte-caixas-0.webp": {
+"pasta": [
+9676,
+1798202313691
+],
+"repo": "ab7da3549f71366eafdfe188b846c40c6d1cac55"
+},
+"mapas/editor/pagina/pecas/montra-roupa-0.bin": {
+"pasta": [
+72952,
+1798238062584
+],
+"repo": "dbdca49595eb5f1359313ec83bf9f1b6bde535ca"
+},
+"mapas/editor/pagina/pecas/montra-roupa-0.webp": {
+"pasta": [
+10642,
+1798238062811
+],
+"repo": "8a00ba5ccac56f5c65e369632796de65b20ed52d"
+},
+"mapas/editor/pagina/pecas/movel-pao-0.bin": {
+"pasta": [
+134808,
+1798202312424
+],
+"repo": "9445b5571f7389b461689719c3b470eadb135838"
+},
+"mapas/editor/pagina/pecas/movel-pao-0.webp": {
+"pasta": [
+12114,
+1798202312360
+],
+"repo": "914e027e080d27a28a321aa878b15f5de99d9807"
+},
+"mapas/editor/pagina/pecas/movel-pao-1.bin": {
+"pasta": [
+140008,
+1798202312458
+],
+"repo": "b8ace9845c968f5fc676dc06e9ef1eec1e701821"
+},
+"mapas/editor/pagina/pecas/multibanco-0.bin": {
+"pasta": [
+8396,
+1798202318959
+],
+"repo": "c0696b2b959638c7cba4977b7ee14d5fd4adca8e"
+},
+"mapas/editor/pagina/pecas/multibanco-0.webp": {
+"pasta": [
+8802,
+1798202318967
+],
+"repo": "e2d37524dc5a6054842e8c9c4d01b23b454fcbd6"
+},
+"mapas/editor/pagina/pecas/palete-agua-0.bin": {
+"pasta": [
+131068,
+1798202316735
+],
+"repo": "af35369420665fe1337a6e71ad6cc0c5d1a174df"
+},
+"mapas/editor/pagina/pecas/palete-agua-0.webp": {
+"pasta": [
+12662,
+1798202316786
+],
+"repo": "53d8f4962d47421704aa1d47984eddc02dcf88ab"
+},
+"mapas/editor/pagina/pecas/palete-azul-0.bin": {
+"pasta": [
+24320,
+1798236055087
+],
+"repo": "562d04ffb3c049f85eab1be945b28f8fa37850ab"
+},
+"mapas/editor/pagina/pecas/palete-azul-0.webp": {
+"pasta": [
+12166,
+1798236055542
+],
+"repo": "6e6c43e12b284a6c76aba2d09666a4de11018356"
+},
+"mapas/editor/pagina/pecas/palete-rosa-0.bin": {
+"pasta": [
+24320,
+1798236055085
+],
+"repo": "a710e2dddf1226d064d0f35d4cfde52262a3f8b0"
+},
+"mapas/editor/pagina/pecas/palete-rosa-0.webp": {
+"pasta": [
+11754,
+1798236055539
+],
+"repo": "150478df4dcafd695378b0dc9ae0d117509b95f6"
+},
+"mapas/editor/pagina/pecas/paletes-vazias-0.bin": {
+"pasta": [
+23004,
+1798236054955
+],
+"repo": "37c318ecef3ef433e668ff826b74b03c8ca22cfe"
+},
+"mapas/editor/pagina/pecas/paletes-vazias-0.webp": {
+"pasta": [
+11716,
+1798236055418
+],
+"repo": "b2045c9e237095c9dc3988b2505d0aecc69a81d8"
+},
+"mapas/editor/pagina/pecas/palote-0.bin": {
+"pasta": [
+103356,
+1798205637049
+],
+"repo": "c886c79cbe159bbf2a53edd78e4c84192faf7dcd"
+},
+"mapas/editor/pagina/pecas/palote-0.webp": {
+"pasta": [
+10240,
+1798205639147
+],
+"repo": "a27d567128e4f31f8d041e78005ab4b1a0dfbfbe"
+},
+"mapas/editor/pagina/pecas/palote-partido-0.bin": {
+"pasta": [
+126656,
+1798242822662
+],
+"repo": "d14f7471a87297a94085afc86f0989440e329993"
+},
+"mapas/editor/pagina/pecas/palote-partido-0.webp": {
+"pasta": [
+9632,
+1798242823074
+],
+"repo": "03d3b227732f11223ed20fb6fdf10db35d2adf43"
+},
+"mapas/editor/pagina/pecas/papel-0.bin": {
+"pasta": [
+138180,
+1798202317538
+],
+"repo": "31ea5da09dde63d93d01c4adc9b776c6274bb99d"
+},
+"mapas/editor/pagina/pecas/papel-0.webp": {
+"pasta": [
+10492,
+1798202317495
+],
+"repo": "3aee3f0a0739f2f015d8b83c2b4fabc2133e1607"
+},
+"mapas/editor/pagina/pecas/peixaria-0.bin": {
+"pasta": [
+150764,
+1798202312717
+],
+"repo": "b92f04d6ee231744aa2ff52eb5f855a115a231fc"
+},
+"mapas/editor/pagina/pecas/peixaria-0.webp": {
+"pasta": [
+13790,
+1798202312650
+],
+"repo": "2bcf3f22d4e832045adf144bb8329eafd1a809dd"
+},
+"mapas/editor/pagina/pecas/peixaria-1.bin": {
+"pasta": [
+164600,
+1798202312796
+],
+"repo": "55070be784e05b7bd547d89041f50cf377d2720f"
+},
+"mapas/editor/pagina/pecas/peixaria-2.bin": {
+"pasta": [
+185352,
+1798202312833
+],
+"repo": "b0d0f8c05ba43a7d535f1e53d42b5d0d424521e2"
+},
+"mapas/editor/pagina/pecas/pilha-barris-0.bin": {
+"pasta": [
+62012,
+1798239345874
+],
+"repo": "3f2e29ec13781a4d0d4365d5be8e63f18d0d7ea3"
+},
+"mapas/editor/pagina/pecas/pilha-barris-0.webp": {
+"pasta": [
+10464,
+1798239346115
+],
+"repo": "ffde1523b296b08afaca0499eb579f0dedf7f6b6"
+},
+"mapas/editor/pagina/pecas/pilha-cestos-0.bin": {
+"pasta": [
+12396,
+1798202316368
+],
+"repo": "ee0a1e483faa1b3b49d58b88ab26b85542c27143"
+},
+"mapas/editor/pagina/pecas/pilha-cestos-0.webp": {
+"pasta": [
+10542,
+1798202316421
+],
+"repo": "6ed80659adeaed11413a27e953d0cd5325171c6c"
+},
+"mapas/editor/pagina/pecas/pipa-gigante-0.bin": {
+"pasta": [
+57728,
+1798239448245
+],
+"repo": "be8101cd8c79d5d25584c085f3e12a9542d40ee6"
+},
+"mapas/editor/pagina/pecas/pipa-gigante-0.webp": {
+"pasta": [
+9886,
+1798239448343
+],
+"repo": "e9684831022b7bd1e36ed2934799792097b3aef4"
+},
+"mapas/editor/pagina/pecas/pipocas-0.bin": {
+"pasta": [
+71180,
+1798233937265
+],
+"repo": "57d978c73223d7f8242a44c693f2755b75a1974e"
+},
+"mapas/editor/pagina/pecas/pipocas-0.webp": {
+"pasta": [
+11128,
+1798233937350
+],
+"repo": "e8b6d07a11f392a31624c6f2707c68aaf60fb4d0"
+},
+"mapas/editor/pagina/pecas/piramide-latas-0.bin": {
+"pasta": [
+81424,
+1798202313907
+],
+"repo": "9e610eb51dd3b8df204e96eb7b6902e84ee27828"
+},
+"mapas/editor/pagina/pecas/piramide-latas-0.webp": {
+"pasta": [
+10928,
+1798202313850
+],
+"repo": "bf603a1b9d0534e1269c33b63e83ff1d7b4a417c"
+},
+"mapas/editor/pagina/pecas/planta-0.bin": {
+"pasta": [
+11432,
+1798202314227
+],
+"repo": "78954f4542345e89c321821c28b198d4f35ca211"
+},
+"mapas/editor/pagina/pecas/planta-0.webp": {
+"pasta": [
+9440,
+1798202314199
+],
+"repo": "ae27c30fc66e9d9137575791d163ee2e8ab9a6b7"
+},
+"mapas/editor/pagina/pecas/porta-0.bin": {
+"pasta": [
+8800,
+1798202314312
+],
+"repo": "72e9df6714079c31feaba2bd1dcdd4cc15e8dc71"
+},
+"mapas/editor/pagina/pecas/porta-0.webp": {
+"pasta": [
+12132,
+1798202314290
+],
+"repo": "9ad6495cb518533988a9626e3042a0022c952572"
+},
+"mapas/editor/pagina/pecas/porta-1.bin": {
+"pasta": [
+8800,
+1798202314375
+],
+"repo": "fef5933a5350a43ad4f2cdd6345e8827d00c82b5"
+},
+"mapas/editor/pagina/pecas/porta-2.bin": {
+"pasta": [
+8800,
+1798202314372
+],
+"repo": "e8aaf27334a84aa09e0631a735f387e93160cc8f"
+},
+"mapas/editor/pagina/pecas/porta-paletes-0.bin": {
+"pasta": [
+35336,
+1798202316517
+],
+"repo": "4432b15646c82587c3b2758b58926a701def9b6d"
+},
+"mapas/editor/pagina/pecas/porta-paletes-0.webp": {
+"pasta": [
+14278,
+1798202316545
+],
+"repo": "0ce25b662e8b363c673cb60f66bf1824f779217f"
+},
+"mapas/editor/pagina/pecas/prateleira-0.bin": {
+"pasta": [
+138864,
+1798202311096
+],
+"repo": "27061fc903e509d9e2df831fe4c9c6b33df09624"
+},
+"mapas/editor/pagina/pecas/prateleira-0.webp": {
+"pasta": [
+12762,
+1798202311122
+],
+"repo": "cfe8835fc086ca8fbdb8df04aaca7a7edb03d28f"
+},
+"mapas/editor/pagina/pecas/prateleira-1.bin": {
+"pasta": [
+172516,
+1798202311069
+],
+"repo": "6ce46f97bbc453c380a3153ecaa38e8cf401f2dc"
+},
+"mapas/editor/pagina/pecas/prateleira-10.bin": {
+"pasta": [
+194444,
+1798202311640
+],
+"repo": "347bc13ccf09f8b65ab1275573b7db6c5617aeed"
+},
+"mapas/editor/pagina/pecas/prateleira-11.bin": {
+"pasta": [
+234384,
+1798202311641
+],
+"repo": "981af157b352aef9c34064ecbd2d2b4a143017db"
+},
+"mapas/editor/pagina/pecas/prateleira-12.bin": {
+"pasta": [
+138864,
+1798202311677
+],
+"repo": "0567e7ff210e89f47122b1d3d1f4ef6e83aee8d2"
+},
+"mapas/editor/pagina/pecas/prateleira-13.bin": {
+"pasta": [
+172516,
+1798202311803
+],
+"repo": "c618510569a461f5dd1c3418fae4965252f65a70"
+},
+"mapas/editor/pagina/pecas/prateleira-14.bin": {
+"pasta": [
+194444,
+1798202311807
+],
+"repo": "4405440db69ce853d3d7bf88d9c9b82bdc8653e4"
+},
+"mapas/editor/pagina/pecas/prateleira-15.bin": {
+"pasta": [
+234384,
+1798202311836
+],
+"repo": "69734029d7ecf9915cb42b4f86a946020e6cb833"
+},
+"mapas/editor/pagina/pecas/prateleira-16.bin": {
+"pasta": [
+138864,
+1798202311853
+],
+"repo": "fd893404ea63300025459a14cddfbb471a764e9b"
+},
+"mapas/editor/pagina/pecas/prateleira-17.bin": {
+"pasta": [
+172516,
+1798202311965
+],
+"repo": "9f5d6b89e93945b8c124ac224561b75b6c15dc10"
+},
+"mapas/editor/pagina/pecas/prateleira-18.bin": {
+"pasta": [
+194444,
+1798202311974
+],
+"repo": "632036ff0b7a25d027845a15b849a13c10eeed96"
+},
+"mapas/editor/pagina/pecas/prateleira-19.bin": {
+"pasta": [
+234384,
+1798202312008
+],
+"repo": "27a8884c21f8130e2acc324b94c659b6790fa19d"
+},
+"mapas/editor/pagina/pecas/prateleira-2.bin": {
+"pasta": [
+194444,
+1798202311284
+],
+"repo": "c102580a56a4fe0c5b63eaa548adc17d898bccb1"
+},
+"mapas/editor/pagina/pecas/prateleira-20.bin": {
+"pasta": [
+138864,
+1798202312039
+],
+"repo": "3bbe5b953391b70105dd929ab457214ecc4d045c"
+},
+"mapas/editor/pagina/pecas/prateleira-21.bin": {
+"pasta": [
+172516,
+1798202312121
+],
+"repo": "b471911e4a5793264fc333a1be3e5dddae25ceb7"
+},
+"mapas/editor/pagina/pecas/prateleira-22.bin": {
+"pasta": [
+194444,
+1798202312153
+],
+"repo": "8971311f2973010cace1342819663e148f732bbe"
+},
+"mapas/editor/pagina/pecas/prateleira-23.bin": {
+"pasta": [
+234384,
+1798202312226
+],
+"repo": "e62327918f56f4750b17c7ae6d05769c7f6aadf5"
+},
+"mapas/editor/pagina/pecas/prateleira-3.bin": {
+"pasta": [
+234384,
+1798202311261
+],
+"repo": "a614cd218ed59af484b11148275db7bf2eb33813"
+},
+"mapas/editor/pagina/pecas/prateleira-4.bin": {
+"pasta": [
+138864,
+1798202311261
+],
+"repo": "355d120555eaf53cb0f1b0974b50ca10de181491"
+},
+"mapas/editor/pagina/pecas/prateleira-5.bin": {
+"pasta": [
+172516,
+1798202311314
+],
+"repo": "ab9303707c695605f0af98ab44fe45f660fcb8af"
+},
+"mapas/editor/pagina/pecas/prateleira-6.bin": {
+"pasta": [
+194444,
+1798202311471
+],
+"repo": "b1ac04a64ecb00c7d746425a4884cf9c5637ebb0"
+},
+"mapas/editor/pagina/pecas/prateleira-7.bin": {
+"pasta": [
+234384,
+1798202311544
+],
+"repo": "92d728dcc5336162d595662a4b920f911dd1e695"
+},
+"mapas/editor/pagina/pecas/prateleira-8.bin": {
+"pasta": [
+138864,
+1798202311496
+],
+"repo": "471b18a51ef2cd8dded5790269dcfe444a2ffdbf"
+},
+"mapas/editor/pagina/pecas/prateleira-9.bin": {
+"pasta": [
+172516,
+1798202311465
+],
+"repo": "8d2f82f97568e77868dc72b67257b074f9e3f0de"
+},
+"mapas/editor/pagina/pecas/prateleira-roupa-0.bin": {
+"pasta": [
+93792,
+1798202317964
+],
+"repo": "83bfd01bde73d7292bdc57a727456725069fc05a"
+},
+"mapas/editor/pagina/pecas/prateleira-roupa-0.webp": {
+"pasta": [
+14076,
+1798202318020
+],
+"repo": "3bfd7219797caba3575a9ca463ad3429e7feed23"
+},
+"mapas/editor/pagina/pecas/presente-0.bin": {
+"pasta": [
+31588,
+1798233263477
+],
+"repo": "9ea1b310cbf440e1e38babe9636a2b537fac64a1"
+},
+"mapas/editor/pagina/pecas/presente-0.webp": {
+"pasta": [
+9732,
+1798233263530
+],
+"repo": "7a675920402786cc74286cf56ed6f63e7f6274e1"
+},
+"mapas/editor/pagina/pecas/presente-verde-0.bin": {
+"pasta": [
+31588,
+1798233263470
+],
+"repo": "3371fdcbf0e98e71e05d1033243ee3e242336550"
+},
+"mapas/editor/pagina/pecas/presente-verde-0.webp": {
+"pasta": [
+9582,
+1798233263583
+],
+"repo": "940dc9566d1f39222126a9315d37eef37e23dbb9"
+},
+"mapas/editor/pagina/pecas/presunto-0.bin": {
+"pasta": [
+37020,
+1798229695888
+],
+"repo": "bcc823bd0cc0bd367195097e3aa218466fd418ab"
+},
+"mapas/editor/pagina/pecas/presunto-0.webp": {
+"pasta": [
+9880,
+1798229695911
+],
+"repo": "ff01aea386dc49f0c5433515da45c68eaf9a4a18"
+},
+"mapas/editor/pagina/pecas/provador-cortina-0-0.bin": {
+"pasta": [
+8336,
+1798242469647
+],
+"repo": "d1cf16c8043f2fb91cc9c081440a0d018f702448"
+},
+"mapas/editor/pagina/pecas/provador-cortina-0-0.webp": {
+"pasta": [
+8276,
+1798242470549
+],
+"repo": "eac7b12a372381ca306461735f1d3d7cbf9da748"
+},
+"mapas/editor/pagina/pecas/provador-cortina-1-0.bin": {
+"pasta": [
+8336,
+1798242469674
+],
+"repo": "f0379a948008ba4e73485b4359c23856a80dc093"
+},
+"mapas/editor/pagina/pecas/provador-cortina-1-0.webp": {
+"pasta": [
+8088,
+1798242470538
+],
+"repo": "101e78b78ad233484c1f1f68eee7f6d2c26dab00"
+},
+"mapas/editor/pagina/pecas/provadores-0.bin": {
+"pasta": [
+24596,
+1798202317881
+],
+"repo": "bda73acb7b0bb2b404996cce1e44600dc9102230"
+},
+"mapas/editor/pagina/pecas/provadores-0.webp": {
+"pasta": [
+10492,
+1798202317901
+],
+"repo": "24a65bc8049f430267f396eb260a21e011456f3b"
+},
+"mapas/editor/pagina/pecas/provadores-base-0.bin": {
+"pasta": [
+6092,
+1798242469583
+],
+"repo": "1ed14e25af7ab373fdda3d4477cde4acb668de23"
+},
+"mapas/editor/pagina/pecas/provadores-base-0.webp": {
+"pasta": [
+10504,
+1798242470472
+],
+"repo": "bf1d0cea9cb5e01043cf1149bbb9c3ba973d208e"
+},
+"mapas/editor/pagina/pecas/queijos-0.bin": {
+"pasta": [
+41032,
+1798202318352
+],
+"repo": "dbd80a52a0ff74fbdd36c9c20029d0306320e480"
+},
+"mapas/editor/pagina/pecas/queijos-0.webp": {
+"pasta": [
+11716,
+1798202318382
+],
+"repo": "889cb8e5949d9c6e6923b1431e44ca7e8f67e52c"
+},
+"mapas/editor/pagina/pecas/quiosque-cafe-0.bin": {
+"pasta": [
+78400,
+1798233936918
+],
+"repo": "8ec464e379da0d484ffeee7404931b611e3c467e"
+},
+"mapas/editor/pagina/pecas/quiosque-cafe-0.webp": {
+"pasta": [
+13420,
+1798233936957
+],
+"repo": "a245d338516f96738f56291c9c24755beb87c993"
+},
+"mapas/editor/pagina/pecas/quiosque-flores-0.bin": {
+"pasta": [
+109984,
+1798233937067
+],
+"repo": "d329cf81c5f7e5d69884bd8cdee8a5a04eceda4b"
+},
+"mapas/editor/pagina/pecas/quiosque-flores-0.webp": {
+"pasta": [
+11662,
+1798233937175
+],
+"repo": "7ef18bec5b8afc1e7111d6b23a63b0608cc3246e"
+},
+"mapas/editor/pagina/pecas/quiosque-gelados-0.bin": {
+"pasta": [
+67868,
+1798233936941
+],
+"repo": "7753c6a43abc61498fbad4084cb76c685c4906a7"
+},
+"mapas/editor/pagina/pecas/quiosque-gelados-0.webp": {
+"pasta": [
+11190,
+1798233936944
+],
+"repo": "e31da84f31fac1393a7af1a43de6e4720864e918"
+},
+"mapas/editor/pagina/pecas/quiosque-telemoveis-0.bin": {
+"pasta": [
+22400,
+1798233937133
+],
+"repo": "92a718ff3216d587ff7de2ad08fb9c3944604080"
+},
+"mapas/editor/pagina/pecas/quiosque-telemoveis-0.webp": {
+"pasta": [
+11804,
+1798233937180
+],
+"repo": "8c2d01e1a6e1dfcbc1c90d13cd89355670a60554"
+},
+"mapas/editor/pagina/pecas/racao-0.bin": {
+"pasta": [
+34464,
+1798202318760
+],
+"repo": "71bd7816dadbcb4a904f9ee1a4a944b8a81ad692"
+},
+"mapas/editor/pagina/pecas/racao-0.webp": {
+"pasta": [
+12340,
+1798202318816
+],
+"repo": "d4cb23985eb0ecaf2f4e6c8f2e5bbaafef2f1ae3"
+},
+"mapas/editor/pagina/pecas/redes-0.bin": {
+"pasta": [
+95752,
+1798242469341
+],
+"repo": "d816b33fd35b6f3dce6e7bc1dddba69483ce8793"
+},
+"mapas/editor/pagina/pecas/redes-0.webp": {
+"pasta": [
+13682,
+1798242470145
+],
+"repo": "191d1a9b0598edbee1a9b641ab90d5c153b159f6"
+},
+"mapas/editor/pagina/pecas/regador-gigante-0.bin": {
+"pasta": [
+52364,
+1798232441890
+],
+"repo": "ae77e0f84910561ac2dc06a18f166dde42ffcbaa"
+},
+"mapas/editor/pagina/pecas/regador-gigante-0.webp": {
+"pasta": [
+9478,
+1798232441938
+],
+"repo": "d69a1d0d24cc3f4df23365f087a5f80ed82d6d47"
+},
+"mapas/editor/pagina/pecas/roupa-0.bin": {
+"pasta": [
+136124,
+1798242568456
+],
+"repo": "4aea6e4e4511eae9a1403e770961bba406bd2254"
+},
+"mapas/editor/pagina/pecas/roupa-0.webp": {
+"pasta": [
+10244,
+1798242568657
+],
+"repo": "1b562a10f8378742f31c1d13c25fc815d4c55dd4"
+},
+"mapas/editor/pagina/pecas/sacos-terra-0.bin": {
+"pasta": [
+37564,
+1798205637181
+],
+"repo": "5976930c2d99548259b60f917cf6a9ee36608c12"
+},
+"mapas/editor/pagina/pecas/sacos-terra-0.webp": {
+"pasta": [
+11842,
+1798205639169
+],
+"repo": "52b1d7b88c85a150b336ca8aa56a61c112362fb8"
+},
+"mapas/editor/pagina/pecas/saldos-0.bin": {
+"pasta": [
+55596,
+1798211062915
+],
+"repo": "b7e153774ef73cfbdd6479f924ff7673bdc8e488"
+},
+"mapas/editor/pagina/pecas/saldos-0.webp": {
+"pasta": [
+9906,
+1798211064106
+],
+"repo": "2b4a735d7fc9914858d3a7b6e174987ce543c609"
+},
+"mapas/editor/pagina/pecas/saldos-partido-0.bin": {
+"pasta": [
+34056,
+1798244198150
+],
+"repo": "3366b4da401acd823a0f4c431020cd95f46e0b5c"
+},
+"mapas/editor/pagina/pecas/saldos-partido-0.webp": {
+"pasta": [
+9074,
+1798244198597
+],
+"repo": "9afef56f1a49e0fd19a9d6550637feab45d5ef44"
+},
+"mapas/editor/pagina/pecas/sapatos-0.bin": {
+"pasta": [
+114096,
+1798202318098
+],
+"repo": "a8ebc18262eee4a912045ee19782e05ab4c2b280"
+},
+"mapas/editor/pagina/pecas/sapatos-0.webp": {
+"pasta": [
+13430,
+1798202318097
+],
+"repo": "16fe9b4cc8561e21fd85bf257d19403e93ecbc44"
+},
+"mapas/editor/pagina/pecas/sebe-0.bin": {
+"pasta": [
+147712,
+1798232441900
+],
+"repo": "ca9c74fc8d9ffeebad4d3d8cf4e8d08f3f2ceb73"
+},
+"mapas/editor/pagina/pecas/sebe-0.webp": {
+"pasta": [
+11600,
+1798232441939
+],
+"repo": "5ef34cd11977d7df7fa691c179772bef3a7e5119"
+},
+"mapas/editor/pagina/pecas/senhas-0.bin": {
+"pasta": [
+10632,
+1798202315818
+],
+"repo": "dd7e2dda257758ec9e44044e09e006d0cbc3ac93"
+},
+"mapas/editor/pagina/pecas/senhas-0.webp": {
+"pasta": [
+8302,
+1798202315831
+],
+"repo": "ef03edb5cf1768d9cfef0b79fc37bdbd5bef5591"
+},
+"mapas/editor/pagina/pecas/tabuleta-armazem-0.bin": {
+"pasta": [
+4320,
+1798205637248
+],
+"repo": "edc219ee2f30b37a43f9ace599d1289e26fffc80"
+},
+"mapas/editor/pagina/pecas/tabuleta-armazem-0.webp": {
+"pasta": [
+8618,
+1798205639269
+],
+"repo": "6d0ba0ac235ec1bfcae451df819499055ec1aad1"
+},
+"mapas/editor/pagina/pecas/tabuleta-bebidas-0.bin": {
+"pasta": [
+8272,
+1798205637385
+],
+"repo": "e95a4239a444b07367831b3bda6b56a75b40b6a9"
+},
+"mapas/editor/pagina/pecas/tabuleta-bebidas-0.webp": {
+"pasta": [
+9060,
+1798205639354
+],
+"repo": "97db5e89a0acb9ae5e275b4eda531fd61b149017"
+},
+"mapas/editor/pagina/pecas/tabuleta-caixas-0.bin": {
+"pasta": [
+14000,
+1798205637427
+],
+"repo": "a76426b0a59e23166d88e41a1a0e26c8bb20a356"
+},
+"mapas/editor/pagina/pecas/tabuleta-caixas-0.webp": {
+"pasta": [
+9446,
+1798205639416
+],
+"repo": "e4a6403125ddd463a9188b5cf58a417bad38845a"
+},
+"mapas/editor/pagina/pecas/tabuleta-carne-0.bin": {
+"pasta": [
+18616,
+1798205637490
+],
+"repo": "d86ea2334034ac44677d8583e84afda55774e849"
+},
+"mapas/editor/pagina/pecas/tabuleta-carne-0.webp": {
+"pasta": [
+9364,
+1798205639496
+],
+"repo": "f5ff95d338394cef645da5f7610fd1ae747c2586"
+},
+"mapas/editor/pagina/pecas/tabuleta-carrinhos-0.bin": {
+"pasta": [
+7292,
+1798205637599
+],
+"repo": "3ea7b6553fbf633c7c508c3f871963a5b3d3dd48"
+},
+"mapas/editor/pagina/pecas/tabuleta-carrinhos-0.webp": {
+"pasta": [
+9968,
+1798205639594
+],
+"repo": "f90b197ff9a6794065a4f0485c445be2c770eb09"
+},
+"mapas/editor/pagina/pecas/tabuleta-congelados-0.bin": {
+"pasta": [
+10288,
+1798205637735
+],
+"repo": "f62e912b2b7edc55d8360d3b48fdbf7948176c52"
+},
+"mapas/editor/pagina/pecas/tabuleta-congelados-0.webp": {
+"pasta": [
+9900,
+1798205639657
+],
+"repo": "7e7211ad90c72b72076c9177ee8fcc933d803930"
+},
+"mapas/editor/pagina/pecas/tabuleta-jardim-0.bin": {
+"pasta": [
+19944,
+1798205637840
+],
+"repo": "9908170df038e820701606331e6199924cc302fb"
+},
+"mapas/editor/pagina/pecas/tabuleta-jardim-0.webp": {
+"pasta": [
+9136,
+1798205639725
+],
+"repo": "ac77ee8785701788dc5ec1929d854fe227e141e5"
+},
+"mapas/editor/pagina/pecas/tabuleta-leite-0.bin": {
+"pasta": [
+4576,
+1798202314736
+],
+"repo": "cca8c27524f383872e8e70876a62a6097eab2c1f"
+},
+"mapas/editor/pagina/pecas/tabuleta-leite-0.webp": {
+"pasta": [
+9144,
+1798202314793
+],
+"repo": "636a13980f7a9dee8d2a2d4400d4114d4d67df20"
+},
+"mapas/editor/pagina/pecas/tabuleta-pao-0.bin": {
+"pasta": [
+13116,
+1798202314528
+],
+"repo": "5c30bc144181fcc326928abf82a7a86c06b1c60e"
+},
+"mapas/editor/pagina/pecas/tabuleta-pao-0.webp": {
+"pasta": [
+9508,
+1798202314581
+],
+"repo": "b629124a1550caf193dfa1b5dc4d22c563bd34d0"
+},
+"mapas/editor/pagina/pecas/tabuleta-peixe-0.bin": {
+"pasta": [
+10352,
+1798202314688
+],
+"repo": "7eaee06795c65f5783646dc858a5fa31292ca81f"
+},
+"mapas/editor/pagina/pecas/tabuleta-peixe-0.webp": {
+"pasta": [
+9522,
+1798202314710
+],
+"repo": "0e1b785cc699be5e0e899ba48d79987059b974ce"
+},
+"mapas/editor/pagina/pecas/tabuleta-roupa-0.bin": {
+"pasta": [
+6172,
+1798205637964
+],
+"repo": "72f124021ecde8247ca9b8a08b39f215befa60e4"
+},
+"mapas/editor/pagina/pecas/tabuleta-roupa-0.webp": {
+"pasta": [
+9232,
+1798205639874
+],
+"repo": "21c40fa095f0c7d5d606ddfd55e77073c929ff79"
+},
+"mapas/editor/pagina/pecas/tabuleta-tomate-0.bin": {
+"pasta": [
+8264,
+1798202314476
+],
+"repo": "bfb20d999dea0afd1fadc602e4308619ac24c5c7"
+},
+"mapas/editor/pagina/pecas/tabuleta-tomate-0.webp": {
+"pasta": [
+9216,
+1798202314545
+],
+"repo": "29a37bfe475056af7b93814d1bcf147f5cea2135"
+},
+"mapas/editor/pagina/pecas/talho-0.bin": {
+"pasta": [
+133928,
+1798202315940
+],
+"repo": "e276be0f91d4d73179eb591db73906629afb18d3"
+},
+"mapas/editor/pagina/pecas/talho-0.webp": {
+"pasta": [
+13410,
+1798202315967
+],
+"repo": "51ae797312e139af26fe91d35ba76267032984e7"
+},
+"mapas/editor/pagina/pecas/talho-curto-0.bin": {
+"pasta": [
+103476,
+1798229696223
+],
+"repo": "1ad8232495872e0f8633b993d6b62f22345830b3"
+},
+"mapas/editor/pagina/pecas/talho-curto-0.webp": {
+"pasta": [
+13952,
+1798229696334
+],
+"repo": "c8b69329592efa0832e195cbbb60f69168d5db97"
+},
+"mapas/editor/pagina/pecas/tapete-rolante-0.bin": {
+"pasta": [
+38984,
+1798236054916
+],
+"repo": "0a38abb0a65bff6e855ed3cb0749c7f4e3503a62"
+},
+"mapas/editor/pagina/pecas/tapete-rolante-0.webp": {
+"pasta": [
+9780,
+1798236055305
+],
+"repo": "02d2023f601a90c15fc3a4ceee21f09f58e142eb"
+},
+"mapas/editor/pagina/pecas/tenda-0.bin": {
+"pasta": [
+35236,
+1798202313918
+],
+"repo": "42d84ea58b6e6d464b5c8fc331188f9535de3ea6"
+},
+"mapas/editor/pagina/pecas/tenda-0.webp": {
+"pasta": [
+9224,
+1798202313982
+],
+"repo": "0c8935ba2316741bcf1422f33359bdf1547b4e28"
+},
+"mapas/editor/pagina/pecas/tenda-1.bin": {
+"pasta": [
+35236,
+1798202314088
+],
+"repo": "e5058e1bec9a216c568a76d07224c0bdf8ec048a"
+},
+"mapas/editor/pagina/pecas/tenda-caida-0-0.bin": {
+"pasta": [
+8736,
+1798242469488
+],
+"repo": "cacf2bbe0218346e020fece271daf5673c5d73e7"
+},
+"mapas/editor/pagina/pecas/tenda-caida-0-0.webp": {
+"pasta": [
+8430,
+1798242470252
+],
+"repo": "3f3dd26f6861b43d2d78cf5159a3c984bf80482d"
+},
+"mapas/editor/pagina/pecas/tenda-caida-1-0.bin": {
+"pasta": [
+8736,
+1798242469488
+],
+"repo": "532ee460e1c115cfc35d80bf66aedc16f8285073"
+},
+"mapas/editor/pagina/pecas/tenda-caida-1-0.webp": {
+"pasta": [
+8554,
+1798242470326
+],
+"repo": "2bd62ed46174c7e74b647216403f032217fe4eee"
+},
+"mapas/editor/pagina/pecas/tombadas-0.bin": {
+"pasta": [
+22688,
+1798211063084
+],
+"repo": "37bb57b1cd8f2246e9b377e8d3751e79a6811ec2"
+},
+"mapas/editor/pagina/pecas/tombadas-0.webp": {
+"pasta": [
+11022,
+1798211064195
+],
+"repo": "2281b379fa70a56e8b87cea41514066663a8428a"
+},
+"mapas/editor/pagina/pecas/tombola-0.bin": {
+"pasta": [
+34460,
+1798233266498
+],
+"repo": "735ffe9f18646bc5f56564a483931518d6dbe7fa"
+},
+"mapas/editor/pagina/pecas/tombola-0.webp": {
+"pasta": [
+11984,
+1798233266542
+],
+"repo": "418a63c8f5eed116c1f770d96c9f78195d44b258"
+},
+"mapas/editor/pagina/pecas/torre-promo-0.bin": {
+"pasta": [
+135272,
+1798202317358
+],
+"repo": "3280986654865ba06e7a698cf6d0f35c4e9b51c0"
+},
+"mapas/editor/pagina/pecas/torre-promo-0.webp": {
+"pasta": [
+10446,
+1798202317379
+],
+"repo": "fd36e62b7029a37ab2cf1693e19516b250af9583"
+},
+"mapas/editor/pagina/pecas/varao-0.bin": {
+"pasta": [
+118296,
+1798242519076
+],
+"repo": "23217eac6c1cfc745267a226bf4b17e7b9fc6b13"
+},
+"mapas/editor/pagina/pecas/varao-0.webp": {
+"pasta": [
+11954,
+1798242519179
+],
+"repo": "efc23fbf567ecb447a31d0a394dddcad93be459a"
+},
+"mapas/editor/pagina/pecas/varao-duplo-0.bin": {
+"pasta": [
+153744,
+1798242469305
+],
+"repo": "008c2dfd73c8afb042090e272614d70920fa41d3"
+},
+"mapas/editor/pagina/pecas/varao-duplo-0.webp": {
+"pasta": [
+11598,
+1798242470048
+],
+"repo": "465b3aa7b8ad93923cce8a963b207df5f34916be"
+},
+"mapas/editor/pagina/pecas/vinhos-0.bin": {
+"pasta": [
+134264,
+1798202318623
+],
+"repo": "61ff45f3cc71370745d48f7ef6c65de54808141a"
+},
+"mapas/editor/pagina/pecas/vinhos-0.webp": {
+"pasta": [
+12464,
+1798202318606
+],
+"repo": "f7dd7680feba823565321a51a08556261a605c5f"
+},
+"mapas/editor/pagina/pecas/vitrina-bolos-0.bin": {
+"pasta": [
+91936,
+1798202315437
+],
+"repo": "bd753561a48d79b60c610841a348f35d9f40dcdd"
+},
+"mapas/editor/pagina/pecas/vitrina-bolos-0.webp": {
+"pasta": [
+10722,
+1798202315403
+],
+"repo": "3d7a0e14c22950f948a8609fe443f49fbbb9b38d"
+},
+"mapas/editor/pagina/three.min.js": {
+"pasta": [
+669884,
+1798201433676
+],
+"repo": "ccabb6c3b0fe669a2a571546e109bbb43ec31fa6"
+},
+"mapas/editor/para-chatgpt.modelo.md": {
+"pasta": [
+7618,
+1798220603443
+],
+"repo": "b752684f05c60044f645851a77f21f9263666881"
+},
+"mapas/editor/para-chatgpt.py": {
+"pasta": [
+5808,
+1798220266787
+],
+"repo": "01b647c0726e1278ff9f17ef523642c59ff515c2"
+},
+"mapas/editor/verifica-externo.js": {
+"pasta": [
+875,
+1798219964011
+],
+"repo": "3873c3dd6f1899fc3023f287369adfe86d7e7350"
+},
+"mapas/editor/verifica.js": {
+"pasta": [
+1499,
+1798202999489
+],
+"repo": "86bc7776dcf74220af49d2017075909f47e39966"
+},
+"mapas/mapa-entrada.js": {
+"pasta": [
+3578,
+1798514367024
+],
+"repo": "e0b1ac0f6ccd0c192b10fae24553bde69974719b"
+},
+"mapas/mini.js": {
+"pasta": [
+2848,
+1798295655553
+],
+"repo": "6b7c5dc5a984a5ddbe41dc3bd9b45d95f2c8e6fe"
+},
+"mapas/para-chatgpt/exemplo-roupa-e-vinhos.png": {
+"pasta": [
+498723,
+1798220603920
+],
+"repo": "372a0fdec33856ace5e71aa3ed294ff7e69f703e"
+},
+"mapas/para-chatgpt/mapa-para-o-chatgpt.md": {
+"pasta": [
+15695,
+1798220603511
+],
+"repo": "b2837d01ec146fa68d1a9d42241d4294edbc6bff"
+},
+"mapas/para-chatgpt/parte-1-aberta.jpg": {
+"pasta": [
+206470,
+1798220649306
+],
+"repo": "511cb286b87800332d7e003d684168e0cc27a521"
+},
+"mapas/passa-ao-jogo.js": {
+"pasta": [
+13608,
+1798281845534
+],
+"repo": "a04e2284df85df26f0c34709fe12f00bcbf9a52a"
+},
+"mapas/pasta-pc-leia-me.txt": {
+"pasta": [
+503,
+1798311593695
+],
+"repo": "565415be3b050513e690c26cf5747c3f016523e4"
+},
+"mapas/pasta-pc.py": {
+"pasta": [
+1997,
+1798311547373
+],
+"repo": "fc1eb5c60de55cb9e245090ce7cbc7bfda30dfab"
+},
+"mapas/supermercado/como-se-via-no-jogo.jpg": {
+"pasta": [
+354120,
+1798197163072
+],
+"repo": "c3bb59bcfd7460ee3afbd991833802d7e805846f"
+},
+"mapas/supermercado/continua/confirma.py": {
+"pasta": [
+2303,
+1798218573577
+],
+"repo": "72ec128e1a22175e092e85044b6221c6df1432e8"
+},
+"mapas/supermercado/continua/continua.json": {
+"pasta": [
+28197,
+1798218631561
+],
+"repo": "0b8f8346c3a8fe3f9aeb37617c63a51766e42b54"
+},
+"mapas/supermercado/continua/continua.py": {
+"pasta": [
+11295,
+1798218629679
+],
+"repo": "0ae8096e079acbe760d6ca989598bbe134b2d57e"
+},
+"mapas/supermercado/continua/jorge.json": {
+"pasta": [
+8078,
+1798218316222
+],
+"repo": "7420dd48a0f348752bd51b46e9f388fbf88a9386"
+},
+"mapas/supermercado/continua/o-teu-mapa.jpg": {
+"pasta": [
+562299,
+1798218662093
+],
+"repo": "485672e6191f887987098fd14d2a1305cabd7416"
+},
+"mapas/supermercado/esboco.html": {
+"pasta": [
+517,
+1798197075227
+],
+"repo": "53706869ee10f25b3820ec14a7f26b4ee261fc6f"
+},
+"mapas/supermercado/esboco.js": {
+"pasta": [
+18025,
+1798197159018
+],
+"repo": "4f63caa3c4a562ba6b6c1d2d8045bd42d9d77ae4"
+},
+"mapas/supermercado/ideia-do-jogo-e-mapa.md": {
+"pasta": [
+3394,
+1798218513149
+],
+"repo": "b0c3ef1f948817e58043f1d9276b79f210bc81ea"
+},
+"mapas/supermercado/inteiro/base.py": {
+"pasta": [
+653,
+1798241549119
+],
+"repo": "920a1d3c24588147ac9775c6d876599ace1ecd84"
+},
+"mapas/supermercado/inteiro/extras.py": {
+"pasta": [
+3109,
+1798241549108
+],
+"repo": "42b20990a5dddfe454726c489d4d3e7f5d276583"
+},
+"mapas/supermercado/inteiro/fotos/baixo-direita.jpg": {
+"pasta": [
+707112,
+1798241011104
+],
+"repo": "79e6b5dcc37b77e718d48fcdfda71442b0c63e02"
+},
+"mapas/supermercado/inteiro/fotos/baixo-esquerda.jpg": {
+"pasta": [
+760116,
+1798241010839
+],
+"repo": "1cad12117a3980d2dad31aa687f91c6705fd3e42"
+},
+"mapas/supermercado/inteiro/fotos/cima-direita.jpg": {
+"pasta": [
+638748,
+1798241010802
+],
+"repo": "9de485cf0298b21e7cad147c65fdaff2eba9843e"
+},
+"mapas/supermercado/inteiro/fotos/cima-esquerda.jpg": {
+"pasta": [
+733032,
+1798241010815
+],
+"repo": "28dd09b8355843dfc3b8daa788936f8120e2945c"
+},
+"mapas/supermercado/inteiro/fotos/foto.js": {
+"pasta": [
+3019,
+1798241686555
+],
+"repo": "87a5ff28e91574bd76c2d1fdb9b5054f3cb1b8e8"
+},
+"mapas/supermercado/inteiro/fotos/rua-carros.jpg": {
+"pasta": [
+70548,
+1798241686682
+],
+"repo": "a7f786f4cd144648b9e001200de36ebce4373f32"
+},
+"mapas/supermercado/inteiro/fotos/supermercado-inteiro-2.jpg": {
+"pasta": [
+912691,
+1798241686720
+],
+"repo": "56cb68fff6f757a9aa2b581d627adf5277f6ccf2"
+},
+"mapas/supermercado/inteiro/fotos/supermercado-inteiro.jpg": {
+"pasta": [
+922116,
+1798241019513
+],
+"repo": "035a24ff048a418364d7e6947e4ffd99b3bee720"
+},
+"mapas/supermercado/inteiro/super-3d.py": {
+"pasta": [
+7194,
+1798241549143
+],
+"repo": "9b21de7984698b31ca76aea1a4dfe4a1c72ed852"
+},
+"mapas/supermercado/inteiro/super.json": {
+"pasta": [
+96675,
+1798242930593
+],
+"repo": "f9b13e6a7d47198021c6865448e337912b753152"
+},
+"mapas/supermercado/itens/armazem.jpg": {
+"pasta": [
+215487,
+1798202280397
+],
+"repo": "1bba1031741dae76bc7e7b8a4d9007a0da868911"
+},
+"mapas/supermercado/itens/corredores.jpg": {
+"pasta": [
+236126,
+1798202280219
+],
+"repo": "433267e459b34a2786d6910c6288c5e77fa5bb7b"
+},
+"mapas/supermercado/itens/fruta-e-pao.jpg": {
+"pasta": [
+298607,
+1798202280114
+],
+"repo": "37e5cc3bd1c2b08d7f52a8dfd1b405cce6825765"
+},
+"mapas/supermercado/itens/mais-itens-1.jpg": {
+"pasta": [
+244146,
+1798202280465
+],
+"repo": "e55bdec4aa5598e26d8c2075ae393ba5449f2c6a"
+},
+"mapas/supermercado/itens/mais-itens-2.jpg": {
+"pasta": [
+283070,
+1798202280525
+],
+"repo": "2f6784313c83fe2fc813a0c31ef739511dd292a6"
+},
+"mapas/supermercado/itens/pagamento.jpg": {
+"pasta": [
+117122,
+1798202280223
+],
+"repo": "374b28918bd4ec09ad66423d697319d4ada6e405"
+},
+"mapas/supermercado/itens/peixe-e-carne.jpg": {
+"pasta": [
+315860,
+1798202280190
+],
+"repo": "fc05138e5969bdf2c84cc3230bae377e1c98c180"
+},
+"mapas/supermercado/itens/roupa.jpg": {
+"pasta": [
+324961,
+1798202280468
+],
+"repo": "87b01498a8d80ac685d9435188ab16b43537e2b2"
+},
+"mapas/supermercado/loja3/loja3.json": {
+"pasta": [
+20531,
+1798211602290
+],
+"repo": "ce0aecdd3ec760ac6f5d97e82ac9f4a6f0b9cd86"
+},
+"mapas/supermercado/loja3/loja3.py": {
+"pasta": [
+11218,
+1798211571788
+],
+"repo": "1654e35f89c567e1ba8dfeb878a453ceb0324093"
+},
+"mapas/supermercado/loja3/supermercado.jpg": {
+"pasta": [
+530811,
+1798211625548
+],
+"repo": "daf6a6026e87010041fcd5bf3673bd3c41a18da4"
+},
+"mapas/supermercado/mapa-grande/faz.py": {
+"pasta": [
+13671,
+1798203052188
+],
+"repo": "2be08da294c27ee599bacb45c87009a662153618"
+},
+"mapas/supermercado/mapa-grande/loja.jpg": {
+"pasta": [
+850763,
+1798205603079
+],
+"repo": "545495652ae784b4afc9c1bf5c0a54638eb23e83"
+},
+"mapas/supermercado/mapa-grande/loja.json": {
+"pasta": [
+22000,
+1798205565925
+],
+"repo": "0dcbf7a7df2362568a62b196fd45bc8b011ee22d"
+},
+"mapas/supermercado/mapa-grande/loja.py": {
+"pasta": [
+10348,
+1798205560687
+],
+"repo": "e4dcf7c8fefffd7c451f262d1a6df90960d92e6d"
+},
+"mapas/supermercado/mapa-grande/mapa-grande.jpg": {
+"pasta": [
+640031,
+1798203096280
+],
+"repo": "8e0fd4f54a5b2fa60997f81093b64691545f53f8"
+},
+"mapas/supermercado/mapa-grande/mapa-grande.json": {
+"pasta": [
+17312,
+1798203053593
+],
+"repo": "3e73d9b36091a6abc62bd57a9ca98be10db57327"
+},
+"mapas/supermercado/mapa-grande/montar.py": {
+"pasta": [
+7176,
+1798210517702
+],
+"repo": "fd38d8af8f60bfe2ac8dff657e888020f072e4f5"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/abrigo-carrinhos-0.bin": {
+"pasta": [
+25628,
+1798205603420
+],
+"repo": "6032a107185821b2651a1950944c214e726cf5a1"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/abrigo-carrinhos-0.webp": {
+"pasta": [
+10292,
+1798205604481
+],
+"repo": "9e88e9232569afb6451211730a34b5835f86b106"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/caixa-gigante-0.bin": {
+"pasta": [
+5232,
+1798205603609
+],
+"repo": "96929a943dcaf1c7ae123d85eadb68d0810eb226"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/caixa-gigante-0.webp": {
+"pasta": [
+8804,
+1798205604778
+],
+"repo": "b185f63664fbea0bb938a99b4bcfa152055cc439"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/carro-capa-0.bin": {
+"pasta": [
+41192,
+1798205603640
+],
+"repo": "58cf303a26f2c4e67ce2a77ae8874c74653eb88f"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/carro-capa-0.webp": {
+"pasta": [
+8766,
+1798205604738
+],
+"repo": "0614a365ca20a0a7c121974d1e81b01a2dd26478"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/carro-sorteio-0.bin": {
+"pasta": [
+59884,
+1798205603952
+],
+"repo": "4a4cc70be72bb97c83073d9d905e7093f2e0da1e"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/carro-sorteio-0.webp": {
+"pasta": [
+9816,
+1798205605122
+],
+"repo": "259099f53a6b0fc8b72159c59793b9e9302905d4"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/congelador-0.bin": {
+"pasta": [
+70236,
+1798205603420
+],
+"repo": "56a9dae55cfd4554726595d6adf3bee970f10d82"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/congelador-0.webp": {
+"pasta": [
+12394,
+1798205604524
+],
+"repo": "afb8fbb1275b3e1ba594d82c1baeafb588a17ebd"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/estacao-cestos-0.bin": {
+"pasta": [
+38492,
+1798205603421
+],
+"repo": "e6f82a63f878a1752fac089e488e5bde25054f8e"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/estacao-cestos-0.webp": {
+"pasta": [
+13168,
+1798205604516
+],
+"repo": "116bffd194710d15f99c35dd7302f7687f0e44d9"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/estante-plantas-0.bin": {
+"pasta": [
+137384,
+1798205603772
+],
+"repo": "08e1ffa5f55d21e7e237e1ed89da9e20d3ff943e"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/estante-plantas-0.webp": {
+"pasta": [
+14284,
+1798205604921
+],
+"repo": "0e859fdcd4879d2c00a5d65006c7757ed58aaa8d"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/estufa-0.bin": {
+"pasta": [
+27312,
+1798205603768
+],
+"repo": "b8dc175481c395790b556e00da73e862e1248f22"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/estufa-0.webp": {
+"pasta": [
+9684,
+1798205604939
+],
+"repo": "dc8c9365a75699b6c6adbce9ecf19155afa86f05"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/ferramentas-0.bin": {
+"pasta": [
+36576,
+1798205603933
+],
+"repo": "91a0a35f250623bb5670b2db03e7cdf1f33d6ed1"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/ferramentas-0.webp": {
+"pasta": [
+11244,
+1798205605173
+],
+"repo": "54e6aff43cbaa3d971307a78f9f21d373fbce84c"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/fila-carrinhos-0.bin": {
+"pasta": [
+133004,
+1798205603484
+],
+"repo": "4cd9391cac12cbd0d8bf88a4cb8a4d6ad54b63b1"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/fila-carrinhos-0.webp": {
+"pasta": [
+15730,
+1798205604519
+],
+"repo": "6518ccea025fa31fe92b55949af0dc5fc895f548"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/ilha-congelados-0.bin": {
+"pasta": [
+37096,
+1798205603596
+],
+"repo": "e207522c7ad00443e399679b3d2679d754f8bed6"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/ilha-congelados-0.webp": {
+"pasta": [
+11866,
+1798205604694
+],
+"repo": "d2975053dd1a85de56e5e45fca2507456ff42423"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/indice.json": {
+"pasta": [
+6173,
+1798205612400
+],
+"repo": "0125506efa66e458478942ae2d868bb856d83b80"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/laranjeira-0.bin": {
+"pasta": [
+70176,
+1798205603796
+],
+"repo": "0f7e9af2969b2672f501ddd9e072487cc37d4f45"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/laranjeira-0.webp": {
+"pasta": [
+10140,
+1798205604974
+],
+"repo": "46db2c54bc749e29a0042b33f307bccaa0696d82"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/mesa-sol-0.bin": {
+"pasta": [
+23968,
+1798205603974
+],
+"repo": "3749e149d4972aa28ad09c2516adcb25644ef9e4"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/mesa-sol-0.webp": {
+"pasta": [
+9906,
+1798205605197
+],
+"repo": "678a5a5b8407738a5168da272a3a08344558a218"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/palote-0.bin": {
+"pasta": [
+103356,
+1798205603610
+],
+"repo": "c886c79cbe159bbf2a53edd78e4c84192faf7dcd"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/palote-0.webp": {
+"pasta": [
+10240,
+1798205604714
+],
+"repo": "a27d567128e4f31f8d041e78005ab4b1a0dfbfbe"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/sacos-terra-0.bin": {
+"pasta": [
+37564,
+1798205603863
+],
+"repo": "5976930c2d99548259b60f917cf6a9ee36608c12"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/sacos-terra-0.webp": {
+"pasta": [
+11842,
+1798205604996
+],
+"repo": "52b1d7b88c85a150b336ca8aa56a61c112362fb8"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-armazem-0.bin": {
+"pasta": [
+4320,
+1798205604124
+],
+"repo": "edc219ee2f30b37a43f9ace599d1289e26fffc80"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-armazem-0.webp": {
+"pasta": [
+8618,
+1798205605429
+],
+"repo": "6d0ba0ac235ec1bfcae451df819499055ec1aad1"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-bebidas-0.bin": {
+"pasta": [
+8272,
+1798205604285
+],
+"repo": "e95a4239a444b07367831b3bda6b56a75b40b6a9"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-bebidas-0.webp": {
+"pasta": [
+9060,
+1798205605438
+],
+"repo": "97db5e89a0acb9ae5e275b4eda531fd61b149017"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-caixas-0.bin": {
+"pasta": [
+14000,
+1798205604285
+],
+"repo": "a76426b0a59e23166d88e41a1a0e26c8bb20a356"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-caixas-0.webp": {
+"pasta": [
+9446,
+1798205605568
+],
+"repo": "e4a6403125ddd463a9188b5cf58a417bad38845a"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-carne-0.bin": {
+"pasta": [
+18616,
+1798205604115
+],
+"repo": "d86ea2334034ac44677d8583e84afda55774e849"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-carne-0.webp": {
+"pasta": [
+9364,
+1798205605222
+],
+"repo": "f5ff95d338394cef645da5f7610fd1ae747c2586"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-carrinhos-0.bin": {
+"pasta": [
+7292,
+1798205604277
+],
+"repo": "3ea7b6553fbf633c7c508c3f871963a5b3d3dd48"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-carrinhos-0.webp": {
+"pasta": [
+9968,
+1798205605605
+],
+"repo": "f90b197ff9a6794065a4f0485c445be2c770eb09"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-congelados-0.bin": {
+"pasta": [
+10288,
+1798205604111
+],
+"repo": "f62e912b2b7edc55d8360d3b48fdbf7948176c52"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-congelados-0.webp": {
+"pasta": [
+9900,
+1798205605340
+],
+"repo": "7e7211ad90c72b72076c9177ee8fcc933d803930"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-jardim-0.bin": {
+"pasta": [
+19944,
+1798205604287
+],
+"repo": "9908170df038e820701606331e6199924cc302fb"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-jardim-0.webp": {
+"pasta": [
+9136,
+1798205605672
+],
+"repo": "ac77ee8785701788dc5ec1929d854fe227e141e5"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-roupa-0.bin": {
+"pasta": [
+6172,
+1798205604104
+],
+"repo": "72f124021ecde8247ca9b8a08b39f215befa60e4"
+},
+"mapas/supermercado/mapa-grande/pecas-novas/tabuleta-roupa-0.webp": {
+"pasta": [
+9232,
+1798205605391
+],
+"repo": "21c40fa095f0c7d5d606ddfd55e77073c929ff79"
+},
+"mapas/supermercado/mapa-inteiro.jpg": {
+"pasta": [
+841724,
+1798197163168
+],
+"repo": "94616d8434dc5d750f5abc83adf6a8d35d23b13b"
+},
+"mapas/supermercado/nascer/escolhidos.json": {
+"pasta": [
+274,
+1798281845375
+],
+"repo": "0dbe4c3fca65e3d6dbb249ca9acbf0f3714eb539"
+},
+"mapas/supermercado/nascer/nasce.js": {
+"pasta": [
+2780,
+1798257722839
+],
+"repo": "51825358f08f2ea3104fc4b8d146972bd1a37628"
+},
+"mapas/supermercado/nascer/nasce.json": {
+"pasta": [
+968,
+1798257722667
+],
+"repo": "e0241c252a5fd2c7742030886ed921fecd38efb8"
+},
+"mapas/supermercado/nascer/nascer-a-volta.jpg": {
+"pasta": [
+450296,
+1798257722827
+],
+"repo": "4bebd20a69212d16570ae5aab6936bc6afde25e2"
+},
+"mapas/supermercado/nascer/nascer-aos-pares.jpg": {
+"pasta": [
+446345,
+1798257722799
+],
+"repo": "aa3ec142850925f9060e49bf69201e73865d1648"
+},
+"mapas/supermercado/nascer/nascer-espalhados.jpg": {
+"pasta": [
+452074,
+1798257722739
+],
+"repo": "2976fb0ed0174b60e374cfa525da9aa53019a679"
+},
+"mapas/supermercado/nascer/pontos.py": {
+"pasta": [
+1133,
+1798257722911
+],
+"repo": "78ebeea53725d64b08711e92eedc7bcf8f335979"
+},
+"mapas/supermercado/opcoes/a.json": {
+"pasta": [
+18670,
+1798211002067
+],
+"repo": "3192f386282ee5fe062b6e82b10c7825237fda3c"
+},
+"mapas/supermercado/opcoes/a_bairro.py": {
+"pasta": [
+7370,
+1798210872462
+],
+"repo": "6f209f25daccbe99a4e0aed66abcc01b75217914"
+},
+"mapas/supermercado/opcoes/acidente.jpg": {
+"pasta": [
+455355,
+1798211025200
+],
+"repo": "639fa046266b12626e3cb3e2d3e0051bb6d53e76"
+},
+"mapas/supermercado/opcoes/avenida.jpg": {
+"pasta": [
+476231,
+1798211025261
+],
+"repo": "425d77f8b06bd255d17a5ec4e0315ce3a8f3184d"
+},
+"mapas/supermercado/opcoes/b.json": {
+"pasta": [
+16865,
+1798210984568
+],
+"repo": "acdd7ffdf1e3e99b21aac811da206e440c9159b0"
+},
+"mapas/supermercado/opcoes/b_temporal.py": {
+"pasta": [
+7067,
+1798210872447
+],
+"repo": "b488f4cc5544c483ea4e866b2acff5b6c6ad026d"
+},
+"mapas/supermercado/opcoes/bairro.jpg": {
+"pasta": [
+475252,
+1798211025195
+],
+"repo": "a0d74c8d5539a776c5d0ff1cf04901e42fbb79af"
+},
+"mapas/supermercado/opcoes/base.py": {
+"pasta": [
+15082,
+1798211439334
+],
+"repo": "7ae8feda15d9d7d906e4ce226277512822d49fcb"
+},
+"mapas/supermercado/opcoes/c.json": {
+"pasta": [
+20742,
+1798210995824
+],
+"repo": "8e26d908f22ccfdcde35c2139d557505d489e263"
+},
+"mapas/supermercado/opcoes/c_avenida.py": {
+"pasta": [
+7825,
+1798210872455
+],
+"repo": "409124ddb12f365f83e6de410221613431d8a240"
+},
+"mapas/supermercado/opcoes/pecas-novas/arvore-grande-0.bin": {
+"pasta": [
+144536,
+1798211025379
+],
+"repo": "4059a57d0642d4684fc831f85d0129b56efdd8bd"
+},
+"mapas/supermercado/opcoes/pecas-novas/arvore-grande-0.webp": {
+"pasta": [
+9946,
+1798211025455
+],
+"repo": "1f02e38b8a9e486ae198240b9b070c4d2c108724"
+},
+"mapas/supermercado/opcoes/pecas-novas/barco-0.bin": {
+"pasta": [
+83720,
+1798211025372
+],
+"repo": "0503b7b92ce1d007bd8404a7369452d38b39112a"
+},
+"mapas/supermercado/opcoes/pecas-novas/barco-0.webp": {
+"pasta": [
+9732,
+1798211025494
+],
+"repo": "2985be328ad9607e0c58e4c4e54a187cbc4a3f77"
+},
+"mapas/supermercado/opcoes/pecas-novas/camiao-0.bin": {
+"pasta": [
+76120,
+1798211025584
+],
+"repo": "ddd2b4bd51587bf37008f8102ac41baf4d3e0130"
+},
+"mapas/supermercado/opcoes/pecas-novas/camiao-0.webp": {
+"pasta": [
+9174,
+1798211025630
+],
+"repo": "86739f481a40ec9bbc52eee2ca952c3633d5c954"
+},
+"mapas/supermercado/opcoes/pecas-novas/carro-azul-0.bin": {
+"pasta": [
+38688,
+1798211025684
+],
+"repo": "51b5981c429e8c25524b0e2dfd76840855f76b3e"
+},
+"mapas/supermercado/opcoes/pecas-novas/carro-azul-0.webp": {
+"pasta": [
+9150,
+1798211025727
+],
+"repo": "93b81f224f5a7f9205cbf754e5c9930291c2013a"
+},
+"mapas/supermercado/opcoes/pecas-novas/carro-verde-0.bin": {
+"pasta": [
+38688,
+1798211025759
+],
+"repo": "3a819758966f98d79c5e5e1ba9fcac1bf190d047"
+},
+"mapas/supermercado/opcoes/pecas-novas/carro-verde-0.webp": {
+"pasta": [
+8992,
+1798211025853
+],
+"repo": "635deb1b89d86b08a23473f2f595be1b5c170ec5"
+},
+"mapas/supermercado/opcoes/pecas-novas/carro-vermelho-0.bin": {
+"pasta": [
+40928,
+1798211025848
+],
+"repo": "52fdd4e44559e19d7a2b4a18a60f1a4c0503275e"
+},
+"mapas/supermercado/opcoes/pecas-novas/carro-vermelho-0.webp": {
+"pasta": [
+9470,
+1798211025939
+],
+"repo": "6e29443b066d00a581cafbc5af706396c79511c0"
+},
+"mapas/supermercado/opcoes/pecas-novas/castelo-caixas-0.bin": {
+"pasta": [
+20200,
+1798211025921
+],
+"repo": "492a76c294737af3766785c48686d561ca60236a"
+},
+"mapas/supermercado/opcoes/pecas-novas/castelo-caixas-0.webp": {
+"pasta": [
+11350,
+1798211026082
+],
+"repo": "506a6c8899fc19018a9554051beb49cc2cc924e3"
+},
+"mapas/supermercado/opcoes/pecas-novas/fonte-0.bin": {
+"pasta": [
+39532,
+1798211026051
+],
+"repo": "56d2dd0e6862e75187958d0080612382b7ef6951"
+},
+"mapas/supermercado/opcoes/pecas-novas/fonte-0.webp": {
+"pasta": [
+8900,
+1798211026149
+],
+"repo": "f33d02c0d951c7b76caa5d2206503d5f3e823abb"
+},
+"mapas/supermercado/opcoes/pecas-novas/gelado-gigante-0.bin": {
+"pasta": [
+73000,
+1798211026121
+],
+"repo": "e298a2db806a43976de397b60530be9bbb4b1ed0"
+},
+"mapas/supermercado/opcoes/pecas-novas/gelado-gigante-0.webp": {
+"pasta": [
+8626,
+1798211026268
+],
+"repo": "c2532d2dcf46964a9da7f5b8136b62634d79bfd0"
+},
+"mapas/supermercado/opcoes/pecas-novas/iglu-0.bin": {
+"pasta": [
+55964,
+1798211026264
+],
+"repo": "5ea832a4c4f9114d1575b411b8711bbb523f2a47"
+},
+"mapas/supermercado/opcoes/pecas-novas/iglu-0.webp": {
+"pasta": [
+9764,
+1798211026335
+],
+"repo": "47862f07d535e30d69bd07e902a9dc7fa7d6bd99"
+},
+"mapas/supermercado/opcoes/pecas-novas/indice.json": {
+"pasta": [
+3608,
+1798211026297
+],
+"repo": "1aaf0df004ae8b733667fed6e10d5e24ef9d30a1"
+},
+"mapas/supermercado/opcoes/pecas-novas/moita-0.bin": {
+"pasta": [
+105432,
+1798211026447
+],
+"repo": "eddfc664b0217c77bd7dfc5fa26ce7e7cce4b178"
+},
+"mapas/supermercado/opcoes/pecas-novas/moita-0.webp": {
+"pasta": [
+10582,
+1798211026489
+],
+"repo": "c951ba41f2c12f8446674a440183c62277d95ba2"
+},
+"mapas/supermercado/opcoes/pecas-novas/moita-longa-0.bin": {
+"pasta": [
+163340,
+1798211026478
+],
+"repo": "251fe4f59764d3da69faa66c9104eeb8f6923dc4"
+},
+"mapas/supermercado/opcoes/pecas-novas/moita-longa-0.webp": {
+"pasta": [
+10122,
+1798211026538
+],
+"repo": "d0181a8733538649b9d4b2d3efbe7c8abde41326"
+},
+"mapas/supermercado/opcoes/pecas-novas/saldos-0.bin": {
+"pasta": [
+55596,
+1798211026604
+],
+"repo": "b7e153774ef73cfbdd6479f924ff7673bdc8e488"
+},
+"mapas/supermercado/opcoes/pecas-novas/saldos-0.webp": {
+"pasta": [
+9906,
+1798211026675
+],
+"repo": "2b4a735d7fc9914858d3a7b6e174987ce543c609"
+},
+"mapas/supermercado/opcoes/pecas-novas/tombadas-0.bin": {
+"pasta": [
+22688,
+1798211026656
+],
+"repo": "37bb57b1cd8f2246e9b377e8d3751e79a6811ec2"
+},
+"mapas/supermercado/opcoes/pecas-novas/tombadas-0.webp": {
+"pasta": [
+11022,
+1798211026762
+],
+"repo": "2281b379fa70a56e8b87cea41514066663a8428a"
+},
+"mapas/supermercado/plantas/armazem-3d.py": {
+"pasta": [
+2172,
+1798236186398
+],
+"repo": "c49c39f9964b989e3b87de0d88253f7bb1da694f"
+},
+"mapas/supermercado/plantas/armazem.json": {
+"pasta": [
+6649,
+1798236186673
+],
+"repo": "3ee6d5cc47e8729d893c9f34649bcfb721f3653e"
+},
+"mapas/supermercado/plantas/armazem.py": {
+"pasta": [
+9430,
+1798236186404
+],
+"repo": "d4ffbdd89808d439c14736a8580168bd25d187a3"
+},
+"mapas/supermercado/plantas/caixas-3d.py": {
+"pasta": [
+1898,
+1798235401245
+],
+"repo": "2654e13b470a77d4bde3b463cf84f65a69de5e64"
+},
+"mapas/supermercado/plantas/caixas.json": {
+"pasta": [
+11590,
+1798235401476
+],
+"repo": "026ed5f520f329f3e4aefe6e5744ef938032b8c5"
+},
+"mapas/supermercado/plantas/caixas.py": {
+"pasta": [
+8688,
+1798235401255
+],
+"repo": "bd5617b5a92ddeb7fcb3184dae82d9b639c8f8f7"
+},
+"mapas/supermercado/plantas/camara-antes-agora.jpg": {
+"pasta": [
+351006,
+1798223663383
+],
+"repo": "0d33d0635ed9f1fbe4b4c8afd51bb58672036282"
+},
+"mapas/supermercado/plantas/camara-centrada.jpg": {
+"pasta": [
+98304,
+1798227139776
+],
+"repo": "62c670fdce94c29d03b721013b011aeba73fe09c"
+},
+"mapas/supermercado/plantas/cancelar-tiro.jpg": {
+"pasta": [
+76479,
+1798227486662
+],
+"repo": "37af278e1e0cc82d2551bbcf5159332662c4aa59"
+},
+"mapas/supermercado/plantas/central-3d.py": {
+"pasta": [
+1687,
+1798234002158
+],
+"repo": "9e0c327b6f2bd319d1aea2c1a541cd0fc13b8fcd"
+},
+"mapas/supermercado/plantas/central-laco-3d.py": {
+"pasta": [
+1706,
+1798234002238
+],
+"repo": "bbec3ba4f9828cdcfbd3353a94fd954675263116"
+},
+"mapas/supermercado/plantas/central-laco.py": {
+"pasta": [
+8688,
+1798234002221
+],
+"repo": "652a45a3942f69931fe2247b4cf8022c229af125"
+},
+"mapas/supermercado/plantas/central.json": {
+"pasta": [
+18146,
+1798234131224
+],
+"repo": "2d258b580d970371f36174cc95e58b9563ecd55e"
+},
+"mapas/supermercado/plantas/central.py": {
+"pasta": [
+8140,
+1798234130996
+],
+"repo": "afa0e7c67baf518f7a1643783fbf6d72d9d3ba6d"
+},
+"mapas/supermercado/plantas/fotografa.js": {
+"pasta": [
+1154,
+1798231756772
+],
+"repo": "76067787a7c984a657b02e7059972574ac238c47"
+},
+"mapas/supermercado/plantas/fruta-3d-entrada.jpg": {
+"pasta": [
+277862,
+1798221626249
+],
+"repo": "0fa4439715a19c853dea11ac836df1be0f833bee"
+},
+"mapas/supermercado/plantas/fruta-3d-recanto.jpg": {
+"pasta": [
+270802,
+1798221626286
+],
+"repo": "2e1d463d2e3a39b585c0922840f182374b450243"
+},
+"mapas/supermercado/plantas/fruta-3d-toda.jpg": {
+"pasta": [
+234826,
+1798221626258
+],
+"repo": "665d48ef79a0b1ebe15f4a1df82f0719ed6a3148"
+},
+"mapas/supermercado/plantas/fruta-3d.py": {
+"pasta": [
+717,
+1798221626491
+],
+"repo": "7ceec293c1ab315ed4ab65f00585746c70bf9498"
+},
+"mapas/supermercado/plantas/fruta-como-se-joga.png": {
+"pasta": [
+266870,
+1798222809949
+],
+"repo": "9b79cb4a44eea546615ed1a5c497d9c4b138b1bd"
+},
+"mapas/supermercado/plantas/fruta-mais-baixa.jpg": {
+"pasta": [
+169863,
+1798227486627
+],
+"repo": "0ed7e3d2e6f878615e81c133674de0741020517a"
+},
+"mapas/supermercado/plantas/fruta-no-jogo.jpg": {
+"pasta": [
+239785,
+1798222480592
+],
+"repo": "630d8fd2ef9d20730bbbea4f9454c30188b8a833"
+},
+"mapas/supermercado/plantas/fruta-planta.png": {
+"pasta": [
+353473,
+1798222809941
+],
+"repo": "8f0ba7f52878fbfd8567e90a2f497016d686a64f"
+},
+"mapas/supermercado/plantas/fruta.json": {
+"pasta": [
+2126,
+1798222809893
+],
+"repo": "6495d5cca18f6e912386e6c4764a07ce285275a0"
+},
+"mapas/supermercado/plantas/fruta.py": {
+"pasta": [
+7841,
+1798222809856
+],
+"repo": "8a8226bad4ea204346a1eb7745a63ef073764f46"
+},
+"mapas/supermercado/plantas/jardim-3d.py": {
+"pasta": [
+1625,
+1798232548689
+],
+"repo": "b8b50585c8c0acaeeafee1dde7bc8427c1825cea"
+},
+"mapas/supermercado/plantas/jardim.json": {
+"pasta": [
+10808,
+1798232549054
+],
+"repo": "76bdd0d13431b6baef4006a37ac68c6f0111ad0b"
+},
+"mapas/supermercado/plantas/jardim.py": {
+"pasta": [
+8852,
+1798232548706
+],
+"repo": "e87ee4e75d63a65efc1421abfd9878c167f3aecc"
+},
+"mapas/supermercado/plantas/junta.sh": {
+"pasta": [
+1036,
+1798235482472
+],
+"repo": "ecaca0afbd50b52912f8d0e617dea699777cfbb8"
+},
+"mapas/supermercado/plantas/mira-chao-branco.jpg": {
+"pasta": [
+164933,
+1798224901937
+],
+"repo": "c56a81be39db2f353923516431bfcfc4a77416cc"
+},
+"mapas/supermercado/plantas/mira-nova.jpg": {
+"pasta": [
+163881,
+1798223000914
+],
+"repo": "30b5f37e54fa66b556971b57d96edfbc8eb52191"
+},
+"mapas/supermercado/plantas/padaria-3d.py": {
+"pasta": [
+1411,
+1798231756780
+],
+"repo": "4377dcdd475894ee88bbb49aed863372a5d5554d"
+},
+"mapas/supermercado/plantas/padaria.json": {
+"pasta": [
+13573,
+1798231756992
+],
+"repo": "69efb99af7fcae1771f98754a29da8bebc8b4ec2"
+},
+"mapas/supermercado/plantas/padaria.py": {
+"pasta": [
+8613,
+1798231756774
+],
+"repo": "9fe0faa8aa8c0de8b46baa6add06e939aacb9a2b"
+},
+"mapas/supermercado/plantas/peixaria-3d-entrada.jpg": {
+"pasta": [
+362666,
+1798222558064
+],
+"repo": "7aee8989ae7f205450917844d4eed613381a8c68"
+},
+"mapas/supermercado/plantas/peixaria-3d-fundo.jpg": {
+"pasta": [
+306935,
+1798222558078
+],
+"repo": "230acaf5ba1ac900c02085cb584a4b14dc6ca9a0"
+},
+"mapas/supermercado/plantas/peixaria-3d-toda.jpg": {
+"pasta": [
+264945,
+1798222558011
+],
+"repo": "27173fd4a53667e8f71cd849ce5c6432fd21321e"
+},
+"mapas/supermercado/plantas/peixaria-3d.py": {
+"pasta": [
+1004,
+1798222558231
+],
+"repo": "bb578300a728c04ad6483aa31fedce67d23d2b67"
+},
+"mapas/supermercado/plantas/peixaria-como-se-joga.png": {
+"pasta": [
+252401,
+1798222558342
+],
+"repo": "7cd8f04ab624bbff86300c90a94217f86ca671fd"
+},
+"mapas/supermercado/plantas/peixaria-no-jogo.jpg": {
+"pasta": [
+189963,
+1798224901914
+],
+"repo": "3ef44a1d54083d6c7cd7f4512862b708e22267eb"
+},
+"mapas/supermercado/plantas/peixaria-planta.png": {
+"pasta": [
+334306,
+1798222558036
+],
+"repo": "f465d0d80ec7181846bf35e61c900a1b2ed86808"
+},
+"mapas/supermercado/plantas/peixaria.json": {
+"pasta": [
+2576,
+1798222558201
+],
+"repo": "a5679cb666f7a9db6523218b0ca53ae4ecc2b6e7"
+},
+"mapas/supermercado/plantas/peixaria.py": {
+"pasta": [
+7963,
+1798222558254
+],
+"repo": "274b753da56379388b1e535f9477587cfdb2cb16"
+},
+"mapas/supermercado/plantas/proporcao-antes-agora.jpg": {
+"pasta": [
+312581,
+1798224270847
+],
+"repo": "4dccce20521e50ac26e7604916e0e1d0b8030780"
+},
+"mapas/supermercado/plantas/roupa-3d-toda.jpg": {
+"pasta": [
+259814,
+1798238145024
+],
+"repo": "d9f963ac7a311c29c9496c1bc95c4b9d0f2a73d5"
+},
+"mapas/supermercado/plantas/roupa-3d.py": {
+"pasta": [
+1220,
+1798238157696
+],
+"repo": "968d2050849f5bae3b22044d1bc0233856b3cf49"
+},
+"mapas/supermercado/plantas/roupa.json": {
+"pasta": [
+5157,
+1798242930576
+],
+"repo": "b8a7b6016c8ae6e2e9af832cb50fc671d2a3899d"
+},
+"mapas/supermercado/plantas/roupa.py": {
+"pasta": [
+8391,
+1798242885229
+],
+"repo": "c26d5172d220199ca8e58bb7552125ce4f12b448"
+},
+"mapas/supermercado/plantas/talho-3d-camara.jpg": {
+"pasta": [
+324340,
+1798229849190
+],
+"repo": "fcc4efe0a4369031277668a06aaed923175f56fe"
+},
+"mapas/supermercado/plantas/talho-3d-toda.jpg": {
+"pasta": [
+242193,
+1798229849150
+],
+"repo": "994e29647663ec9546d10b8dcde387ce6d1049c0"
+},
+"mapas/supermercado/plantas/talho-3d.py": {
+"pasta": [
+1041,
+1798230573389
+],
+"repo": "b78a8ab2d5215c9a10f52a05cdfad4ddbe647ca4"
+},
+"mapas/supermercado/plantas/talho-como-se-joga.png": {
+"pasta": [
+224522,
+1798229848930
+],
+"repo": "eb4e11e660b71055b55d423fab41b7b950f80f05"
+},
+"mapas/supermercado/plantas/talho-planta.png": {
+"pasta": [
+284631,
+1798229848911
+],
+"repo": "f512b02f295186c67568be38657f10848cd2ca49"
+},
+"mapas/supermercado/plantas/talho.json": {
+"pasta": [
+2098,
+1798230573592
+],
+"repo": "505de4cb0b3d0710a7f475f0e5b7297121a63b02"
+},
+"mapas/supermercado/plantas/talho.py": {
+"pasta": [
+8385,
+1798230573389
+],
+"repo": "b4a3c787bc6f492ecee4b55c444cf9410995f9e3"
+},
+"mapas/supermercado/plantas/vinhos-3d-toda.jpg": {
+"pasta": [
+198017,
+1798239492225
+],
+"repo": "2e4b0e9220151c182f8348e5eff1a85b74e5103c"
+},
+"mapas/supermercado/plantas/vinhos-3d.py": {
+"pasta": [
+1237,
+1798239492178
+],
+"repo": "1332abcea60966ab3c7a7b6b5cc87fbdc215f102"
+},
+"mapas/supermercado/plantas/vinhos.json": {
+"pasta": [
+6039,
+1798242930617
+],
+"repo": "23f1200a9ed4090a573f2acff815f125dcd403ef"
+},
+"mapas/supermercado/plantas/vinhos.py": {
+"pasta": [
+8260,
+1798239492177
+],
+"repo": "dac29634e8864e25037801663caf032633cd54d7"
+},
+"mapas/supermercado/polido/a-jogar-1.jpg": {
+"pasta": [
+325494,
+1798199460495
+],
+"repo": "ed3991b60086e88a4fbddf98f6cf8882e0c03db8"
+},
+"mapas/supermercado/polido/a-jogar-3.jpg": {
+"pasta": [
+294604,
+1798199569362
+],
+"repo": "c7d22cf482be7a86244788ab8392704649801813"
+},
+"mapas/supermercado/polido/bonecos/arvore.json": {
+"pasta": [
+2720149,
+1798199514392
+],
+"repo": "806c9ead1c9e8a07c1d4aadff62e1e5d56f79701"
+},
+"mapas/supermercado/polido/bonecos/lobo.json": {
+"pasta": [
+1899132,
+1798199514342
+],
+"repo": "114dea6775c091568a169a497cfeb676bd4d8af2"
+},
+"mapas/supermercado/polido/bonecos/obras.json": {
+"pasta": [
+2168060,
+1798199514367
+],
+"repo": "cf7428c18b2be89b3b935432bf069972d6935bdc"
+},
+"mapas/supermercado/polido/catalogo.py": {
+"pasta": [
+17247,
+1798244191332
+],
+"repo": "09069a69852f7d70359af67e8fd1269e95f1aa30"
+},
+"mapas/supermercado/polido/mapa-polido.jpg": {
+"pasta": [
+590656,
+1798199643357
+],
+"repo": "e41b1e3ecd524f16373622d9445cae7c1d9f459c"
+},
+"mapas/supermercado/polido/mapa.py": {
+"pasta": [
+10786,
+1798199528799
+],
+"repo": "10bdeb408ca4ff9cd4d7d9b5cac9a920205ec80e"
+},
+"mapas/supermercado/polido/pecas.py": {
+"pasta": [
+41671,
+1798201435375
+],
+"repo": "c3577da2c9303c78cbeb53f790b51b564c0443eb"
+},
+"mapas/supermercado/polido/pecas2.py": {
+"pasta": [
+27646,
+1798201436193
+],
+"repo": "94f52aa7311ea86aebaef00312e1baac7372b235"
+},
+"mapas/supermercado/polido/pecas3.py": {
+"pasta": [
+23955,
+1798202209846
+],
+"repo": "4d2f2f2787b5e33f0fefdb84b4890b635f7c57d2"
+},
+"mapas/supermercado/polido/pecas4.py": {
+"pasta": [
+21854,
+1798205284675
+],
+"repo": "42ff4411e3c2b95a54d11c851317e3d22f4295b0"
+},
+"mapas/supermercado/polido/pecas5.py": {
+"pasta": [
+12512,
+1798210561473
+],
+"repo": "54a75468b5475498f05372ff575b2253ee2a8469"
+},
+"mapas/supermercado/polido/pecas6.py": {
+"pasta": [
+66265,
+1798239444957
+],
+"repo": "effb6fa36b4f51eb5a308130118e97f761c30998"
+},
+"mapas/supermercado/polido/pecas7.py": {
+"pasta": [
+18666,
+1798244191289
+],
+"repo": "6af305aec6384b8c8a5e29a22a1f276455689085"
+},
+"mapas/supermercado/referencia-jorge.png": {
+"pasta": [
+2363037,
+1798198837203
+],
+"repo": "4f773f69acc0732a49e94b8a4d7c6de2d309245c"
+},
+"mapas/t0.jpg": {
+"pasta": [
+178690,
+1798301332569
+],
+"repo": "dd6093c537c85564db098ec3fba78f222bb883da"
+},
+"mapas/testes/abate.js": {
+"pasta": [
+2362,
+1798296646863
+],
+"repo": "633917806d3ecc8337d5f7fb1c1c7c5a626baf04"
+},
+"mapas/testes/afasta.js": {
+"pasta": [
+737,
+1798244959238
+],
+"repo": "8a758920dd9914bb0781be4c1a341428e08b290c"
+},
+"mapas/testes/alvo.js": {
+"pasta": [
+973,
+1798249806206
+],
+"repo": "ccfec6bda5fa30b935da5a056f102830e23a9190"
+},
+"mapas/testes/arb.js": {
+"pasta": [
+956,
+1798252186894
+],
+"repo": "cd3baaae346323308da699552af1d710d56a40a3"
+},
+"mapas/testes/atira.js": {
+"pasta": [
+913,
+1798253548603
+],
+"repo": "8c64dc9e06457facc698a51fccd2cb43c1776f1a"
+},
+"mapas/testes/bolas.js": {
+"pasta": [
+2297,
+1798288824404
+],
+"repo": "a3af6cdc5e015130fa37b87ba3c080c2675ef797"
+},
+"mapas/testes/bot.js": {
+"pasta": [
+1496,
+1798286397633
+],
+"repo": "d7ebe8fca443dfee0a081f1e5a6f31f14ea527ed"
+},
+"mapas/testes/bots.js": {
+"pasta": [
+3271,
+1798302084446
+],
+"repo": "81c2bce2c9cb74e3ffba84df713e10e2a378921c"
+},
+"mapas/testes/cab.js": {
+"pasta": [
+1186,
+1798252944556
+],
+"repo": "69c5bfc2302f5eed0f183dbb846aa2aa0a45f6e3"
+},
+"mapas/testes/can.js": {
+"pasta": [
+2149,
+1798244959286
+],
+"repo": "1c6917e6d887fe909d61c92280177e4b2c6fd116"
+},
+"mapas/testes/cartoes.js": {
+"pasta": [
+3548,
+1798514709441
+],
+"repo": "c67fd57a4155ba252973c3b22a1b4ebe0be904dc"
+},
+"mapas/testes/corte.js": {
+"pasta": [
+2000,
+1798311128023
+],
+"repo": "6ebd26bba18f6836f9ac73f97243f5ca753a4adf"
+},
+"mapas/testes/doces.js": {
+"pasta": [
+4434,
+1798302995188
+],
+"repo": "8dcf1e30113e6d416de02da0b65d0ce7070f66ca"
+},
+"mapas/testes/ecra.js": {
+"pasta": [
+1342,
+1798256070097
+],
+"repo": "c8854f09e6dea29ab0faa193080e5e2a0aa3408b"
+},
+"mapas/testes/ecra1.js": {
+"pasta": [
+1138,
+1798256070332
+],
+"repo": "37d3121853b88ed41916402822579ab44326fa4c"
+},
+"mapas/testes/empurra.js": {
+"pasta": [
+551,
+1798252944685
+],
+"repo": "6581dcbf207dab866c4cf94ce3e9135078edadc7"
+},
+"mapas/testes/entrada.js": {
+"pasta": [
+0,
+0
+],
+"repo": "238aa1fa0685c0ba1dda95c524dd2f56f7a609f4"
+},
+"mapas/testes/es.js": {
+"pasta": [
+3680,
+1798244959238
+],
+"repo": "374d478d6b6f1d7698b50fffab21b2fa9fa62be3"
+},
+"mapas/testes/f.js": {
+"pasta": [
+612,
+1798247893163
+],
+"repo": "d25fbf8023387f97170d2f6efb1380a2c48f19d1"
+},
+"mapas/testes/fa.js": {
+"pasta": [
+2043,
+1798249806202
+],
+"repo": "36ae5973a6394600e3c13ca81be6e214b66826b1"
+},
+"mapas/testes/fe.js": {
+"pasta": [
+2236,
+1798252187073
+],
+"repo": "1f49fb98133a59b39c00b821097b2bc9aa0ba5d8"
+},
+"mapas/testes/fim.js": {
+"pasta": [
+1394,
+1798301999784
+],
+"repo": "101be7c6a120a40d2ec1c813ad30bd0892cd0c06"
+},
+"mapas/testes/flu.js": {
+"pasta": [
+2677,
+1798247892950
+],
+"repo": "3c8ac0fb29541074274acf11a663a45bd75fc2c3"
+},
+"mapas/testes/foto.js": {
+"pasta": [
+3019,
+1798244959272
+],
+"repo": "4765cc50e0b3edce8e0e910f37f9360f6cbf8a09"
+},
+"mapas/testes/fp.js": {
+"pasta": [
+2241,
+1798254838965
+],
+"repo": "4aff6fd451cff3af8776a97a6fd896b27436f9a0"
+},
+"mapas/testes/fps.js": {
+"pasta": [
+1038,
+1798247892936
+],
+"repo": "585fc24677b3d887e8973d599f841a4bfa52316d"
+},
+"mapas/testes/fq.js": {
+"pasta": [
+2701,
+1798256070082
+],
+"repo": "0acc20726eae6cc8c6350e9d67985a16e7eeaa2c"
+},
+"mapas/testes/fs.js": {
+"pasta": [
+2167,
+1798250498014
+],
+"repo": "abdbced0942a55f2c0d55ed3fabff9c70cc840db"
+},
+"mapas/testes/gol.js": {
+"pasta": [
+994,
+1798247893108
+],
+"repo": "97bdf04bc6692d667e15984c05bbe3c5d9f217ed"
+},
+"mapas/testes/gol3.js": {
+"pasta": [
+1103,
+1798249104274
+],
+"repo": "afdbf65f8b00a22b716125f8172002555d6c940f"
+},
+"mapas/testes/h.html": {
+"pasta": [
+2368,
+1798256070241
+],
+"repo": "b9b19bb914c56eb8a1df831f0e66934213f25a98"
+},
+"mapas/testes/ja.js": {
+"pasta": [
+2479,
+1798249104251
+],
+"repo": "f7e93bfced99d9a3ed7a62a204c4564eea7102c9"
+},
+"mapas/testes/jg2.js": {
+"pasta": [
+1665,
+1798247893123
+],
+"repo": "7dfac7acc4c96eefa1f720963c14db656122ff87"
+},
+"mapas/testes/jm.js": {
+"pasta": [
+2462,
+1798247893109
+],
+"repo": "856ffc7c49454687270779942a736b47b4729e52"
+},
+"mapas/testes/junta.sh": {
+"pasta": [
+1036,
+1798244959411
+],
+"repo": "ecaca0afbd50b52912f8d0e617dea699777cfbb8"
+},
+"mapas/testes/lado.js": {
+"pasta": [
+1769,
+1798257657216
+],
+"repo": "4768873bc170246dd6f23d15ff95b8ff9939ba58"
+},
+"mapas/testes/lob.js": {
+"pasta": [
+1730,
+1798252186952
+],
+"repo": "4fe672222cb52636e2462f84d7f0453b1e690405"
+},
+"mapas/testes/lobby.js": {
+"pasta": [
+1954,
+1798341924423
+],
+"repo": "0c65e725ef5906f6d059e0493f367af2462249f3"
+},
+"mapas/testes/lobo-jogo.js": {
+"pasta": [
+1755,
+1798246890849
+],
+"repo": "7dc33ee9b6d0fcb987f762d7a0921f66d7a3805e"
+},
+"mapas/testes/lobo-suave.js": {
+"pasta": [
+2003,
+1798246890877
+],
+"repo": "f48b512daafa67f0659a9d30b3cd8dce856ef3e6"
+},
+"mapas/testes/maoS.js": {
+"pasta": [
+1087,
+1798256070057
+],
+"repo": "8fa580f662c8b5c57db7d24aa7f1e967615c41b6"
+},
+"mapas/testes/marcos.js": {
+"pasta": [
+1355,
+1798306526049
+],
+"repo": "737467cf06934c0911e162dc34335d27f70fe84c"
+},
+"mapas/testes/medalhas.js": {
+"pasta": [
+2624,
+1798341140947
+],
+"repo": "080de9b2da7e43b91c35e9eeb2c52ed52f3271b2"
+},
+"mapas/testes/mi.js": {
+"pasta": [
+2114,
+1798252187060
+],
+"repo": "38954633282145bf091ae30f41079cbb56d8a696"
+},
+"mapas/testes/mini.js": {
+"pasta": [
+2343,
+1798296476879
+],
+"repo": "f5eb2bc84de07377fe88a9fa2ebf2b4824ef4e85"
+},
+"mapas/testes/mn.js": {
+"pasta": [
+1687,
+1798244959427
+],
+"repo": "9047247e7618f0f009cacc7b4617020d203c3cb0"
+},
+"mapas/testes/numero.js": {
+"pasta": [
+1451,
+1798304963783
+],
+"repo": "7edb2c0fc9091ee35db96b59da04e2a8b0443f04"
+},
+"mapas/testes/nv.js": {
+"pasta": [
+2083,
+1798244959433
+],
+"repo": "15c99122177b3223323030598c09653a5d0a7b59"
+},
+"mapas/testes/nv20.js": {
+"pasta": [
+969,
+1798282015991
+],
+"repo": "8256b3b162514de8b6e4f4124470a06bc7559bf0"
+},
+"mapas/testes/pal.js": {
+"pasta": [
+963,
+1798252944622
+],
+"repo": "befd8e8d4f334b0e18bddd89392e3b3a9b464a22"
+},
+"mapas/testes/par.js": {
+"pasta": [
+748,
+1798244959482
+],
+"repo": "047fc4f4b0852969ac44b6b803f816106a7bd2f1"
+},
+"mapas/testes/pata.js": {
+"pasta": [
+1139,
+1798249806213
+],
+"repo": "04f45645309e1cea3bf13bc23be8c316cbd243fa"
+},
+"mapas/testes/pe.js": {
+"pasta": [
+760,
+1798252187082
+],
+"repo": "6ca9aec7a1e692c23d317b1111bbd9f11a9484e2"
+},
+"mapas/testes/pernas.js": {
+"pasta": [
+1966,
+1798254838902
+],
+"repo": "dd6032c3c8f29991db87f9e697d3980c83df505c"
+},
+"mapas/testes/perto.js": {
+"pasta": [
+1523,
+1798254091858
+],
+"repo": "3e95a05044478012f6c2d546c21f0f8b4c424701"
+},
+"mapas/testes/peso.js": {
+"pasta": [
+2687,
+1798257657135
+],
+"repo": "3befccebf063f805e57593afb828d73681096710"
+},
+"mapas/testes/pocaS.js": {
+"pasta": [
+1782,
+1798256070056
+],
+"repo": "9ba99edd43568df76ad9294df25f9f228a7278c6"
+},
+"mapas/testes/poses.html": {
+"pasta": [
+2260,
+1798245563313
+],
+"repo": "4c154d3cbda21b88493b7ddcf0229c11315830db"
+},
+"mapas/testes/poses.js": {
+"pasta": [
+612,
+1798245563446
+],
+"repo": "d25fbf8023387f97170d2f6efb1380a2c48f19d1"
+},
+"mapas/testes/prop.js": {
+"pasta": [
+2345,
+1798287296281
+],
+"repo": "b971fb3c3d91f25f61b9a3362ff69aa72ec6bb45"
+},
+"mapas/testes/prop2.js": {
+"pasta": [
+2545,
+1798287296277
+],
+"repo": "e0ac70a37e0664662dab4a8528e8a6cedb47b553"
+},
+"mapas/testes/quatro.js": {
+"pasta": [
+1552,
+1798254091780
+],
+"repo": "6a29e536474284d89088e3ed01f5ad81ec20f715"
+},
+"mapas/testes/queda.js": {
+"pasta": [
+1971,
+1798305804043
+],
+"repo": "5f35146db61c41a0e08efb66d028c823b3d13bf1"
+},
+"mapas/testes/reg.js": {
+"pasta": [
+689,
+1798244959575
+],
+"repo": "5541197e56ab7d72d5c29e83d2983be9f99ab25f"
+},
+"mapas/testes/regL.js": {
+"pasta": [
+676,
+1798252186938
+],
+"repo": "d3c15eef00ae8c5719006386bd13f1ebb53cdd62"
+},
+"mapas/testes/regS.js": {
+"pasta": [
+1705,
+1798252186798
+],
+"repo": "229fdf2f03d55ff157e9d240edff8bbb97216568"
+},
+"mapas/testes/retratos.js": {
+"pasta": [
+2967,
+1798424174829
+],
+"repo": "8a961625113144b4e5f41d7c9ea61b758bbd5c5d"
+},
+"mapas/testes/safe.js": {
+"pasta": [
+4779,
+1798303781721
+],
+"repo": "6b302099cfbd47a0cd6b0c36be53e7ea46153568"
+},
+"mapas/testes/srv.py": {
+"pasta": [
+181,
+1798244959579
+],
+"repo": "8d652a6a0e89c133c08413a2ae73fd7f502efbb7"
+},
+"mapas/testes/stam.js": {
+"pasta": [
+1142,
+1798256616921
+],
+"repo": "67c04927aa1bba5bbeebaa800acb22933f6415b6"
+},
+"mapas/testes/tm.js": {
+"pasta": [
+2698,
+1798244959598
+],
+"repo": "4a097d3ab6c64ea6246df8c034c36ef3b1f239f3"
+},
+"mapas/testes/tmL.js": {
+"pasta": [
+2684,
+1798256070267
+],
+"repo": "590d83c39dca16af4a23f9927c6940841535512e"
+},
+"mapas/testes/tocar.js": {
+"pasta": [
+1597,
+1798286397640
+],
+"repo": "e0fecd6938c3d282d24f04668c0d0e26b8276d36"
+},
+"mapas/testes/treme.js": {
+"pasta": [
+2269,
+1798304778890
+],
+"repo": "9b7a0173c0a9dbbd5951616b9163f6a47fb5fbf7"
+},
+"mapas/testes/vivo.js": {
+"pasta": [
+2248,
+1798244959635
+],
+"repo": "f91c6487abe1a40a37c58011f63943aec268b28d"
+}
+}

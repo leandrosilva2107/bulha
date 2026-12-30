@@ -1,0 +1,39 @@
+# Opção C, "A Grande Avenida": loja normal e arrumada, mas desenhada à volta de uma avenida larga em S; as secções são quarteirões tortos dos dois lados.
+from base import *
+F = [(6, 0), (38, 0), (44, 5), (80, 5), (90, 15), (90, 48), (78, 60), (42, 60), (36, 64), (10, 64), (0, 54), (0, 8)]; BORDA[0] = F
+chao('#f3d6b6', F)
+A = [(74, 26), (90, 26), (90, 48), (78, 60), (74, 60)]
+via('#fbeecb', [(20, .6), (21, 9), (27, 19), (40, 26), (55, 24.6), (67, 23.6), (71, 32), (66, 44), (60, 59.4)], 7.4, 'taco'); via('#fbeecb', [(40, 26), (28, 34), (21, 42), (22, 53), (27, 63)], 5.6, 'taco'); mancha('#fdda95', 41, 26, 8.6, 7.4, 'pedra', 0, 9, 24, .03)
+mancha('#d8ecaa', 10.4, 25, 9.6, 10.6, '', 0, 4, 20, .07); mancha('#d9a877', 9, 50, 8.6, 11.6, 'madeira', -10, 6, 20, .05); mancha('#c9a5e8', 45, 12.4, 10.6, 6.6, 'alcatifa', 8, 3, 20, .06); mancha('#8fc95a', 72.6, 13, 15.6, 7.8, 'relva', 12, 5, 20, .05); mancha('#bdeaf8', 41, 54.4, 13.6, 5.6, '', -5, 7, 20, .05); mancha('#5fa8e6', 33.4, 43, 6.8, 4.6, 'azulejo', 24, 2, 16, .05); mancha('#e23b34', 49, 45, 7.6, 4.6, 'xadrez', -12, 5, 16, .05); mancha('#e6e8ee', 58, 36, 10.6, 8.4, '', 30, 3, 20, .05); chao('#a9afbb', A, 'cimento')
+muro('#2f7de0', [(0, 14), (0, 8), (6, 0), (38, 0), (44, 5), (58, 5)], 'vidro'); muro('#a5642f', [(58, 5), (80, 5), (90, 15), (90, 26)], 'madeira'); muro('#7a63c9', [(74, 60), (42, 60), (36, 64), (10, 64), (0, 54), (0, 14)]); muro('#9aa0b5', [(74, 60), (74, 26), (90, 26), (90, 48), (78, 60), (74, 60)], 'chapa')
+for x, y, g, q in ((74, 31, 90, ret(72.4, 29.6, 74, 32.4)), (74, 51, 90, ret(72.4, 49.6, 74, 52.4)), (83, 26, 0, ret(81.6, 24.4, 84.4, 26))): chao('#ffc629', q, 'riscas'); c('cortina-tiras', x, y, g)
+for x in (12, 20, 32): c('porta', x, 0, 0, 2)
+# praça
+c('carro-sorteio', 41.4, 26.4); c('arvore-grande', 34.6, 30.8); c('arvore-grande', 47.6, 21.2); c('moita', 46.8, 31.6, 30); c('moita', 35, 21.4, 110); c('cafe', 50.6, 30.4, -40); c('mesa-sol', 53.4, 28.4, 20)
+# entrada: carrinhos; caixas em arco
+c('abrigo-carrinhos', 5.4, 5.6, 48); fila(14.4, 2.6, 180, ['fila-carrinhos']); c('estacao-cestos', 3.4, 10.4, 80)
+for x, y, g in ((27.6, 8.4, 24), (30.6, 10.2, 34), (33.2, 12.6, 46)): c('caixa-tapete', x, y, g)
+fila(34, 5.4, -12, ['caixa-pagamento', ('caixa-pagamento', 1), 'maquina']); fila(9, 13, 12, ['multibanco', 'multibanco', 'fotocabine']); c('arbusto', 26, 2); c('carrinho', 24.6, 4.4, 40)
+# fruta: mercado em roda do canteiro
+c('canteiro-fruta', 9.6, 25.6); fila(.7, 19, 90, ['legumes', 'legumes', 'balanca'][::1]); fila(10.4, 33.6, 28, ['banca-fruta', ('banca-legumes', 1)][:1]); ilha(13.8, 17.6, 38, [('banca-legumes', 0), 'banca-fruta']); c('palote', 5.2, 20, 20); c('palote', 16.4, 27.4, -30); fila(2.8, 34.6, -8, ['cestos-fruta', 'caixa-melancias']); c('banca-cenouras', 17.4, 31.6, -50); c('tabuleta-tomate', 0, 25, 90)
+# padaria
+w('#c4694a', [(0, 38.4), (5.4, 39.4), (9.6, 38.2)], 'tijolo'); w('#c4694a', [(16.6, 45), (17.4, 52.4)], 'tijolo'); fila(3.4, 56.6, 46, ['forno', 'forno']); fila(.7, 42, 90, [('movel-pao', 1), ('movel-pao', 1)]); fila(10.8, 63.6, 0, [('movel-pao', 1)]); ilha(5.6, 47.6, 20, ['vitrina-bolos', 'banca-pao'], ['queijos', 'vitrina-bolos']); c('farinha', 9.4, 55.6, 30); c('carro-capa', 13, 41.6, 20); c('carro-capa', 13.4, 57.6, -20); c('carro-pao', 14.6, 53.4, 20)
+# peixe e carne, congelados por trás
+w('#2aa3b8', [(27.6, 43.6), (31.4, 47.8), (37, 49.2)], 'azulejo'); w('#e23b34', [(43.6, 49.4), (51, 48.6), (56.6, 46.4)], 'azulejo'); fila(28.6, 43.4, 47, ['aquario', 'caixas-peixe']); fila(32, 47.4, 14, ['camara-fria']); fila(31, 42.4, 24, [('peixaria', 2), 'bacalhau']); c('barco', 31.4, 36.6, 34); fila(44.4, 45.6, -8, ['talho', 'talho']); fila(44.4, 48.9, -6, ['carne-pendurada', 'carne-pendurada', 'frangos']); c('tabuleta-peixe', 34, 48.45, 14); c('tabuleta-carne', 47, 49.05, -6)
+c('iglu', 30.8, 53.4, 50); c('gelado-gigante', 40.4, 54); fila(43, 59.6, 0, ['congelador', 'congelador', 'gelados']); fila(30.4, 63.6, 0, []); corr(44.6, 53.8, 8, ['ilha-congelados', 'ilha-congelados']); corr(31.4, 58.4, -14, ['ilha-congelados', 'ilha-congelados']); c('iglu', 55, 55.4, -30); c('tabuleta-congelados', 47, 60)
+# corredores em diagonal
+corr(51.4, 36.6, 32, [prat('L', 3), prat('L', 1)]); corr(56.6, 33.4, 32, [prat('A', 2), 'torre-promo']); corr(52.6, 41.8, 32, [prat('T', 2), prat('T', 2)]); corr(62.4, 31.4, 32, [prat('V', 2)]); c('tombadas', 66.4, 46.8, 70); corr(60.4, 48.4, -20, ['frigorifico']) ; c('papel', 50.2, 34.8, 20); c('caixa-gigante', 63.8, 38.2, 32)
+# roupa
+fila(38.4, 13.4, 60, ['varao', 'varao']); fila(44, 5.6, 188, []); c('saldos', 45.4, 14.8); c('roupa', 48.6, 10); c('roupa', 50.6, 11.6); fila(55.4, 5.8, 180, ['provadores', 'sapatos']); c('varao-duplo', 52.6, 16, 10); c('manequins', 43, 18.6, 10); c('chapeus', 42.8, 8.8); c('prateleira-roupa', 56, 10.8, 80)
+# jardim
+c('arvore-grande', 73, 13.4); c('estufa', 85, 20, -40); c('estante-plantas', 80.6, 11.6, -40); c('ferramentas', 66.4, 5.9, 180); c('laranjeira', 64.4, 13); c('sacos-terra', 78, 21, 20); c('tenda', 67.6, 17.6, 40); c('tenda', 70.8, 8.6, -30, 1); c('moita-longa', 80.6, 17, 50); c('flores', 61.4, 8.4, 60); c('moita-longa', 62, 18.4, 12); c('tabuleta-jardim', 72, 5)
+# armazém
+fila(75, 59.6, 0, ['monte-caixas']); fila(89.6, 46, -90, ['porta-paletes', 'porta-paletes', 'porta-paletes']); corr(77.8, 38.4, 58, ['porta-paletes', 'porta-paletes']); c('castelo-caixas', 84.4, 49.4, -40); c('empilhador', 79.4, 32, 20); c('caixa-gigante', 76.6, 46.4, -80); c('gaiola', 80.6, 54, 10); c('contentor', 85, 31.4, -20); c('palete-agua', 77, 28); c('tabuleta-armazem', 78, 26)
+c('vinhos', 65.6, 52.6, -60); fila(66, 59.6, 0, ['vinhos', 'vinhos']); c('grades', 68.4, 55.4, 20); c('caixa-gigante', 70.4, 55, 30); c('torre-promo', 25.4, 27.4); c('palote', 24, 35, 20); c('arbusto', 28, 14.6); c('arbusto', 59.4, 27.8)
+Z = {'entrada': (0, 0, 38, 14), 'fruta': (0, 15, 20, 37), 'padaria': (0, 38, 18, 64), 'praça': (32, 18, 50, 34), 'peixe': (26, 35, 40, 49), 'carne': (42, 40, 57, 49), 'congelados': (27, 49, 58, 63), 'corredores': (49, 28, 71, 50), 'roupa': (36, 5, 58, 20), 'jardim': (58, 5, 90, 25), 'armazém': (74, 26, 90, 60)}
+blocos((0, 1, 1, 2))
+AV = [(20, .6), (21, 9), (27, 19), (40, 26), (55, 24.6), (67, 23.6), (71, 32), (66, 44), (60, 59.4)]; AV2 = [(40, 26), (28, 34), (21, 42), (22, 53), (27, 63)]; rm = rumo(AV); r2 = rumo(AV2); lado = lambda x, y: 32 if x > 45 and y > 27 else r2(x, y) if x < 32 and y > 26 else rm(x, y)
+SP = [[prat('L', 3)], [prat('A', 3)], [prat('T', 3)], [prat('V', 2), 'torre-promo'], ['frigorifico', 'iogurtes']]
+preenche(F, [(A, [['porta-paletes', 'porta-paletes'], ['palete-agua', 'monte-caixas', 'caixote']]), (ret(58, 5, 90, 25), [['arvore-grande'], ['estante-plantas', 'sacos-terra'], ['moita-longa', 'moita'], ['flores', 'laranjeira']]), (ret(26, 49, 58, 64), [['ilha-congelados', 'ilha-congelados'], ['iglu'], ['congelador', 'congelador']]), (ret(36, 5, 58, 20), [['varao', 'varao'], ['prateleira-roupa', 'varao-duplo'], ['saldos']]), (ret(0, 38, 18, 64), [['banca-pao', 'vitrina-bolos']]), (ret(0, 14, 21, 38), [['banca-fruta', ('banca-legumes', 1)], ['legumes']]), (ret(0, 0, 38, 14), [['fila-carrinhos'], ['flores', 'planta'], ['estacao-cestos']]), (ret(0, 0, 90, 64), SP)], [(41, 26, 6), (21, 9, 3.4), (69, 32, 3.6), (22, 46, 3), (74, 15, 4), (82, 40, 3), (52, 24.4, 3)] + ao_longo(AV, 2.6) + ao_longo(AV2, 1.9), 4.4, lado)
+espalha(F, [(A, ('caixa-gigante', 'contentor')), (ret(0, 38, 18, 64), ('carro-capa',)), (ret(36, 5, 58, 20), ('roupa', 'saldos', 'varao')), (ret(58, 5, 90, 25), ('moita', 'moita-longa')), (ret(27, 49, 58, 64), ('caixa-gigante',)), (ret(0, 14, 20, 38), ('palote', 'arbusto'))], ('arbusto', 'caixa-gigante', 'moita'), evita=ao_longo(AV, 3) + ao_longo(AV2, 2.2) + [(12, 1, 3), (32, 1, 3)])
+acaba('A Grande Avenida', 'c.json', F, Z)

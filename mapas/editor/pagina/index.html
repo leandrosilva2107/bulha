@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Editor de mapas</title>
+<meta name="claude:search" content="Editor de mapas em 3D para um jogo visto de cima, feito para o telemóvel. Arrastam-se prateleiras, bancas, tendas, paredes e chão com o dedo, comparam-se tamanhos com um boneco e passeia-se pelo mapa com um joystick. Também: map maker, construtor de níveis, supermercado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700;900&family=Bowlby+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1233;--am:#ffc629;--ro:#7a63c9;--ro2:#e9e2fb;--pap:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#1d1438;color:var(--ink);font:500 16px/1.35 Barlow,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;display:grid;grid-template:minmax(0,1fr) 234px/minmax(0,1fr);height:100dvh}
+button,input{font:700 16px/1.15 Barlow,system-ui,sans-serif;color:var(--ink)}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+button:disabled{opacity:.35}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#vista{position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#topo{position:absolute;inset:8px 8px auto;display:flex;gap:6px;align-items:flex-start;pointer-events:none}
+#topo button:disabled{opacity:1;color:#2b123355}#topo button,#lado button{pointer-events:auto;height:44px;min-width:44px;background:var(--pap);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 2px 0 #0005}
+#nome{padding:0 12px;max-width:40vw}#nome span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#passear{margin-left:auto;padding:0 14px;background:var(--am)!important}
+#lado{position:absolute;right:8px;top:60px;display:grid;gap:6px;pointer-events:none}
+#lado button{width:58px;height:52px;flex-direction:column;gap:0;font-size:13px}#lado svg{width:22px;height:22px}
+#lado [aria-pressed=true]{background:var(--ro);color:#fff}
+#dica{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#2b1233e6;color:#fff;border-radius:10px;padding:7px 13px;font-size:15px;width:max-content;max-width:calc(100% - 24px);text-align:center;pointer-events:none;transition:opacity .25s;opacity:0}
+#dica.on{opacity:1}
+#pegas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pega{position:absolute;left:-23px;top:-23px;width:46px;height:46px;pointer-events:auto;touch-action:none;display:grid;place-items:center;cursor:grab}
+.pega i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--ink);font:900 16px/1 Barlow,sans-serif;font-style:normal}
+.pega.lado i{width:24px;height:24px;background:var(--am);border-width:3px}
+.pega.on i{background:#ff5b4d}
+.pega.grande i{width:38px;height:38px;border-width:3px;background:var(--am)}.pega svg{width:20px;height:20px}
+#folha{background:var(--pap);border-radius:18px 18px 0 0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr)}
+#paleta{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.fila{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 10px 4px}.fila::-webkit-scrollbar{display:none}
+#seccoes button{flex:none;height:44px;padding:0 14px;border-radius:12px;background:var(--ro2)}#seccoes [aria-selected=true]{background:var(--ro);color:#fff}
+#pecas{padding:6px 10px 10px;align-items:stretch}
+#pecas button{flex:none;width:104px;border-radius:12px;background:#f5f1fd;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;padding:4px 4px 7px;font-size:14px;touch-action:pan-x}
+#pecas img,#pecas .fig{width:78px;height:78px;object-fit:contain;pointer-events:none}
+#sel{padding:9px 10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+#cab{display:flex;gap:10px;align-items:center}#cab div{flex:1}#cab b{display:block;font-weight:900;font-size:18px;line-height:1.1}#cab span{font-size:14px;line-height:1.2;display:block}
+#pronto{background:var(--am);height:44px;padding:0 18px;border-radius:12px;flex:none}
+.ops{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.ops::-webkit-scrollbar{display:none}
+.ops button{flex:none;height:50px;min-width:60px;padding:0 9px;border-radius:12px;background:var(--ro2);font-size:13px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.ops svg{width:21px;height:21px}
+.ops .chip{font-size:15px;min-width:50px}.ops [aria-pressed=true]{background:var(--ro);color:#fff}
+.ops .tipo{flex-direction:row;gap:7px;padding:0 11px 0 5px;font-size:15px}.ops .tipo canvas{position:static;width:40px;height:40px}.ops .aba{border:2px solid var(--ro)}
+.ops .cor{min-width:44px;width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #2b123326;margin:3px 1px}.ops .cor[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.apaga{background:#ffe1dd;color:#a81c10}
+#menu{position:fixed;inset:0;background:#1d1438d9;display:grid;place-items:center;padding:12px;z-index:5}
+#cx{background:var(--pap);border-radius:18px;width:min(100%,460px);max-height:100%;overflow-y:auto;padding:18px;display:grid;gap:12px;user-select:text}
+h1{font:400 25px/1.1 'Bowlby One',Barlow,sans-serif;margin:0}h2{font:900 17px/1.2 Barlow,sans-serif;margin:4px 0 0}#cx p{margin:0}
+.grd{height:50px;border-radius:12px;background:var(--ro2);padding:0 14px;text-align:left}.grd.pr{background:var(--am)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lin{display:flex;gap:6px;align-items:center}.lin .grd{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lin .grd.at{background:var(--ro);color:#fff}
+.ic{width:46px;height:50px;border-radius:12px;background:var(--ro2);display:grid;place-items:center;flex:none}
+#cab .apaga{height:44px;background:#ffe1dd;color:#a81c10}
+input{width:100%;height:48px;border:2px solid #cfc4ee;border-radius:12px;padding:0 12px;background:#fff}
+#est{font-size:14px}
+#cx [hidden]{display:none}textarea,select{width:100%;border:2px solid #cfc4ee;border-radius:12px;padding:10px 12px;background:#fff;font:inherit;color:inherit}textarea{height:120px;font:14px/1.35 ui-monospace,monospace;resize:vertical}select{height:50px}
+#res{display:grid;gap:10px}#res:empty{display:none}#res .bom{font-weight:700;color:#1f6b2c}#res .mau{font-weight:700;color:#a81c10}#res ul{margin:0;padding-left:20px;font-size:15px;overflow-wrap:anywhere}
+#andar{position:absolute;inset:0;touch-action:none}
+#andar>button{position:absolute;top:8px;height:46px;border-radius:12px;background:var(--pap);padding:0 16px;display:flex;align-items:center;gap:8px}#sair{left:8px;background:var(--am)!important}#troca{right:8px}
+#joy{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:#fff3;border:3px solid #fff9;pointer-events:none}#joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff}
+body.anda{grid-template-rows:minmax(0,1fr) 0}body.anda #topo,body.anda #lado,body.anda #pegas,body.anda #folha{display:none}
+@media(orientation:landscape) and (max-height:620px){
+ body{grid-template:minmax(0,1fr)/minmax(0,1fr) 236px}body.anda{grid-template:minmax(0,1fr)/minmax(0,1fr) 0}
+ #folha{border-radius:18px 0 0 18px}#pecas{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:112px;overflow-y:auto;overflow-x:hidden}#pecas button{width:auto;touch-action:pan-y}
+ .ops{flex-wrap:wrap}#cab{flex-wrap:wrap}#cab div{flex:1 0 100%}#pronto{flex:1}#nome{max-width:26vw}
+}
+@media(prefers-reduced-motion:reduce){#dica{transition:none}}
+</style></head><body>
+<main id="vista"><canvas id="cv" aria-label="Mapa em 3D"></canvas><div id="pegas"></div>
+<div id="topo"><button id="nome" aria-label="Os meus mapas"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mapa</span></button>
+<button id="desfaz" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12"/></svg></button><button id="refazer" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a6 6 0 0 0 0 12"/></svg></button>
+<button id="passear"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Passear</button></div>
+<div id="lado"><button id="girar"><svg id="agulha" viewBox="0 0 24 24"><path d="M12 3l5 9H7z" fill="currentColor"/><path d="M7 12l5 9 5-9"/></svg>Girar</button><button id="cima" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg>De cima</button><button id="iman" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4"/></svg>Íman</button><button id="tudo"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver tudo</button></div>
+<div id="andar" hidden><button id="sair">Voltar a editar</button><button id="troca">Trocar boneco</button><div id="joy" hidden><i></i></div></div>
+<div id="dica" role="status"></div></main>
+<section id="folha"><div id="paleta"><div class="fila" id="seccoes" role="tablist"></div><div class="fila" id="pecas"></div></div>
+<div id="sel" hidden></div></section>
+<div id="menu" hidden role="dialog" aria-modal="true" aria-label="Os meus mapas"><div id="cx"></div></div>
+<script src="three.min.js"></script><script src="colide.js"></script><script src="importa.js"></script><script src="editor.js"></script>
+</body></html>

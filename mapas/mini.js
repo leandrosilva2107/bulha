@@ -1,0 +1,14 @@
+const RAIZ=require('path').resolve(__dirname,'..')+'/';
+// minimapa: fotografia do mapa vista mesmo de cima, tirada ao próprio jogo. Com srv.py a correr: node mini.js -> jogo/mini-mercado.jpg. A CAIXA tem de ser a mesma de MINI em main.js
+const CAIXA=[-150,50,6225,7100],LARG=1000;
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:844,height:390}});p.on('pageerror',e=>console.log('ERRO',e.message));
+await p.route('**/cena.js*',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(RAIZ+'jogo/cena.js','utf8').replace('return { info:','return { dbg: () => ({ R, sc, sol, bon, feras }), info:')}));
+await p.addInitScript(()=>{localStorage['bulha.v1']=JSON.stringify({kind:'obras',viu1:1,viu2:1,viu3:1,viuFruta:1,viuPeixe:1,viuTalho:1,viuPao:1,viuJardim:1,viuCentro:1,viuPraca:1,viuCaixas:1,viuDeposito:1,viuRoupa:1,viuVinhos:1,viuMercado:1,modo:'mercado'})});
+await p.goto('http://localhost:8124/index.html');await p.waitForSelector('#jogar');await p.waitForTimeout(400);await p.click('#jogar');await p.waitForFunction(()=>window.BULHA&&BULHA.g,null,{timeout:60000});
+await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const g=BULHA.g;for(const q of g.ps)if(q!==g.me)q.ai=null;for(let i=0;i<3;i++)BULHA.tick(.05);for(const q of g.m.transito){q.x=-3000;q.v=0;q.vel=0}BULHA.tick(.001);const {sc,bon,feras}=Cena.dbg();sc.traverse(o=>{if(!o.visible&&o.isMesh)o.visible=true});sc.children.forEach(o=>{if(o.isGroup)o.visible=o.visible});for(const q of [...bon,...feras])if(q)q.visible=false;window._sc=sc});
+const d=await p.evaluate(([[x0,y0,x1,y1],w])=>{const {R,sc,sol}=Cena.dbg(),T=THREE,X=(x0+x1)/2,Y=(y0+y1)/2,L=x1-x0,A=y1-y0,h=Math.round(w*A/L);
+const c=new T.OrthographicCamera(-L/2,L/2,A/2,-A/2,10,9000);c.position.set(X,4000,Y);c.up.set(0,0,-1);c.lookAt(X,0,Y);c.updateMatrixWorld();
+const dir=sol.position.clone().sub(sol.target.position).normalize(),e=A*.62;sol.target.position.set(X,0,Y);sol.position.copy(sol.target.position).addScaledVector(dir,e*2+1500);Object.assign(sol.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:50,far:e*4+3000});sol.shadow.camera.updateProjectionMatrix();if(sol.shadow.map){sol.shadow.map.dispose();sol.shadow.map=null}sol.shadow.mapSize.set(4096,4096);sol.target.updateMatrixWorld();sol.updateMatrixWorld();
+sc.background=new T.Color('#3a3058');R.setPixelRatio(1);R.setSize(w*2,h*2,false);R.render(sc,c);const k=document.createElement('canvas');k.width=w;k.height=h;const q=k.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(R.domElement,0,0,w,h);return k.toDataURL('image/jpeg',.86)},[CAIXA,LARG]);fs.writeFileSync(RAIZ+'jogo/mini-mercado.jpg',Buffer.from(d.split(',')[1],'base64'));
+await b.close()})()

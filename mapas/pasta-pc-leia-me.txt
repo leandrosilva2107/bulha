@@ -1,0 +1,16 @@
+BULHA!
+
+Para jogar: dois cliques em Jogar.html. Abre no browser (Chrome ou Edge) e não precisa de internet.
+
+A pasta "ficheiros" tem o jogo todo. Não a tires de ao pé do Jogar.html.
+Podes mudar a pasta Bulha de sítio, desde que vá inteira.
+
+Teclas
+W A S D ou setas: andar
+Rato: apontar e clicar para atacar
+Botão direito do rato: super
+J ou F: atacar sem rato (aponta sozinho)
+Espaço: super sem rato
+Esc: pausa
+
+O progresso fica guardado no browser onde jogas e não passa para a versão online.

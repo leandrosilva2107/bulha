@@ -1,0 +1,22 @@
+[
+ {
+  "nome": "O meu mapa, continuado",
+  "texto": "Partir do meu mapa continuado",
+  "f": "modelos/jorge-continuado.json"
+ },
+ {
+  "nome": "Supermercado novo",
+  "texto": "Partir do supermercado novo",
+  "f": "modelos/supermercado-real.json"
+ },
+ {
+  "nome": "Supermercado grande",
+  "texto": "Partir do supermercado grande",
+  "f": "modelos/supermercado-grande.json"
+ },
+ {
+  "nome": "Supermercado",
+  "texto": "Partir do supermercado pequeno",
+  "f": "modelo-supermercado.json"
+ }
+]

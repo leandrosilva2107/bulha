@@ -1,0 +1,4 @@
+const S=require('/root/w/jogo/sim.js'),fs=require('fs');S.ZONAS.mercado=JSON.parse(fs.readFileSync('/root/w/jogo/zona-mercado.json'));let meus=new Set,mau=0,vol=0,perto=1e9,longeB=0;
+for(let r=0;r<60;r++){const g=S.createGame('mercado',S.newZona('mercado','lobo'),{treino:true,skill:.3});meus.add(g.me.x+','+g.me.y);const k=new Set(g.ps.map(p=>(p.x|0)+','+(p.y|0)));if(k.size!==20)mau++;for(const p of g.ps){let i=p.x/g.m.cs|0,j=p.y/g.m.cs|0;if(g.m.grid[j*g.m.gw+i])mau++;for(const q of g.ps)if(q!==p)perto=Math.min(perto,Math.hypot(p.x-q.x,p.y-q.y))}
+if(r<4){const x0=g.ps.map(p=>[p.x,p.y,0]);for(let t=0;t<60*20;t++){S.step(g,1/60,{mx:0,my:0});for(const e of g.ev)if(e.k==='ko')vol++;g.ev.length=0;g.ps.forEach((p,i)=>x0[i][2]=Math.max(x0[i][2],Math.hypot(p.x-x0[i][0],p.y-x0[i][1])))}longeB+=x0.filter((q,i)=>g.ps[i]!==g.me&&q[2]<60).length}}
+console.log('sítios diferentes para mim',meus.size,'maus',mau,'mais perto',perto|0,'KO em 80 s',vol,'bots presos',longeB)

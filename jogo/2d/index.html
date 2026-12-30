@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Bulha!</title>
+<meta name="claude:search" content="Jogo de telemóvel visto de cima, em formato de torneio: 50 jogadores, cinco arenas de dez num supermercado e uma final de vinte no armazém. Escolhe-se uma de três personagens cartoon, anda-se com o polegar, ataca-se e usa-se o super contra bots. Battle royale 2D em português, com troféus e patentes, em vermelho, amarelo e turquesa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700;900&family=Bowlby+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1233;--verm:#e8392c;--am:#ffd21f;--pap:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{background:var(--verm);color:var(--ink);font:500 17px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#app{position:relative;height:100%;overflow:hidden}
+#tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hud{position:absolute;inset:0;pointer-events:none;color:#fff;user-select:none;-webkit-user-select:none}
+#estado{position:absolute;left:12px;top:12px;background:var(--ink);border-radius:12px;padding:8px 13px;font-weight:700;font-size:16px;line-height:1.25}
+#estado b{font-size:25px;color:var(--am);font-weight:900}#estado span{display:block;font-size:14px}
+#mapa{position:absolute;right:12px;top:12px;width:88px;border:3px solid var(--ink);border-radius:8px}
+#pausa{position:absolute;right:112px;top:12px;width:44px;height:44px;pointer-events:auto;background:var(--ink);border:0;border-radius:12px;display:grid;grid-auto-flow:column;place-content:center;gap:6px;cursor:pointer}
+#pausa i{width:6px;height:18px;background:#fff;border-radius:2px}
+#feed{position:absolute;left:12px;top:100px;font-size:14px;font-weight:700}#feed div{width:max-content;max-width:60vw;background:rgba(43,18,51,.75);border-radius:8px;padding:3px 9px;margin-bottom:4px}#feed .eu{background:var(--am);color:var(--ink)}
+#aviso{position:absolute;left:50%;top:21%;transform:translate(-50%,0) rotate(-2deg);width:max-content;max-width:88%;text-align:center;background:var(--am);color:var(--ink);border:4px solid var(--ink);border-radius:14px;padding:9px 20px;opacity:0;transition:opacity .15s}
+#aviso.on{opacity:1}#aviso b{display:block;font:400 22px/1.15 'Bowlby One',Barlow,sans-serif}#aviso span{font-weight:700;font-size:16px}
+#ui{position:absolute;inset:0;overflow:auto;padding:14px 16px 22px;display:flex;flex-direction:column;gap:10px;align-items:center;background:var(--verm)}
+#ui>*{width:min(100%,560px);flex:none}
+#ui.menu,#ui.bom{background:repeating-conic-gradient(from 0deg at 50% 250px,#e8392c 0 10deg,#f14a38 10deg 20deg)}
+#ui.mau{background:#4a2060}#ui.curto{justify-content:center}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}
+.taca{font-weight:700;font-size:16px}.taca b{font-size:26px;font-weight:900;color:var(--am)}.taca span{display:block;font-size:14px}
+h1{margin:4px 0 0;font:400 46px/1 'Bowlby One',Barlow,sans-serif;color:#fff;text-align:center;text-shadow:0 5px 0 var(--ink)}
+.menu h1{font-size:clamp(56px,17vw,84px);transform:rotate(-3deg);color:var(--am)}
+h1 small{display:block;font:700 18px/1.3 Barlow,sans-serif;color:#fff;text-shadow:none;margin-top:9px}
+button{font:900 18px/1.2 Barlow,sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.montra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;border-bottom:14px solid var(--ink)}
+.montra button{background:none;border:0;padding:0;color:#fff;font-size:16px;display:grid;justify-items:center}
+.montra span{position:relative;z-index:1;width:92%;background:#fff;color:var(--ink);border:3px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0;padding:6px 2px}
+.montra [aria-pressed=true] span{background:var(--am)}
+.figura{width:100%;height:100px;display:block}.montra [aria-pressed=true] .figura{height:140px}
+.ficha,.arenas,.tabela{background:var(--pap);border:4px solid var(--ink);border-radius:16px;padding:14px 16px}
+h2{margin:0 0 10px;font:900 23px/1.1 Barlow,sans-serif;display:flex;justify-content:space-between;gap:10px;align-items:baseline}h2 em{font:700 16px Barlow,sans-serif;background:var(--ink);color:#fff;padding:3px 10px;border-radius:7px}
+.barras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:14px;font-weight:700}.barras i{display:block;height:11px;background:#e7dcec;border-radius:6px;overflow:hidden}.barras u{display:block;height:100%;background:var(--verm)}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:15px;line-height:1.25}dt{font-weight:900}dd{margin:0}
+.grande{background:var(--am);border:4px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);min-height:62px;font:400 22px/1.1 'Bowlby One',Barlow,sans-serif}.grande:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.menu .grande{position:sticky;bottom:0;z-index:2}
+.leve{background:var(--ink);color:#fff;border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-size:16px}#ui header .leve{width:auto}
+details{color:#fff;font-size:16px}summary{font-weight:900;min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0 0 10px}
+.conta{margin:0;text-align:center;color:#fff;font-weight:700}.conta b{font-size:34px;font-weight:900;color:var(--am);vertical-align:-3px}
+.vant{display:grid;gap:9px}.vant button{text-align:left;background:var(--am);border:3px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:58px;font-size:19px}.vant span{display:block;font:500 16px/1.3 Barlow,sans-serif}.ficha>p{margin:10px 0 0;font-size:15px}
+.arenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 14px}.arenas h2{grid-column:1/-1;margin:0}h3{margin:0 0 3px;font:900 16px Barlow,sans-serif}
+.arenas p{margin:0;display:flex;align-items:center;gap:7px;font-size:16px}.arenas .eu,li.eu{background:var(--am);border-radius:8px;font-weight:900}.cara{width:26px;height:36px;flex:none}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}li{counter-increment:n;display:flex;align-items:center;gap:9px;padding:1px 9px}li::before{content:counter(n);width:22px;text-align:right;font-weight:900}li span{flex:1}li small{font-size:14px}li b{width:40px;text-align:right;color:#b3180d}
+@media(orientation:landscape) and (max-height:520px){#aviso{top:9%}#feed{top:96px}}
+</style></head><body><div id="app"><canvas id="tela" aria-label="Arena do jogo"></canvas>
+<div id="hud" hidden><div id="estado"></div><button id="pausa" aria-label="Pausa"><i></i><i></i></button><canvas id="mapa" width="176" height="150"></canvas><div id="feed"></div><div id="aviso" role="status"></div></div>
+<main id="ui"></main></div>
+<script src="sim.js"></script><script src="draw.js"></script><script src="main.js"></script></body></html>

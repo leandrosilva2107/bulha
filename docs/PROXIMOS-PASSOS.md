@@ -1,0 +1,30 @@
+# Onde ficou e o que falta
+
+Atualizado a 30/12/2026.
+
+## O que se joga hoje
+Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro personagens. Antes da partida: cartões dos 12 jogadores e escolha do local de entrada. Na partida: safe à sorte, rebuçados, drops com itens especiais, minimapa e lista de kills. No fim: medalhas e perfil.
+
+## A ser feito a 30/12/2026, noutras conversas
+- Polimento da escolha do local de entrada.
+- Entrada do Zé Bob no ecrã inicial. Donny, Pseudo e Yipsilon já têm.
+- Mapa novo no editor.
+
+## À espera da opinião do Jorge
+- Cartões de entrada e escolha do local (29/12).
+- Cara, luvas e roupa do Pseudo; modelo novo do lobisomem.
+- Super e passada do Yipsilon.
+- Avisos animados, medalhas e perfil.
+- Fluidez num telemóvel real: só foi testado em ecrãs simulados.
+
+## Por decidir (é o Jorge que decide)
+- O que dá experiência: o nível está parado, porque só o torneio a dava. Proposta: cada partida, conforme o lugar e as kills.
+- Como o torneio volta. O código existe, mas está fora do menu.
+- Pontos fracos e melhorias da final de cada personagem; segunda manha do Donny; manhas do Yipsilon.
+- Equilíbrio: nas simulações, o Pseudo ganha quase sempre.
+- Nome do jogo, cartões de carimbos, clãs e amigos (precisam de jogo online).
+- Medalhas conforme o nível de medalhas que já se tem.
+
+## Mais à frente
+- Passar a aplicação. Sugestão por confirmar: Capacitor.
+- Redesenhar as personagens: o aspeto atual não é final.

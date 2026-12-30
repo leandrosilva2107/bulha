@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:686,height:395},deviceScaleFactor:2,hasTouch:true,isMobile:true});p.on('pageerror',e=>console.log('ERRO',e.message));await p.addInitScript(()=>{localStorage['bulha.v1']=JSON.stringify({kind:'lobo',viu1:1,viu2:1,viu3:1,viu4:1,modo:'treino'})});await p.goto('http://localhost:8124/index.html');await p.waitForSelector('#jogar');await p.waitForTimeout(300);await p.tap('#jogar');await p.waitForFunction(()=>window.BULHA&&BULHA.g,null,{timeout:40000});await p.evaluate(()=>{window.requestAnimationFrame=()=>0});
+const E=[()=>{BULHA.g.me.charge=.4;BULHA.g.me.stam=1},()=>{BULHA.g.me.charge=1.4;BULHA.g.me.stam=.3},()=>{BULHA.g.me.charge=1.3;BULHA.g.me.stam=.8;BULHA.g.me.fera=4},()=>{BULHA.g.me.charge=2.2;BULHA.g.me.fera=0}];for(let i=0;i<4;i++){for(let k=0;k<(i?2:30);k++){await p.evaluate(()=>BULHA.tick(.1));await p.evaluate(E[i])}await p.evaluate(()=>BULHA.tick(.001));await p.screenshot({path:`_c${i}.jpg`,type:'jpeg',quality:92,clip:i?{x:446,y:175,width:240,height:220}:{x:0,y:0,width:686,height:395}})}await b.close();require('child_process').execFileSync('python3',['-c',`
+from PIL import Image
+o=Image.new('RGB',(1500,1240))
+o.paste(Image.open('_c0.jpg'),(0,0))
+for i in range(1,4): o.paste(Image.open('_c%d.jpg'%i),(500*(i-1),795))
+o.save('bot.jpg')`])})()
