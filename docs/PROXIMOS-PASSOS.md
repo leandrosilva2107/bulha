@@ -9,12 +9,8 @@ Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro pe
 - Entrada do Zé Bob no ecrã inicial. Donny, Pseudo e Yipsilon já têm.
 
 ## À espera da opinião do Jorge
-<<<<<<< HEAD
-- Supermercado do jogo no editor de mapas (30/12): o Jorge pode mudá-lo lá, mas isso não muda o jogo. Quando ele disser que acabou, passar a versão dele para o jogo (`docs/CODIGO.md`).
-- Cartões de entrada e escolha do local (29/12).
-=======
+- Supermercado do jogo no editor de mapas (30/12): o Jorge pode mudá-lo lá, mas isso não muda o jogo. Quando ele disser que acabou, passar a versão dele para o jogo (`docs/CODIGO.md`). Há também uma cópia no PC dele (`mapas/editor/para-o-pc.py`), que guarda os mapas em ficheiro.
 - Cartões de entrada (29/12) e escolha do local, polida a 30/12: marcadores em três estados, zona acesa, 6 segundos.
->>>>>>> origin/main
 - Cara, luvas e roupa do Pseudo; modelo novo do lobisomem.
 - Super e passada do Yipsilon.
 - Avisos animados, medalhas e perfil.
