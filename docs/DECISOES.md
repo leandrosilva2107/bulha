@@ -11,7 +11,7 @@ Estado a 30/12/2026. O que o Jorge disser agora vale mais do que isto. "De teste
 
 ## Partida no supermercado
 - 12 jogadores. Quem cai fica de fora; no fim volta-se ao ecrã inicial.
-- **Entrada:** cada um escolhe à vez, 3 segundos, de quem tem menos medalhas para quem tem mais. Os locais escolhidos ficam à vista e ninguém aparece no mapa até todos escolherem. Nasce-se à volta do mapa, com o centro vazio.
+- **Entrada:** cada um escolhe à vez, 6 segundos (30/12, antes eram 3), de quem tem menos medalhas para quem tem mais. Os locais escolhidos ficam à vista e ninguém aparece no mapa até todos escolherem. Nasce-se à volta do mapa, com o centro vazio.
 - **Safe:** em círculo, à sorte, lenta e sem avisos. Tira o mesmo a toda a gente (de teste: 30 por segundo).
 - **Rebuçados:** cada um dá mais 5% de vida e de dano, sobre o valor base. Saem de máquinas à terceira pancada, um a cada 30 segundos. Há máquinas em todas as regiões. Quem cai larga metade.
 - **Drops:** primeiro aviso aos 15 segundos, a dizer o sítio e que falta meio minuto. O aviso não diz o item; quando cai, todos veem o que é.
