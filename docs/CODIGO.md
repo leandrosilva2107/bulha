@@ -33,7 +33,8 @@
 - **Mapa:** `mapas/supermercado/inteiro/super-3d.py`, depois, em `mapas/`, `node passa-ao-jogo.js supermercado/inteiro/super.json mercado "Supermercado"`.
 - **Depois de gerar qualquer um:** `python3 mapas/alivia.py <pasta do jogo>` (precisa de meshoptimizer). É obrigatório para o mapa.
 - **Se o mapa mudar:** refazer o minimapa (`mapas/mini.js`) e o mapa da entrada (`mapas/mapa-entrada.js`), com o servidor a correr.
-- `mapas/editor/pagina` é o editor de mapas do Jorge. As peças são modeladas no Blender, em `mapas/supermercado/polido`.
+- **Mapa mudado no editor:** guardar o JSON dele num ficheiro e correr o mesmo `passa-ao-jogo.js` com esse ficheiro, depois `alivia.py`. O campo `jogo` do JSON traz o fundo, os carros e as barreiras, que o editor não mostra. Refazer também `mini.js` e `mapa-entrada.js` e confirmar que os sítios de nascer continuam livres.
+- `mapas/editor/pagina` é o editor de mapas do Jorge. `empacota.py` cria o que se envia, com as malhas aliviadas (precisa de `pip install meshoptimizer numpy`). As peças são modeladas no Blender, em `mapas/supermercado/polido`.
 
 ## Personagem nova
 Juntar em `CFG.personagens` (`sim.js`), `LISO` e `ALTO` (`figura.js`), `LASCAS` (`golpes.js`), `COR_KILL` (`main.js`) e `RET` (`palco.js`). Usar `Mira.mostra` para a mira.

@@ -568,10 +568,10 @@
 },
 "mapas/editor/empacota.py": {
 "pasta": [
-2139,
-1798219964298
+3850,
+1798671256326
 ],
-"repo": "8265828c501de56a4467b5d8af1448ca7307faf9"
+"repo": "74b1bab2c61dacacb4bf979c57d735fb2312c8f3"
 },
 "mapas/editor/exporta.py": {
 "pasta": [
@@ -596,10 +596,10 @@
 },
 "mapas/editor/pagina/editor.js": {
 "pasta": [
-67323,
-1798220624919
+68331,
+1798671256382
 ],
-"repo": "31c2d3e302d3cf5f53c6bb66dae80df79f4022d9"
+"repo": "9101e3d8efb187e09e79247a8cdbb8b8b5c09c70"
 },
 "mapas/editor/pagina/importa.js": {
 "pasta": [
@@ -624,10 +624,10 @@
 },
 "mapas/editor/pagina/modelos.json": {
 "pasta": [
-486,
-1798218677177
+652,
+1798671256409
 ],
-"repo": "343bb568de5883ccae9d7104b0dc108724014bce"
+"repo": "65bf0e9472f111029c814c9006c40f979bef38ef"
 },
 "mapas/editor/pagina/modelos/jorge-continuado.json": {
 "pasta": [
@@ -663,6 +663,13 @@
 1798203069794
 ],
 "repo": "3e73d9b36091a6abc62bd57a9ca98be10db57327"
+},
+"mapas/editor/pagina/modelos/supermercado-inteiro.json": {
+"pasta": [
+85019,
+1798671256427
+],
+"repo": "8ff525bfc9c8cffdaa7df8ee65ca93d2aedf3e9f"
 },
 "mapas/editor/pagina/modelos/supermercado-loja.json": {
 "pasta": [
@@ -3627,10 +3634,10 @@
 },
 "mapas/passa-ao-jogo.js": {
 "pasta": [
-13608,
-1798281845534
+13826,
+1798671256510
 ],
-"repo": "a04e2284df85df26f0c34709fe12f00bcbf9a52a"
+"repo": "979fcc34a9a1cb2f0c76345901d79995418f30e3"
 },
 "mapas/pasta-pc-leia-me.txt": {
 "pasta": [

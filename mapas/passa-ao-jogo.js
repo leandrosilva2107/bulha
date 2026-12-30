@@ -4,7 +4,8 @@
 const fs = require('fs'), path = require('path'), C = require('./editor/pagina/colide.js');
 const [, , f, id, nome, mg = '2.8'] = process.argv, U = 62.5, // com 100, os bonecos ficavam pequenos ao pé dos obstáculos; 62,5 dá a proporção das imagens de referência do Jorge (25/12/2026)
   ED = path.join(__dirname, 'editor/pagina/pecas/'), IND = Object.fromEntries(JSON.parse(fs.readFileSync(ED + 'indice.json', 'utf8')).map(q => [q.id, q]));
-const M = JSON.parse(fs.readFileSync(f, 'utf8')), r1 = v => Math.round(v * 10) / 10, FORA = c => c.geral != null ? !!c.geral : c.pts.some(p => Math.abs(p[0]) > 35 || Math.abs(p[1]) > 35); // o chão geral não conta para o tamanho
+const M = JSON.parse(fs.readFileSync(f, 'utf8')); if (M.jogo) { for (const c of M.chaos) c.geral = 0; M.chaos.unshift(...M.jogo.fundo); M.transito = M.jogo.transito; M.barreiras = M.jogo.barreiras; } // mapa vindo do editor: volta a juntar o que lá não se vê
+const r1 = v => Math.round(v * 10) / 10, FORA = c => c.geral != null ? !!c.geral : c.pts.some(p => Math.abs(p[0]) > 35 || Math.abs(p[1]) > 35); // o chão geral não conta para o tamanho
 const px = [...M.chaos.filter(c => !FORA(c)), ...M.muros].flatMap(o => o.pts), m = +mg, x0 = Math.min(...px.map(p => p[0])) - m, x1 = Math.max(...px.map(p => p[0])) + m, y0 = Math.min(...px.map(p => p[1])) - m, y1 = Math.max(...px.map(p => p[1])) + m;
 const J = P => P.map(([x, y]) => [r1((x - x0) * U), r1((y1 - y) * U)]), caixa = P => C.caixa(P);
 // a parede em bocados convexos, com os pilares das pontas (como em colide.js)

@@ -1,5 +1,11 @@
 [
  {
+  "nome": "Supermercado do jogo",
+  "texto": "Partir do supermercado do jogo",
+  "f": "modelos/supermercado-inteiro.json",
+  "entrega": "supermercado-do-jogo"
+ },
+ {
   "nome": "O meu mapa, continuado",
   "texto": "Partir do meu mapa continuado",
   "f": "modelos/jorge-continuado.json"
