@@ -150,13 +150,16 @@ function start(ph) {
   comeca(2.2, { titulo: tit, depois: () => say(tit, dica, 3.2) });
 }
 function comeca(espera, arranque) {
-  Arranque.esconde(); aArrancar = false; if (arranque) Cartoes.demo(g.ps, save, nivel().n); // antes da cena, para o cinturão bater certo com as medalhas do cartão
+  Arranque.esconde(); Entrada.esconde(); aArrancar = false; if (arranque) Cartoes.demo(g.ps, save, nivel().n); // antes da cena, para o cinturão bater certo com as medalhas do cartão
   Cena.abre(g); hud.classList.toggle('treino', !!g.treino); hud.classList.remove('commapa');
   size(); parts = []; Golpes.limpa(); endT = outra = 0; count = espera; pts = 0; cam.x = g.me.x; cam.y = g.me.y; paused = false; watching = null; joy = atkP = supP = null; keys.clear(); mouse.down = false; inp.super = false; inp.bate = null; ui.hidden = true; hud.hidden = !!arranque; last.v = '';
   $('#feed').textContent = ''; $('#aviso').classList.remove('on'); Aviso.tira(); frase = null; if (g.m.zona) for (const p of g.ps) Palco.cara(p.kind, p.tint || 0); // as caras ficam prontas antes de começar, para não prender o jogo a meio
   if (arranque) {
     aArrancar = true; render(0);
-    Arranque.mostra($('#app'), g, { titulo: arranque.titulo, retrato: Palco.retrato, som: tone, ruido: hiss, calmo: calm, onFim: () => { aArrancar = false; prev = performance.now(); if (!g) return; hud.hidden = false; arranque.depois?.(); } });
+    Arranque.mostra($('#app'), g, { titulo: arranque.titulo, retrato: Palco.retrato, som: tone, ruido: hiss, calmo: calm, onFim: () => {
+      const vai = () => { aArrancar = false; prev = performance.now(); if (!g) return; hud.hidden = false; arranque.depois?.(); }; if (!Entrada.tem(g)) return vai();
+      Entrada.mostra($('#app'), g, { retrato: Palco.retrato, cara: Palco.cara, som: tone, ruido: hiss, calmo: calm, pronto: () => { cam.x = g.me.x; cam.y = g.me.y; render(0); }, onFim: vai }); // cada um escolhe onde entra; só depois é que a partida começa
+    } });
   }
 }
 let outra = 0; // segundos até voltar ao lobby, depois de cair ou de alguém ganhar
