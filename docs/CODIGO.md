@@ -39,7 +39,8 @@
 Juntar em `CFG.personagens` (`sim.js`), `LISO` e `ALTO` (`figura.js`), `LASCAS` (`golpes.js`), `COR_KILL` (`main.js`) e `RET` (`palco.js`). Usar `Mira.mostra` para a mira.
 
 ## Testes, em `mapas/testes/`
-- **Só regras:** `node tm.js <id da personagem>`, `node par.js`, `node reg.js`, `node safe.js regras`.
+- **Só regras:** `node safe.js regras`.
 - **No browser:** `python3 srv.py` a correr e o Playwright instalado (`npm i playwright`). Por exemplo `node lobby.js`, `node cartoes.js 686 395`, `node entrada.js 686 395`. O ecrã do telemóvel do Jorge mede 686 x 395.
 - Alguns gravam imagens em `/root/w` ou `/tmp/w`: criar a pasta antes ou mudar o caminho.
-- `medalhas.js` e `fim.js` estão desatualizados: contam com um fluxo antigo.
+- Desatualizados: `medalhas.js` e `fim.js` contam com um fluxo antigo; `tm.js`, `par.js` e `reg.js` só carregam `sim.js`, que agora também precisa de `bots.js` e `doces.js`.
+- Conferidos a 30/12/2026 num clone deste repositório: `safe.js regras`, `lobby.js`, `cartoes.js` e `entrada.js`.
