@@ -9,6 +9,11 @@ Estado a 30/12/2026. O que o Jorge disser agora vale mais do que isto. "De teste
 - Visão: cada jogo é um mini-torneio com final (50 jogadores em 5 arenas, passam 4 de cada). Está fora do menu até se decidir como volta.
 - Destino final: uma aplicação de telemóvel.
 
+## Ecrã inicial
+- **Lugar (31/12):** uma garagem industrial em estilo cartoon, com uma lâmpada quente por cima da personagem e o resto na penumbra, mas sempre visível. Poucos objetos e bem desenhados. O letreiro BULHA! faz parte da parede.
+- De teste, escolhido por uma IA: portão turquesa com o número 12 (os jogadores de uma partida), estrela vermelha pintada no chão, mapa e capacete do Zé Bob, fruta do Donny num carrinho do supermercado, marca de garras do Pseudo no cacifo, massa preta do Yipsilon no bidão. Na entrada do Pseudo, a lâmpada apaga-se e o portão sobe para se ver a lua.
+- Botões e o que aparece no ecrã: por decidir.
+
 ## Partida no supermercado
 - 12 jogadores. Quem cai fica de fora; no fim volta-se ao ecrã inicial.
 - **Entrada:** cada um escolhe à vez, 6 segundos (30/12, antes eram 3), de quem tem menos medalhas para quem tem mais. Os locais escolhidos ficam à vista e ninguém aparece no mapa até todos escolherem. Nasce-se à volta do mapa, com o centro vazio (o Jorge ainda vai alterar os sítios de nascer e o aspeto).
