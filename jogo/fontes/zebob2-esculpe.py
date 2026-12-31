@@ -202,10 +202,10 @@ PEC={
  'martelo':P([(cabo,grad('#d5803a','#9d4f1e',70,34),0,.25),(anilha,cor('#7f86a8'),.3,.8),(ferro_,cFerro,.3,.9)],um('martelo'),2700,.5),
  'planta':P([(rolo,lambda p:mix(tile('#4d7cee',p),hx('#1f3a8c'),ss(6.9,5.6,ln((p-A((57,0,3)))[...,[0,2]]))),0,.15)],um('planta'),900,.45),
 }
-def junta(Pc): # o volume final de uma peça, com todas as camadas
+def junta(Pc): # o volume final de uma peça, com todas as camadas (as que têm um quinto valor são só pintura: dão cor e não volume)
     def f(p):
         d=Pc['cam'][0][0](p)
-        for g,_,k,_ in Pc['cam'][1:]: e=g(p); d=smin(d,e,k) if k else np.minimum(d,e)
+        for g,_,k,_ in [c for c in Pc['cam'][1:] if len(c)<5]: e=g(p); d=smin(d,e,k) if k else np.minimum(d,e)
         return smax(d,-Pc['cava'](p),.8) if Pc['cava'] else d
     return f
 def corta(v,t,g): # abre a malha ao longo de g=0: cada cor acaba numa linha limpa, sem serrilha
@@ -224,9 +224,9 @@ def corta(v,t,g): # abre a malha ao longo de g=0: cada cor acaba numa linha limp
 def grade(f,v,e): return np.stack([f(v+A(o)*e)-f(v-A(o)*e) for o in np.eye(3)],-1)/(2*e)
 def poeN(f,v):
     n=grade(f,v,.32); n/=ln(n)[:,None]+1e-9; return n
-FAT=[1.]
+FAT=[1.]; LIM=[(-94,95),(-2,130),(-44,46)]; ARE=(1.12,26)   # limites da grelha e quanto clareiam as arestas (outras personagens mudam-nos)
 def faz_(nome):
-    Q=PEC[nome]; f=junta(Q); g=np.stack(np.meshgrid(np.arange(-94,95,2.),np.arange(-2,130,2.),np.arange(-44,46,2.),indexing='ij'),-1); d=f(g); m=d<2.6
+    Q=PEC[nome]; f=junta(Q); g=np.stack(np.meshgrid(*[np.arange(a,b,2.) for a,b in LIM],indexing='ij'),-1); d=f(g); m=d<2.6
     if Q['m']: m&=g[...,0]>-3
     ix=np.where(m); lo=A([g[...,k][m].min() for k in range(3)])-1.5; hi=A([g[...,k][m].max() for k in range(3)])+1.5; h=Q['h']
     ax=[np.arange(lo[k],hi[k]+h,h) for k in range(3)]; G=np.zeros([len(a) for a in ax],np.float32)
@@ -237,6 +237,7 @@ def faz_(nome):
     lap=np.abs(sum(f(v+A(o)*1.)+f(v-A(o)*1.) for o in np.eye(3))-6*f(v)); C=np.stack([c[0](v) for c in Q['cam']],-1); q=1+np.clip(lap,0,3)*.7
     if C.shape[1]>1: s=np.sort(C,1); q+=1.3*(s[:,1]-s[:,0]<.8)
     if nome=='cabeca': q+=1.6*((v[:,2]>8)&(v[:,1]>62)&(v[:,1]<93)); q*=np.where((v[:,1]>96)|(v[:,1]<54),.25,1)
+    if Q.get('q'): q=q*Q['q'](v)
     M=ml.MeshSet(); M.add_mesh(ml.Mesh(v,t.astype(np.int32),v_scalar_array=q)); alvo=int(Q['n']*FAT[0])
     if len(t)>alvo: M.meshing_decimation_quadric_edge_collapse(targetfacenum=alvo,qualitythr=.45,preservenormal=True,qualityweight=True,optimalplacement=True)
     c=M.current_mesh(); v,t=c.vertex_matrix(),c.face_matrix()
@@ -254,7 +255,7 @@ def faz_(nome):
     co=np.zeros((len(v),3)); gl=np.zeros(len(v))
     for k in range(K): e=qm==k; co[e]=Q['cam'][k][1](v[e]) if e.any() else 0; gl[e]=Q['cam'][k][3]
     # arestas gastas mais claras, reentrâncias mais fundas: como pintado à mão
-    if Q['ao']: lp=sum(f(v+A(o)*1.3)+f(v-A(o)*1.3) for o in np.eye(3))/6-f(v); lp=np.clip(lp*Q['det'],-.5,.42); co=np.where(lp[:,None]>.06,mix(co,np.minimum(255,co*1.12+26),np.clip((lp-.06)*2.1,0,.6)),co*(1+np.minimum(0,lp+.02)[:,None]*1.0))
+    if Q['ao']: lp=sum(f(v+A(o)*1.3)+f(v-A(o)*1.3) for o in np.eye(3))/6-f(v); lp=np.clip(lp*Q['det'],-.5,.42); co=np.where(lp[:,None]>.06,mix(co,np.minimum(255,co*ARE[0]+ARE[1]),np.clip((lp-.06)*2.1,0,.6)),co*(1+np.minimum(0,lp+.02)[:,None]*1.0))
     w=Q['peso'](v); out=[(v,n,t,co,w,gl,Q['l'],Q['ao'])]
     if Q['m']: out.append((v*A((-1,1,1)),n*A((-1,1,1)),t[:,::-1],co,w[:,TROCA],gl,Q['l'],Q['ao']))
     return nome,out
@@ -270,14 +271,16 @@ def sombra_(a): # luz tapada pelo próprio corpo: perto (contacto) e ao largo
     v,n=a; o=np.zeros(len(v))
     for r,k in ((1.2,.34),(3.,.3),(6.5,.26),(13,.2)): o+=k*np.clip(1-tudo(v+n*r)/r,0,1)
     return o
-if __name__=='__main__':
-    sai,alvo=sys.argv[1],int(sys.argv[2]); FAT[0]=alvo/sum(q['n']*(2 if q['m'] else 1) for q in PEC.values())
+def grava(sai,alvo,const,cap,quem,mao_): # mao_: peças desenhadas à mão (linhas finas, pedras), que ficam no fim e não se simplificam
+    FAT[0]=alvo/sum(q['n']*(2 if q['m'] else 1) for q in PEC.values())
     with ProcessPoolExecutor(4) as ex:
-        R=dict(ex.map(faz_,PEC)); R.update([linhas_()]); L=[(k,x) for k in R for x in R[k]]
+        R=dict(ex.map(faz_,PEC)); R.update(mao_); L=[(k,x) for k in R for x in R[k]]
         fs=[[ex.submit(sombra_,(a,b)) for a,b in zip(np.array_split(x[0],max(1,len(x[0])//1200)),np.array_split(x[1],max(1,len(x[0])//1200)))] for _,x in L]; ao=[np.concatenate([f.result() for f in q])*x[7] for q,(_,x) in zip(fs,L)]
     V=[];N=[];T=[];C=[];I=[];Wt=[];n0=0
     for (nm,(v,n,t,c,w,g,l,_)),o in zip(L,ao):
         V.append(v);N.append(np.c_[np.nan_to_num(n)*127,np.full(len(v),l*100)]);T.append(t+n0);n0+=len(v);C.append(np.c_[c,g*255,(1-np.clip(o,0,1))*255]); ix=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,ix,1); ww/=ww.sum(1,keepdims=True); q=np.round(ww*255); q[:,0]+=255-q.sum(1); I.append(ix);Wt.append(q)
+    c0=sum(len(x[0]) for k,x in L[:[k for k,_ in L].index(cap)])
     V,C=np.concatenate(V),np.concatenate(C); assert len(V)<65536 and np.isfinite(V).all(); b=lambda a,t:base64.b64encode(np.ascontiguousarray(np.concatenate(a) if isinstance(a,list) else a).round().astype(t).tobytes()).decode()
-    D=dict(ossos=[[n,-1 if q is None else NO[q],*map(float,c)] for n,q,c in OSSOS],cap=[0,len(R['capacete'][0][0])],fixo=len(R['linhas'][0][2])*3,p=b(V*200,'<i2'),n=b(N,'i1'),c=b(np.clip(C[:,:4],0,255),'u1'),o=b(C[:,4],'u1'),j=b(I,'u1'),w=b(Wt,'u1'),i=b(T,'<u2'))
-    open(sai,'w').write('// Escultura 3D do Zé Bob (gerada por fontes/zebob2-esculpe.py)\nconst ESC_OBRAS = '+json.dumps(D)+';\n'); print('verts',len(V),'tris',sum(len(t) for t in T),{k:sum(len(x[2]) for x in R[k]) for k in R})
+    D=dict(ossos=[[n,-1 if q is None else NO[q],*map(float,c)] for n,q,c in OSSOS],cap=[c0,c0+len(R[cap][0][0])],fixo=sum(len(x[2]) for k,_ in mao_ for x in R[k])*3,p=b(V*200,'<i2'),n=b(N,'i1'),c=b(np.clip(C[:,:4],0,255),'u1'),o=b(C[:,4],'u1'),j=b(I,'u1'),w=b(Wt,'u1'),i=b(T,'<u2'))
+    open(sai,'w').write(f'// Escultura 3D {quem}\nconst {const} = '+json.dumps(D)+';\n'); print('verts',len(V),'tris',sum(len(t) for t in T),{k:sum(len(x[2]) for x in R[k]) for k in R})
+if __name__=='__main__': grava(sys.argv[1],int(sys.argv[2]),'ESC_OBRAS','capacete','do Zé Bob (gerada por fontes/zebob2-esculpe.py)',[linhas_()])

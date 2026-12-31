@@ -23,7 +23,7 @@
 |---|---|
 | `main.js` | Ciclo do jogo, menus, controlos, minimapa, medalhas e progresso guardado |
 | `palco.js` | Personagem no ecrã inicial e rotação do ecrã |
-| `donny.js`, `pseudo.js`, `zebob.js` | Entradas dessas personagens. Tempos em `TP`, no topo |
+| `donny.js`, `pseudo.js`, `zebob.js`, `yipsilon.js` | Entradas dessas personagens. Tempos em `TP`, no topo |
 | `cartoes.js`, `arranque.js` | Cartões dos jogadores e a sua apresentação |
 | `entrada.js` | Escolha do local, antes da partida |
 | `avisos.js` | Avisos animados |

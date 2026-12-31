@@ -53,5 +53,5 @@ const Gosma = (() => {
     o.bolhas.forEach((b, i) => { if (u != null) { b.visible = false; return; } b.t += dt * (1 + e.incha * 1.5); if (b.t > .55) { b.t = -.12 - (i * 37 % 10) * .05; b.a = (b.a ?? i * 1.9) + 2.4; b.d = .2 + (i * 53 % 50) / 100; } const m = b.t / .55; b.visible = m > 0 && e.nasce > .5; if (!b.visible) return; const n = o.nos[((b.a ?? i * 1.9) / T2 % 1 * PA | 0) % PA], r = (3 + i % 3 * 1.6) * Math.sin(Math.min(1, m * 1.12) * Math.PI / 2) * (m > .9 ? 1.25 : 1), d = b.d || .45; b.position.set(e.x + (n[0] - e.x) * d, H + .5, e.y + (n[1] - e.y) * d); b.scale.set(r, r * .8 * (m > .9 ? .3 : 1), r); });
     if (u == null && l > .3 && (o.deixa -= dt) <= 0) { o.deixa = .07; const d = o.rasto[o.n++ % o.rasto.length], q = (o.n * 7 % 5 - 2) / 2 * R * .5; d.t = 0; d.r = 7 + o.n * 5 % 9; d.position.set(e.x - vx * R * .95 - vy * q, .8, e.y - vy * R * .95 + vx * q); }
   }
-  return { cria, passo, some, seca };
+  return { cria, passo, some, seca, mat };
 })();

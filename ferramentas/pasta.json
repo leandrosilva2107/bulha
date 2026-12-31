@@ -246,10 +246,10 @@
 },
 "jogo/figura.js": {
 "pasta": [
-98755,
-1798677287444
+98064,
+1798679416886
 ],
-"repo": "c7da1551b90c5711df32fb945d5d627b2ff24886"
+"repo": "3d490717500cbf081b7d5a8b35ac476ad460a6ca"
 },
 "jogo/fontes/arvore-esculpe.py": {
 "pasta": [
@@ -328,12 +328,19 @@
 ],
 "repo": "fee4c7c9d6c00adafad508dcbec96c334c80e530"
 },
+"jogo/fontes/yipsilon2-esculpe.py": {
+"pasta": [
+17516,
+1798679417083
+],
+"repo": "0adf3fabeedc8aff8b320ac611e7393eba8fc682"
+},
 "jogo/fontes/zebob2-esculpe.py": {
 "pasta": [
-24387,
-1798677260978
+24881,
+1798679417164
 ],
-"repo": "dbfeedbde715d9fbb8cdc0536fa6dea4f0b0602b"
+"repo": "984c9181570762c7da14e5aef3c7b60199a8137b"
 },
 "jogo/golpes.js": {
 "pasta": [
@@ -344,10 +351,10 @@
 },
 "jogo/gosma.js": {
 "pasta": [
-9206,
-1798256616980
+9211,
+1798679416846
 ],
-"repo": "51300e7db6a404677469b2b5f8ea33e20cb41274"
+"repo": "755358756af68e0a5183616538d5f8c676824f4a"
 },
 "jogo/imagens/arvore/referencia-jorge.png": {
 "pasta": [
@@ -442,10 +449,10 @@
 },
 "jogo/index.html": {
 "pasta": [
-21558,
-1798672036710
+21593,
+1798679417035
 ],
-"repo": "a6f244e0a06a108791724a81cd0d5b9f2390722e"
+"repo": "7817a8da119588cbf429087e87f46fd9016c68bd"
 },
 "jogo/itens.js": {
 "pasta": [
@@ -533,10 +540,10 @@
 },
 "jogo/palco.js": {
 "pasta": [
-11797,
-1798672036230
+9055,
+1798679416848
 ],
-"repo": "d278c1adc53f22ded315c248c601ded36d4d9770"
+"repo": "6dc43cdfae11bc3020813fe81a54e36cb1e41f5e"
 },
 "jogo/pseudo.js": {
 "pasta": [
@@ -561,10 +568,10 @@
 },
 "jogo/sombra.js": {
 "pasta": [
-428747,
-1798257656604
+1103894,
+1798679416967
 ],
-"repo": "661b645835a969c8199ba9340a77ef9611f947b8"
+"repo": "da89c5180800a7b04485370f45c12f75210a6ea3"
 },
 "jogo/three.min.js": {
 "pasta": [
@@ -579,6 +586,13 @@
 1798257656753
 ],
 "repo": "576341dc581e606005a22feb933d02eb7455afe4"
+},
+"jogo/yipsilon.js": {
+"pasta": [
+10516,
+1798679417009
+],
+"repo": "8b8232bca60a07ad53cd5ee40aada6cccfe33568"
 },
 "jogo/zebob.js": {
 "pasta": [
@@ -5689,5 +5703,19 @@
 1798244959635
 ],
 "repo": "f91c6487abe1a40a37c58011f63943aec268b28d"
+},
+"mapas/testes/yipsilon-lob.js": {
+"pasta": [
+1586,
+1798679453137
+],
+"repo": "f628ce68c6d1e7bd7e00050ba993d399ad408c8b"
+},
+"mapas/testes/yipsilon-med.js": {
+"pasta": [
+2158,
+1798679453137
+],
+"repo": "1ea16da01d4c320222ee28077b403cf49ec6cde6"
 }
 }
