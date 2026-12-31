@@ -3,6 +3,10 @@
 # fixo = últimos índices (linhas da planta) que alivia.py não simplifica
 # Gerar: python3 zebob2-esculpe.py ../obras.js 32000   (precisa de scikit-image, pymeshlab, libopengl0); depois correr só `boneco` de mapas/alivia.py
 import importlib,sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); B=importlib.import_module("obras-esculpe")
+def junta_ossos(B,novos): # dedos, polegar e pontas dos pés: (nome, pai, sítio) do lado E; o D é o espelho. Entram no fim, para os outros ficarem onde estavam
+    for l,s in (('D',-1),('E',1)): B.OSSOS.extend((n+l,q+l,(x*s,y,z)) for n,q,(x,y,z) in novos)
+    B.NO.clear(); B.NO.update({n:i for i,(n,_,_) in enumerate(B.OSSOS)})
+if any(n=='martelo' for n,_,_ in B.OSSOS) and 'dedo1D' not in B.NO: junta_ossos(B,[x for i,h in enumerate((65.7,60.7,55.5,50.5)) for x in (('dedo%d'%(i+1),'mao',(61.6,h,-4.4)),('dedo%db'%(i+1),'dedo%d'%(i+1),(66,h,3.2)))]+[('pol','mao',(49.6,62.4,2)),('polb','pol',(54,67.8,12)),('pon1','pe',(21.2,4,9.4))])
 globals().update({k:v for k,v in vars(B).items() if not k.startswith('__')})
 tile=lambda s,p:np.tile(hx(s),(len(p),1))
 def cad(p,P,k=1.5):
@@ -167,10 +171,16 @@ def pTr(q): return W(q,**{k:v+1e-9 for k,v in wTron(q,1.).items()})
 def pCam(q): # camisa: o tronco passa ao braço devagar, à volta do ombro
     a,y=X(q),Y(q); s=ss(11,31,a)*(ss(40,50,y)*.75*(1-ss(17,27,a))+ss(17,27,a)); e=ss(27,41,a); r=wTron(q,1-s); return W(q,bracoE=s*(1-e),anteE=s*e,**r)
 def pBr(q): a=X(q); s=ss(11,31,a); e=ss(27,41,a); u=ss(41,49,a); return W(q,peito=1-s+1e-9,bracoE=s*(1-e),anteE=s*e*(1-u),maoE=s*e*u)
-def pLu(q): a=X(q); u=ss(38,47,a); e=ss(27,41,a); return W(q,bracoE=(1-e),anteE=e*(1-u),maoE=e*u+1e-9)
+def pLu(q): # a luva: cada dedo com o seu osso, a dobrar no nó e a meio
+    a=X(q); u=ss(38,47,a); e=ss(27,41,a); w=W(q,bracoE=(1-e),anteE=e*(1-u),maoE=e*u+1e-9); p=q-A((57,58,3)); x,z=X(p),Z(p); cs=[]; D=[]
+    for i,(h,r) in enumerate(MAO): h-=58; D.append(cad(p,[(3.4,h*.96,-8.2,r*.98),(8.6,h,-4.6,r),(9.2,h,2.2,r),(4.4,h,7.4,r),(-2.4,h*.98,7.2,r*.92)],1.4))
+    D.append(cad(p,[(-7.4,8.4,4.4,4.1),(-3,9.8,9.2,3.8),(2.4,9,10.6,3.3)],2)); D=np.stack(D,-1); s=np.exp(-np.clip(D-D.min(1,keepdims=True),0,40)/.4); s/=s.sum(1,keepdims=True); d=D.min(1); f=ss(1.4,-.4,d)
+    k=ss(1.5,7,x+.9*np.clip(z+6,0,99)*(x>-3)); k=np.where(z>3.5,1.,k)*ss(-5.5,-3.5,x); m=ss(-2.2,2.6,z)*1.; g=w[:,NO['maoE']]*f; w[:,NO['maoE']]-=g
+    for i in range(4): v=g*s[:,i]; w[:,NO['dedo%dE'%(i+1)]]+=v*k*(1-m); w[:,NO['dedo%dbE'%(i+1)]]+=v*k*m; w[:,NO['maoE']]+=v*(1-k)
+    v=g*s[:,4]; o=ss(2,6,z); n=ss(-4.6,-1.4,x+.2*(z-9)); w[:,NO['maoE']]+=v*(1-o); w[:,NO['polE']]+=v*o*(1-n); w[:,NO['polbE']]+=v*o*n; return w
 def pCal(q):
     y,a=Y(q),X(q); k=ss(31,18,y)*ss(1,11,a); c=ss(21,12,y); t=c*ss(14,9,y)*.5; r=wTron(q,1-k); return W(q,coxaE=k*(1-c),canelaE=k*(c-t),peE=k*t,**r)
-def pBo(q): t=ss(10,20,Y(q))*.7; return W(q,peE=1-t,canelaE=t)
+def pBo(q): t=ss(10,20,Y(q))*.7; b=ss(5.5,13,Z(rb(q)))*(1-ss(9,15,Y(q))*.0); return W(q,peE=(1-t)*(1-b)+1e-9,canelaE=t*(1-b),pon1E=b)
 def pCara(p): # queixo e barba seguem sempre a cabeça; só o pescoço cede
     t=np.maximum(ss(56,64,Y(p)),ss(2.6,.4,np.minimum(rosto(p),barba(p))))
     b=ss(4.2,.2,pboca(p))*ss(8,12,Z(p))*ss(4,2,np.abs(rosto(p))); w=W(p,peito=1-t+1e-9,cabeca=t); return w*(1-b[:,None])+W(p,boca=1)*b[:,None]
@@ -237,6 +247,7 @@ def faz_(nome):
     lap=np.abs(sum(f(v+A(o)*1.)+f(v-A(o)*1.) for o in np.eye(3))-6*f(v)); C=np.stack([c[0](v) for c in Q['cam']],-1); q=1+np.clip(lap,0,3)*.7
     if C.shape[1]>1: s=np.sort(C,1); q+=1.3*(s[:,1]-s[:,0]<.8)
     if nome=='cabeca': q+=1.6*((v[:,2]>8)&(v[:,1]>62)&(v[:,1]<93)); q*=np.where((v[:,1]>96)|(v[:,1]<54),.25,1)
+    if Q.get('fio') and C.shape[1]>1: q=q*(1+Q['fio']*(s[:,1]-s[:,0]<.45)) # mais malha onde a cor muda: linhas sem serrilha
     if Q.get('q'): q=q*Q['q'](v)
     M=ml.MeshSet(); M.add_mesh(ml.Mesh(v,t.astype(np.int32),v_scalar_array=q)); alvo=int(Q['n']*FAT[0])
     if len(t)>alvo: M.meshing_decimation_quadric_edge_collapse(targetfacenum=alvo,qualitythr=.45,preservenormal=True,qualityweight=True,optimalplacement=True)
@@ -271,7 +282,7 @@ def sombra_(a): # luz tapada pelo próprio corpo: perto (contacto) e ao largo
     v,n=a; o=np.zeros(len(v))
     for r,k in ((1.2,.34),(3.,.3),(6.5,.26),(13,.2)): o+=k*np.clip(1-tudo(v+n*r)/r,0,1)
     return o
-def grava(sai,alvo,const,cap,quem,mao_): # mao_: peças desenhadas à mão (linhas finas, pedras), que ficam no fim e não se simplificam
+def grava(sai,alvo,const,cap,quem,mao_,mais={}): # mao_: peças desenhadas à mão (linhas finas, pedras), que ficam no fim e não se simplificam
     FAT[0]=alvo/sum(q['n']*(2 if q['m'] else 1) for q in PEC.values())
     with ProcessPoolExecutor(4) as ex:
         R=dict(ex.map(faz_,PEC)); R.update(mao_); L=[(k,x) for k in R for x in R[k]]
@@ -281,6 +292,7 @@ def grava(sai,alvo,const,cap,quem,mao_): # mao_: peças desenhadas à mão (linh
         V.append(v);N.append(np.c_[np.nan_to_num(n)*127,np.full(len(v),l*100)*(ss(.35,.8,np.clip(1-o,0,1)) if FINA else 1)]);T.append(t+n0);n0+=len(v);C.append(np.c_[c,g*255,(1-np.clip(o,0,1))*255]); ix=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,ix,1); ww/=ww.sum(1,keepdims=True); q=np.round(ww*255); q[:,0]+=255-q.sum(1); I.append(ix);Wt.append(q)
     c0=sum(len(x[0]) for k,x in L[:[k for k,_ in L].index(cap)])
     V,C=np.concatenate(V),np.concatenate(C); assert len(V)<65536 and np.isfinite(V).all(); b=lambda a,t:base64.b64encode(np.ascontiguousarray(np.concatenate(a) if isinstance(a,list) else a).round().astype(t).tobytes()).decode()
-    D=dict(ossos=[[n,-1 if q is None else NO[q],*map(float,c)] for n,q,c in OSSOS],cap=[c0,c0+len(R[cap][0][0])],fixo=sum(len(x[2]) for k,_ in mao_ if k not in SOLTAS for x in R[k])*3,p=b(V*200,'<i2'),n=b(N,'i1'),c=b(np.clip(C[:,:4],0,255),'u1'),o=b(C[:,4],'u1'),j=b(I,'u1'),w=b(Wt,'u1'),i=b(T,'<u2'))
+    if os.environ.get('PARTES'): np.savez(sai+'.npz',part=np.concatenate([np.full(len(x[0]),k) for k,x in L]))
+    D=dict(ossos=[[n,-1 if q is None else NO[q],*map(float,c)] for n,q,c in OSSOS],cap=[c0,c0+len(R[cap][0][0])],fixo=sum(len(x[2]) for k,_ in mao_ if k not in SOLTAS for x in R[k])*3,**mais,p=b(V*200,'<i2'),n=b(N,'i1'),c=b(np.clip(C[:,:4],0,255),'u1'),o=b(C[:,4],'u1'),j=b(I,'u1'),w=b(Wt,'u1'),i=b(T,'<u2'))
     open(sai,'w').write(f'// Escultura 3D {quem}\nconst {const} = '+json.dumps(D)+';\n'); print('verts',len(V),'tris',sum(len(t) for t in T),{k:sum(len(x[2]) for x in R[k]) for k in R})
 if __name__=='__main__': grava(sys.argv[1],int(sys.argv[2]),'ESC_OBRAS','capacete','do Zé Bob (gerada por fontes/zebob2-esculpe.py)',[linhas_()])

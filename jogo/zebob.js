@@ -92,7 +92,7 @@ const ZeBob = (() => {
   /* ---------- pôr a pose no esqueleto ---------- */
   const eu = new THREE.Euler(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v1 = new V(), v2 = new V(), QS = new THREE.Quaternion();
   function veste(b, P, T, dt, ry0, rz0, mapa, gira) {
-    const O = b.O, a = O.anca, B = O.peito, C = O.cabeca, { mao, pe, rel } = Figura.kit, g = (n, m = 3) => { const r = []; for (let i = 0; i < m; i++) r.push(P[n + i]); return r; };
+    const O = b.O, a = O.anca, B = O.peito, C = O.cabeca, { mao, pe, rel, articula } = Figura.kit, g = (n, m = 3) => { const r = []; for (let i = 0; i < m; i++) r.push(P[n + i]); return r; };
     b.giro.position.set(0, 0, 0); b.giro.rotation.set(0, b.ry, 0); b.tr.position.set(0, 0, 0); b.tr.rotation.set(0, 0, 0); const est = P.est || 0; b.tr.scale.set(1 / Math.sqrt(1 + est), 1 + est, 1 / Math.sqrt(1 + est));
     a.position.set(P.a0, P.a1 + ry0, P.a2 + rz0); a.rotation.set(P.ar0, P.ar1, P.ar2); B.rotation.set(P.p0, P.p1, P.p2); const res = 1 + (P.res || 0); B.scale.set(res, 1 + (res - 1) * .3, res); rel(a); rel(B, a);
     // mão do martelo: no peito, no chão, ou a passar de um para o outro sem corte
@@ -104,7 +104,7 @@ const ZeBob = (() => {
     // capacete, bolsas: ficam para trás e balançam
     const m = b.molaZ ||= { y: 0, v: 0, ant: null, x: 0, vx: 0, ax: 0 }, y = a.position.y, x = P.p2 + P.ar2 + P.c1 * .3, d = Math.min(dt, .05); if (m.ant === null || dt > .2) { m.y = m.v = m.x = m.vx = 0; } else { const n = Math.max(1, Math.ceil(d / .009)), h = d / n; m.v += (m.ant - y) * 9; m.vx += (m.ax - x) * 14; for (let i = 0; i < n; i++) { m.v += (-m.y * 420 - m.v * 13) * h; m.y += m.v * h; m.vx += (-m.x * 210 - m.vx * 9) * h; m.x += m.vx * h; } } m.ant = y; m.ax = x;
     const o = Math.max(-1.2, Math.min(5.5, m.y * 1.4)), bx = Math.max(-.3, Math.min(.3, m.x)); O.capacete.position.y = O.capacete.p0.y + 1 + Math.max(0, o); O.capacete.rotation.set(-.1 - o * .018, 0, bx * .22); O.bolsaD.rotation.set(-o * .09, 0, bx * .7 - o * .05); O.bolsaE.rotation.set(-o * .09, 0, bx * .7 + o * .05);
-    O.planta.scale.setScalar(Math.max(.01, mapa)); O.planta.rotation.set(0, 0, -gira - o * .02);
+    O.planta.scale.setScalar(Math.max(.01, mapa));  articula(O, T); O.planta.rotation.set(0, 0, -gira - o * .02);
     for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(P.ol > .45 ? 1 : .01); O['sob' + l].position.y = O['sob' + l].p0.y - P.ra * 1.6 + P.ri * 3; O['sob' + l].rotation.z = L * (P.ra * .1 - P.ri * .34); } O.boca.scale.set(1 + P.ra * .2 + P.ri * .16, 1 + P.ra * .35 + P.ri * .2, 1);
   }
   // o mapa sai do bolso já agarrado e dá duas voltas nos dedos: arranca com o pulso, corre solto, e é apanhado

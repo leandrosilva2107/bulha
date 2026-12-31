@@ -10,11 +10,7 @@ def roda(v,a): c,s=np.cos(a),np.sin(a); return np.c_[v[:,0],v[:,1]*c-v[:,2]*s,v[
 bo=F['o'][ib]; wb=F['w'][:,ib:ib+1]; F['f']=F['v']*(1-wb)+(roda(F['v']-bo,-F['ab'])+bo)*wb; G['f']=G['v'] # com a boca fechada
 G['w'][:,F['nomes'].index('cabeca')]+=G['w'][:,ib]; G['w'][:,ib]=0; wF=F['w'].copy(); wF[:,F['nomes'].index('cabeca')]+=wF[:,ib]; wF[:,ib]=0
 F['g']=F['f']+wF@(G['o']-F['o']); G['g']=G['f']; dG=G['w']@(F['o']-G['o']) # tudo nas medidas do Pseudo
-def cat(p,D):
-    if p[:6]=='garraP': return 'gp'
-    if p[:5]=='garra': return 'gm'+('p' if p==('garra3' if D is F else 'garra4') else '')
-    if p in('calcas','cos','perneira','bolas','bolasp','laco'): return 'calcas' if p!='laco' else 'laco'
-    return {'orelhaEs':'oe','orelhaDi':'od','olho':'olho','iris':'olho','pupila':'olho','brilho':'olho','palp':'palp','sobr':'sobr','nariz':'nariz'}.get(p,'corpo' if p=='corpo' else 'solto')
+cat=lambda p,D:{'calcas':'calcas','laco':'laco','olho':'olho','palp':'palp','palpF':'palp','sobr':'sobr'}.get(p,'solto' if p in('gengiva','gengB','lingua','dentesC','dentesB','dente','coleira') else 'corpo')
 for D in (F,G): D['cat']=np.array([cat(p,D) for p in D['part']])
 def liga(A,B):
     alvo=np.zeros_like(A['g']); cor=np.zeros_like(A['c']); wA=wF if A is F else A['w']; wB=wF if B is F else B['w']
@@ -34,7 +30,7 @@ def liga(A,B):
     return D[q],C[q]
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def fase(p,w): # a onda: rabo e pés, pernas, tronco, braços até às garras e, por fim, a cara
-    n=F['nomes']; s=lambda *k:w[:,[n.index(x) for x in k]].sum(1); br=s(*[x+l for l in 'DE' for x in('braco','ante','mao','dedos')]); ra=s('rabo1','rabo2','rabo3'); ca=s(*[x for x in n if x in('cabeca','boca') or x[:-1] in('orelha','sob','palp')]); x,y,z=np.abs(p[:,0]),p[:,1],p[:,2]
+    n=F['nomes']; s=lambda *k:w[:,[n.index(x) for x in k]].sum(1); br=s(*[x+l for l in 'DE' for x in('braco','ante','mao','dedos','pol','polb')+tuple('dedo%d%s'%(i,b) for i in range(1,5) for b in('','b'))]); ra=s('rabo1','rabo2','rabo3'); ca=s(*[x for x in n if x in('cabeca','boca') or x[:-1] in('orelha','sob','palp')]); x,y,z=np.abs(p[:,0]),p[:,1],p[:,2]
     f=.02+.30*np.clip(y/48,0,1)+.2*np.clip((y-48)/24,0,1); f=f*(1-br)+br*(.46+.26*np.clip((x-14)/62,0,1)); f=f*(1-ra)+ra*(.26-.26*np.clip(-z/42,0,1)); return f*(1-ca)+ca*(.58+.42*np.clip((z*.75-(y-92)*.25+24)/46,0,1))
 dF,cF=liga(F,G); dG_,cG=liga(G,F); fF=fase(F['g']+dF,wF); fG=fase(G['g'],G['w'])
 dF=dF*(1-wb)+roda(dF,F['ab'])*wb # a peça do queixo está esculpida aberta

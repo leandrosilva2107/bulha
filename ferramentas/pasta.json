@@ -246,10 +246,10 @@
 },
 "jogo/figura.js": {
 "pasta": [
-99835,
-1798681279192
+102062,
+1798682452654
 ],
-"repo": "2dcb5f1acdd8da62d237b7f5feb24051adca515f"
+"repo": "255d7a102b209d7cfcf0b4a534224f3157a22b7a"
 },
 "jogo/fontes/arvore-esculpe.py": {
 "pasta": [
@@ -279,6 +279,13 @@
 ],
 "repo": "2beb67100e855f1da95444ec0b684c1e6f0a1adf"
 },
+"jogo/fontes/lobisomem3-esculpe.py": {
+"pasta": [
+11002,
+1798682453364
+],
+"repo": "c9a3b98e3d3f80e8b006253dbc6f1e66cbf4cddd"
+},
 "jogo/fontes/lobo-esculpe.py": {
 "pasta": [
 13034,
@@ -293,12 +300,26 @@
 ],
 "repo": "d49f63bb3a7658f6930ab09ab17c7b0befafe130"
 },
+"jogo/fontes/lobo3-esculpe.py": {
+"pasta": [
+13798,
+1798682499169
+],
+"repo": "1d542eedcb68c1db9625e6ebf62d1cd4a8882620"
+},
+"jogo/fontes/lobos-comum.py": {
+"pasta": [
+3237,
+1798682453390
+],
+"repo": "304127d3a414009324080d1ea6a08bd25475dbb0"
+},
 "jogo/fontes/muda-lobisomem.py": {
 "pasta": [
-5285,
-1798322083592
+5131,
+1798682453378
 ],
-"repo": "b39e2516b2236bc522eb42e72024eae6e38450b8"
+"repo": "934745f96d3dd78bc3a480de500b07ec6d675db8"
 },
 "jogo/fontes/obras-esculpe.py": {
 "pasta": [
@@ -337,17 +358,17 @@
 },
 "jogo/fontes/yipsilon2-esculpe.py": {
 "pasta": [
-17516,
-1798679417083
+18211,
+1798682453194
 ],
-"repo": "0adf3fabeedc8aff8b320ac611e7393eba8fc682"
+"repo": "cf0ce7d2e248fdd4704c4f81d795a121caef650f"
 },
 "jogo/fontes/zebob2-esculpe.py": {
 "pasta": [
-24968,
-1798681279428
+26819,
+1798682453195
 ],
-"repo": "9a53269334d4b37420dd39c36cfcd28886e097a4"
+"repo": "02b0cefabbc3f8f47219ae693aedab1afc0f126f"
 },
 "jogo/golpes.js": {
 "pasta": [
@@ -470,17 +491,17 @@
 },
 "jogo/lobis.js": {
 "pasta": [
-1160260,
-1798321591055
+1412524,
+1798682453014
 ],
-"repo": "7414dc90025ce60784992748310516a1ccaf0092"
+"repo": "8aed86e84b6c6a621cf0d4430b49577cc6789b23"
 },
 "jogo/lobo.js": {
 "pasta": [
-1252614,
-1798326410196
+1539710,
+1798682499194
 ],
-"repo": "c44270f5fd755fcc95fb9121b92af3fee86bed09"
+"repo": "d077b041ddd451f0bea5ad2e71c6c7489424ed5c"
 },
 "jogo/main.js": {
 "pasta": [
@@ -533,17 +554,17 @@
 },
 "jogo/muda.js": {
 "pasta": [
-439750,
-1798326410081
+587346,
+1798682499184
 ],
-"repo": "42fa59b5c6a0f0e263b80eb42ec3aae4331fb831"
+"repo": "41f71d5cf6913442f9a868933765fa6026115ed5"
 },
 "jogo/obras.js": {
 "pasta": [
-1115846,
-1798677287617
+1085447,
+1798682452940
 ],
-"repo": "3ac8450e7497bb9113f42fb4fa327243650caa26"
+"repo": "206160cc934f8473f64f3179c6d53c113f109a16"
 },
 "jogo/palco.js": {
 "pasta": [
@@ -554,10 +575,10 @@
 },
 "jogo/pseudo.js": {
 "pasta": [
-33967,
-1798326410138
+33993,
+1798682452717
 ],
-"repo": "5a6354c69e77db5efbb401eec85751f97fb5b875"
+"repo": "630469f0a59c066112ff50a93b9264fa267c27c6"
 },
 "jogo/safe.js": {
 "pasta": [
@@ -575,10 +596,10 @@
 },
 "jogo/sombra.js": {
 "pasta": [
-1103894,
-1798679416967
+1104554,
+1798682453203
 ],
-"repo": "da89c5180800a7b04485370f45c12f75210a6ea3"
+"repo": "b149a2a50200b18605ebd5dbe256759bd48d8c31"
 },
 "jogo/three.min.js": {
 "pasta": [
@@ -603,10 +624,10 @@
 },
 "jogo/zebob.js": {
 "pasta": [
-40917,
-1798677637826
+40944,
+1798682452701
 ],
-"repo": "c3976849a4aa5f5492668d620c494965fd7486e9"
+"repo": "44168b286aac303c9f566670e79adce1dd5860c8"
 },
 "jogo/zona-mercado.json": {
 "pasta": [

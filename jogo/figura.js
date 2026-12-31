@@ -3,7 +3,7 @@ const Figura = (() => {
   const b64 = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
   const LIN = Float32Array.from({ length: 256 }, (_, i) => new THREE.Color(`rgb(${i},${i},${i})`).r), geos = {}, bases = {}, ESC = { obras: ESC_OBRAS, lobo: ESC_LOBO, lobis: ESC_LOBIS, arvore: ESC_ARVORE, sombra: ESC_SOMBRA };
   // Acabamento comum às personagens: tira as arestas pequenas da malha, amacia as normais e junta manchas de cor parecidas, sem borrar as fronteiras entre cores nem encolher as formas
-  const LISO = { obras: null, lobo: [1,1,1], lobis: [1, 1, 1], arvore: null, sombra: null }; // [passagens na forma, nas normais, na cor]; null = a escultura já vem acabada
+  const LISO = { obras: null, lobo: null, lobis: null, arvore: null, sombra: null }; // [passagens na forma, nas normais, na cor]; null = a escultura já vem acabada
   function alisa(E, P, N, S1, I, kind) {
     if (!LISO[kind]) { E.liso = b64(E.c, Uint8Array); return; }
     const n = P.length / 3, id = new Int32Array(n), mapa = new Map(), viz = [], C = b64(E.c, Uint8Array), dono = []; let m = 0;
@@ -28,7 +28,7 @@ const Figura = (() => {
     }
     const g = geos[key] = new THREE.BufferGeometry(); for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.setIndex(base.index);
     const C = E.liso, O = b64(E.o, Uint8Array), n = O.length, cor = new Float32Array(n * 3), mt = new Float32Array(n * 2), T = tint ? new THREE.Color(PAL[kind === 'lobis' ? 'lobo' : kind][tint][2]) : null;
-    for (let i = 0; i < n; i++) { let r = LIN[C[i * 4]], v = LIN[C[i * 4 + 1]], a = LIN[C[i * 4 + 2]]; if (T && i >= E.cap[0] && i < E.cap[1]) { const l = .55 + .45 * Math.min(1, (v - .3) / .28); r = T.r * l; v = T.g * l; a = T.b * l; } cor.set([r, v, a], i * 3); mt[i * 2] = C[i * 4 + 3] / 255; mt[i * 2 + 1] = O[i] / 255; }
+    for (let i = 0; i < n; i++) { let r = LIN[C[i * 4]], v = LIN[C[i * 4 + 1]], a = LIN[C[i * 4 + 2]]; if (T && i >= E.cap[0] && i < E.cap[1] && Math.min(r, v, a) < .72) { const l = .55 + .45 * Math.min(1, (v - .3) / .28); r = T.r * l; v = T.g * l; a = T.b * l; } cor.set([r, v, a], i * 3); mt[i * 2] = C[i * 4 + 3] / 255; mt[i * 2 + 1] = O[i] / 255; }
     g.setAttribute('color', new THREE.BufferAttribute(cor, 3)); g.setAttribute('mt', new THREE.BufferAttribute(mt, 2)); return g;
   }
   // clarão de quem leva: coral na personagem de quem joga, branco leve nas outras; apaga-se depressa
@@ -83,7 +83,7 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     const E = ESC[kind], b = new THREE.Group(), giro = new THREE.Group(), tr = new THREE.Group(), O = {}, L = []; b.add(giro); giro.add(tr); const mat = material(kind);
     for (const [n, pai, x, y, z] of E.ossos) { const o = O[n] = new THREE.Bone(); o.at = new V3(x, y, z); if (pai >= 0) { o.position.copy(o.at).sub(L[pai].at); L[pai].add(o); } else { o.position.copy(o.at); tr.add(o); } o.p0 = o.position.clone(); L.push(o); }
     tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint, leve); // o esqueleto nasce na origem
-    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' || kind === 'obras' || kind === 'arvore' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
+    for (const m of kind === 'sombra' ? [mat] : [mat, TRACOL]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
     if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .57 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
     return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : kind === 'sombra' ? { cab: 124, esc: .86, mag: .92 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
   }
@@ -104,7 +104,20 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
   }
   function pe(O, L, x, y, z, inc, vira, joelho = 0, abre = .35) { // joelho: 0 = polo na anca (em pé), 1 = para a frente do corpo (a quatro patas)
     // x,y,z do tornozelo no espaço do corpo
-    const l = L < 0 ? 'D' : 'E', A = O.anca; mi.copy(A.rel).invert(); v3.set(x, y, z).applyMatrix4(mi); const w = dobra(O['coxa' + l], O['canela' + l], O['pe' + l], v3, joelho > 0 ? I.set(L * .35, 0, 1).lerp(per2.set(L * .22, .25, 1).transformDirection(mi), joelho) : I.set(L * abre, 0, 1)); q3.setFromEuler(new THREE.Euler(inc, vira, 0, 'YXZ')); O['pe' + l].quaternion.copy(w).invert().multiply(q1.setFromRotationMatrix(mi)).multiply(q3);
+    const l = L < 0 ? 'D' : 'E', A = O.anca; mi.copy(A.rel).invert(); v3.set(x, y, z).applyMatrix4(mi); const w = dobra(O['coxa' + l], O['canela' + l], O['pe' + l], v3, joelho > 0 ? I.set(L * .35, 0, 1).lerp(per2.set(L * .22, .25, 1).transformDirection(mi), joelho) : I.set(L * abre, 0, 1)); q3.setFromEuler(new THREE.Euler(inc, vira, 0, 'YXZ')); O['pe' + l].inc = inc; O['pe' + l].quaternion.copy(w).invert().multiply(q1.setFromRotationMatrix(mi)).multiply(q3);
+  }
+  // dedos com duas dobras: a pose diz quanto fecha a mão (osso dedos) e as pontas acompanham, cada dedo com a sua medida; o polegar fecha para a palma. As pontas dos pés ficam no chão quando o calcanhar sobe
+  function articula(O, t = 0) {
+    for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, G = O['dedos' + l], Z = O['polb' + l], F = O['ponta' + l], V = i => Math.sin(t * 1.1 + i * 1.3 + L); if (O['dedo1b' + l]) {
+        if (F) { // Yipsilon: três dedos; as pontas seguem o osso ponta, com vida própria quando a mão está aberta
+          const viva = lim(1 - F.rotation.z * -L * .8); for (let i = 1; i < 4; i++) { const s = V(i * 1.4) * .05 * viva; O['dedo' + i + l].rotation.z = -L * s; const o = O['dedo' + i + 'b' + l]; o.quaternion.copy(F.quaternion).multiply(q3.setFromAxisAngle(v1.set(0, 0, 1), -L * s * 1.3)); o.scale.copy(F.scale); } Z.rotation.set(0, L * (.1 + V(5) * .05) * viva, 0);
+        } else if (G) { // Pseudo e lobisomem
+          const f = -L * G.rotation.z, viva = 1 - lim(Math.abs(f) * 1.6); for (let i = 1; i < 5; i++) { const s = V(i) * .035 * viva; O['dedo' + i + l].rotation.z = -L * (f * (.1 * (i - 2.2)) + s); O['dedo' + i + 'b' + l].rotation.z = -L * (Math.max(-.12, f) * (.5 + .05 * i) + s * 1.4); }
+          const e = Z.dob ||= new V3().crossVectors(v1.copy(Z.p0).normalize(), v2.set(L * .45, -.7, -.55)).normalize(), k = Math.max(0, f); O['pol' + l].quaternion.setFromAxisAngle(e, k * .22 + .03); Z.quaternion.setFromAxisAngle(e, k * .5 + .06);
+        } else { // Zé Bob: a luva está esculpida fechada à volta do cabo; a mão vazia fica meio aberta
+          const o = O['mao' + l], livre = l === 'E' ? 1 - lim(O.planta.scale.x * 4) : 0, a = o.abre ?? livre * .34; for (let i = 1; i < 5; i++) { const s = a * (1 + .12 * (i - 2.5) + V(i) * .1); O['dedo' + i + l].rotation.y = L * s * .8; O['dedo' + i + 'b' + l].rotation.y = L * s * 1.5; } O['pol' + l].rotation.set(-a * .5, -L * a * .7, 0); Z.rotation.set(0, -L * a * .5, 0);
+        } }
+      const P = O['pe' + l]; if (P && P.inc !== undefined && O['pon1' + l]) { const k = -.56 * lim(P.inc / .9); for (let i = 1; i < 6; i++) { const o = O['pon' + i + l]; if (o) o.rotation.x = k * (1 + .06 * (i - 2)); } } }
   }
   const rel = (o, pai) => { o.updateMatrix(); o.rel = (o.rel || new THREE.Matrix4()).copy(o.matrix); if (pai) o.rel.premultiply(pai.rel); };
   // Passada presa ao chão. Cada raiz pousa num ponto do mundo e fica lá até ser a vez dela; então faz um arco suave até à frente do corpo. O ritmo vem da distância andada, por isso nunca desliza
@@ -416,7 +429,7 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
       const o = O['pe' + F.l]; if (F.raiz) { o.position.copy(F.P).applyMatrix4(mi); o.quaternion.copy(A.quaternion).invert().multiply(F.r); continue; }
       roda(C('jo' + F.l), F.P.clone().sub(vb.copy(O['coxa' + F.l].position).applyMatrix4(A.matrix)), F.J, 10 * h, corta); qI.copy(A.quaternion).invert(); const w = dobra(O['coxa' + F.l], O['canela' + F.l], o, vb.copy(F.P).applyMatrix4(mi), va.copy(F.J).applyQuaternion(qI)); o.quaternion.copy(w).invert().multiply(qI).multiply(F.r);
     }
-    if (O.coxaD && !gente) raizes(O, q.t);
+    if (O.coxaD && !gente) raizes(O, q.t); articula(O, q.t);
   }
   // quando o lobo troca de corpo (evolução), o corpo novo começa na pose do antigo e vai do tamanho antigo para o seu
   function herda(n, b) { const T = b.liga; if (!T) return; const d = n.liga = { ...T, c: {}, sinal: '' }; for (const k in T.c) { const c = T.c[k], o = d.c[k] = {}; for (const i in c) o[i] = c[i]?.clone ? c[i].clone() : c[i]; } n.vry = b.vry; n.torce = b.torce; n.olha = b.olha; n.base = b.base; n.ergue = 0; n.x0 = undefined; n.encolhe = 1; b.updateWorldMatrix(true, true); n.altoDe = va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }
@@ -505,5 +518,5 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     const pisca = q.triste ? .7 : (t % 3.4) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, e = O['palp' + l]; e.scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.6 + (q.festa ? 3.4 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.42 : 0) + (q.triste ? -.75 : 0) + raiva * .1); } O.boca.scale.set(1 + raiva * .2, 1 + raiva * .35 + (q.festa ? .3 : 0), 1);
     levou(b, q);
   }
-  return { kit: { mao, pe, rel, raizes }, cria, anima, EMERGE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
+  return { kit: { mao, pe, rel, raizes, articula }, cria, anima, EMERGE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
 })();

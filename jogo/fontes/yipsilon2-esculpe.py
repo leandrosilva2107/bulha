@@ -3,6 +3,8 @@
 # Gerar: python3 yipsilon2-esculpe.py ../sombra.js 36000   (scikit-image, scipy, pymeshlab, libopengl0); depois correr só `boneco` de mapas/alivia.py
 import importlib,sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 ZB=importlib.import_module("zebob2-esculpe"); SO=importlib.import_module("sombra-esculpe"); BO=SO.E
+DEDZ=((-8.8,0),(-.4,2.8),(7.8,.4))
+ZB.junta_ossos(BO,[x for i,(z,l) in enumerate(DEDZ) for x in (('dedo%d'%(i+1),'dedos',(79.6,115.5,z*1.05)),('dedo%db'%(i+1),'dedo%d'%(i+1),(90,114.5,z*1.45)))]+[('polb','pol',(80,110.8,20.6)),('pon1','pe',(21,3,10))])
 for k in ('OSSOS','NO'): setattr(ZB,k,getattr(BO,k))
 globals().update({k:v for k,v in vars(ZB).items() if not k.startswith('__')})
 TROCA=ZB.TROCA=[NO.get(n[:-1]+{'E':'D','D':'E'}.get(n[-1],n[-1]),i) for i,(n,_,_) in enumerate(OSSOS)]
@@ -121,11 +123,14 @@ def wBr(q):
         if i<4: h=h*(1-ss(n[i],n[i+1],x))
         w[b]=h*s
     m=w['maoE']; lz=np.interp(x,[66,74,80,95],[10.6,12.4,15.9,16.9]); o=ss(lz-1,lz+1.5,Z(q))*ss(66,73,x); d=ss(75,83,x)*(1-o); e=ss(86,93.5,x)
-    w['maoE']=m*(1-o-d); w['polE']=m*o; w['dedosE']=m*d*(1-e); w['pontaE']=m*d*e; return s,w
+    w['maoE']=m*(1-o-d); w['polE']=m*o; w['dedosE']=m*d*(1-e); w['pontaE']=m*d*e; z=Z(q); S=np.stack([np.abs(z-c*np.interp(x,[77,81,88,98],[.92,1.16,1.4,1.56])) for c,_ in DEDZ],-1); S=np.exp(-(S-S.min(1,keepdims=True))/.8); S/=S.sum(1,keepdims=True); k=ss(77.5,81.5,x)
+    f,g=w['dedosE'],w.pop('pontaE'); w['dedosE']=f*(1-k)
+    for i in range(3): w['dedo%dE'%(i+1)]=f*k*S[:,i]; w['dedo%dbE'%(i+1)]=g*S[:,i]
+    b=ss(77,83,x); w['polbE']=w['polE']*b; w['polE']=w['polE']*(1-b); return s,w
 def pCor(q): # tronco, braços e pernas passam uns aos outros devagar
     y,x=Y(q),X(q); s,w=wBr(q); k=ss(89,74,y)*ss(-1.5,5.5,x+.35*(79-y).clip(0))*(1-s); c=ss(61,43,y); e=ss(24,12,y); t=ss(80,98,y); r=(1-s)*(1-k)
     return W(q,anca=r*(1-t)+1e-9,peito=r*t,coxaE=k*(1-c),canelaE=k*c*(1-e),peE=k*c*e,**w)
-def pPes(q): y=Y(q); e=ss(24,12,y); return W(q,canelaE=1-e,peE=e+1e-9)
+def pPes(q): y=Y(q); e=ss(24,12,y); b=ss(5.5,14.5,Z(PE_(q)))*e; return W(q,canelaE=1-e,peE=e*(1-b)+1e-9,pon1E=e*b)
 def pFi(p): x=X(p); a=ss(12,20,x); b=ss(22,30,x); s=ss(5,10,x); return W(p,peito=1-s+1e-9,fita1=s*(1-a),fita2=s*a*(1-b),fita3=s*a*b)
 # ================= PEÇAS =================
 BASE,FUNDO,CLARO='#211829','#130c1a','#31253d'
