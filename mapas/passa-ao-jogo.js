@@ -31,6 +31,11 @@ const MISTO = Object.fromEntries(['gelados', 'cafe', 'flores'].map(k => ['quiosq
 for (const n of [1, 2, 3]) MISTO['caixa-dupla-' + n] = { tapa: [[-1.6, -1.6, -.84, 1.6], [.84, -1.6, 1.6, 1.6]], esc: [-.84, -1.6, .84, 1.6] }; // passa-se pelo meio das duas caixas
 MISTO['camiao-aberto'] = { tapa: [[-3.4, .86, 1.5, 1.12], [-3.4, -1.12, -.45, -.86], [1.3, -1.12, 1.6, -.86], [1.5, -1.1, 3.46, 1.12]], esc: [-3.4, -.86, 1.5, .86] }; // entra-se por trás e sai-se pelo lado
 MISTO['pipa-gigante'] = { tapa: [[-1.75, .9, 1.75, 1.28], [-1.75, -1.28, 1.75, -.9]], esc: [-1.75, -.9, 1.75, .9] }; // passa-se por dentro, de ponta a ponta
+// aba Nova (31/12/2026): entra-se pela frente
+MISTO['casinha'] = { tapa: [[-1.2, .82, 1.2, .97], [-1.2, -.97, -1.05, .82], [1.05, -.97, 1.2, .82], [.3, -.97, 1.05, -.82], [-1.05, -.97, -.68, -.82]], esc: [-1.05, -.92, 1.05, .82] };
+MISTO['guarda-fatos'] = { tapa: [[-1.17, .5, 1.17, .67], [-1.17, -.67, -1, .5], [1, -.67, 1.17, .5]], esc: [-1, -.67, 1, .5] };
+MISTO['barraca-praia'] = { tapa: [[-1.05, .92, 1.05, 1.05], [-1.05, -1.05, -.92, .92], [.92, -1.05, 1.05, .92]], esc: [-.92, -1.0, .92, .92] };
+MISTO['lavandaria'] = { tapa: [[-1.12, .6, 1.12, .87], [-1.12, -.87, -.72, .6], [.72, -.87, 1.12, .6]], esc: [-.72, -.87, .72, .6] };
 MISTO['escritorio'] = { tapa: [[-1.5, .95, 1.5, 1.15], [-1.5, -1.15, -1.3, .95], [1.3, -1.15, 1.5, .95], [-1.3, -1.15, 0, -.95]], esc: [-1.3, -1.05, 1.3, .95] };
 // Esconderijos que se partem com um golpe. Cada um: a caixa onde se fica escondido (sem caixa é a peça toda), a peça que desaparece e a que fica no chão
 const PARTE = {

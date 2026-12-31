@@ -206,7 +206,7 @@ function nova(q, em) { let o, t; const c = em || [cam.x, cam.y]; if (q.id) { t =
   else { t = q.t; o = q.o(); o.pts = o.pts.map(p => [arr(p[0] + enc(c[0])), arr(p[1] + enc(c[1]))]); }
   if (t === 'pecas') { encosta(o); cabe(o, todosObst(o), 14); } else abreEspaco(t, o); mapa[t].push(o); refaz(t, o); if (t === 'pecas') { poe3(tres.get(o), o); if (cls(o) === 'porta') refazMuros(); } return [t, o]; }
 function paleta() {
-  const ss = [ESP, PAR]; if (LISTA.some(d => d.seccao === 'Bonecos')) ss.push('Bonecos'); for (const d of LISTA) if (!d.oculta && !ss.includes(secDe(d))) ss.push(secDe(d));
+  const ss = [ESP, PAR, 'Nova']; if (LISTA.some(d => d.seccao === 'Bonecos')) ss.push('Bonecos'); for (const d of LISTA) if (!d.oculta && !ss.includes(secDe(d))) ss.push(secDe(d));
   $('seccoes').replaceChildren(...ss.map(s => { const b = h('button', { txt: s, role: 'tab', 'aria-selected': s === sec, on: () => { sec = s; paleta(); $('pecas').scrollTo(0, 0); } }); return b; }));
   const its = [...FORMAS.filter(q => sec === (q.t === 'chaos' ? ESP : PAR)), ...LISTA.filter(d => secDe(d) === sec && !d.oculta)];
   $('pecas').replaceChildren(...its.map(q => { const b = h('button', { title: q.nome }); if (q.svg) b.innerHTML = q.svg; else if (q.tela) b.append(q.tela()); else b.append(h('img', { src: MINIS[q.id] || '', alt: '', loading: 'lazy', draggable: false })); b.append(h('span', { txt: q.nome }));

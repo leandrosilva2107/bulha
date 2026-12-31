@@ -568,17 +568,17 @@
 },
 "mapas/editor/empacota.py": {
 "pasta": [
-3850,
-1798671256326
+4000,
+1798678603106
 ],
-"repo": "74b1bab2c61dacacb4bf979c57d735fb2312c8f3"
+"repo": "2206d700a9b1e2ccb06f3988034ab290e6a73702"
 },
 "mapas/editor/exporta.py": {
 "pasta": [
-15199,
-1798242689336
+15228,
+1798678603222
 ],
-"repo": "b7e2004d2cf3781c8ae76c524e0a682ccce1bfcd"
+"repo": "2b528827b4b9a355b41f6fbf452435a3139959ec"
 },
 "mapas/editor/faz-modelo.py": {
 "pasta": [
@@ -596,10 +596,10 @@
 },
 "mapas/editor/pagina/editor.js": {
 "pasta": [
-68331,
-1798671256382
+68339,
+1798678601412
 ],
-"repo": "9101e3d8efb187e09e79247a8cdbb8b8b5c09c70"
+"repo": "2a15082f049369aa5c5c9eac18e59ad66d1515c8"
 },
 "mapas/editor/pagina/importa.js": {
 "pasta": [
@@ -713,6 +713,20 @@
 ],
 "repo": "cb0310e556b2cd6d4e948ae4b999219e780ff4b5"
 },
+"mapas/editor/pagina/pecas/ananases-0.bin": {
+"pasta": [
+152784,
+1798678603060
+],
+"repo": "b0395f943b7fc822d063189d0a59f75654a01d52"
+},
+"mapas/editor/pagina/pecas/ananases-0.webp": {
+"pasta": [
+10466,
+1798678603199
+],
+"repo": "1c5fea2bb61f1e3649406f79bdc9193d3d8adcd1"
+},
 "mapas/editor/pagina/pecas/aquario-0.bin": {
 "pasta": [
 19876,
@@ -782,6 +796,20 @@
 1798211063170
 ],
 "repo": "1f02e38b8a9e486ae198240b9b070c4d2c108724"
+},
+"mapas/editor/pagina/pecas/arvore-natal-0.bin": {
+"pasta": [
+141156,
+1798678602201
+],
+"repo": "65b75f9d49383f11cc18b87397be8e8b3cb7bfae"
+},
+"mapas/editor/pagina/pecas/arvore-natal-0.webp": {
+"pasta": [
+10960,
+1798678602313
+],
+"repo": "544f6eb4d67a9cab077a86d8cb7a48bc7e9f0c96"
 },
 "mapas/editor/pagina/pecas/bacalhau-0.bin": {
 "pasta": [
@@ -965,6 +993,20 @@
 ],
 "repo": "2985be328ad9607e0c58e4c4e54a187cbc4a3f77"
 },
+"mapas/editor/pagina/pecas/barraca-praia-0.bin": {
+"pasta": [
+108796,
+1798678601920
+],
+"repo": "7f098c09f79ffc848f7dfbe600dfefda096e8126"
+},
+"mapas/editor/pagina/pecas/barraca-praia-0.webp": {
+"pasta": [
+12050,
+1798678601993
+],
+"repo": "b6c1d08af01ec7eee5fe9bc0b6162648cdd98526"
+},
 "mapas/editor/pagina/pecas/barril-prova-0.bin": {
 "pasta": [
 50968,
@@ -978,6 +1020,20 @@
 1798239290354
 ],
 "repo": "3d7ebd7e97105a005b8aaa9329a22ed70c7d7631"
+},
+"mapas/editor/pagina/pecas/boias-0.bin": {
+"pasta": [
+85008,
+1798678602836
+],
+"repo": "b08d2c57d647ce09498241e764ab4222f0709711"
+},
+"mapas/editor/pagina/pecas/boias-0.webp": {
+"pasta": [
+9384,
+1798678602945
+],
+"repo": "a9de517545c8eece81d83270d665812c49114c8c"
 },
 "mapas/editor/pagina/pecas/bolas-0.bin": {
 "pasta": [
@@ -1476,6 +1532,34 @@
 ],
 "repo": "6e29443b066d00a581cafbc5af706396c79511c0"
 },
+"mapas/editor/pagina/pecas/carrossel-0.bin": {
+"pasta": [
+119580,
+1798678602666
+],
+"repo": "79e3ecc0cb1d4e4fdd675d538d3d7fbda9431371"
+},
+"mapas/editor/pagina/pecas/carrossel-0.webp": {
+"pasta": [
+11306,
+1798678602727
+],
+"repo": "0dada16aa11e275ca03516250c09eb4af44c3c80"
+},
+"mapas/editor/pagina/pecas/casinha-0.bin": {
+"pasta": [
+38344,
+1798678601633
+],
+"repo": "224600b9a0f692575a5d409d6e43b40235b6b66d"
+},
+"mapas/editor/pagina/pecas/casinha-0.webp": {
+"pasta": [
+10526,
+1798678601656
+],
+"repo": "52bf4e8411c38d47e13b7a0e876eef0f77c6af89"
+},
 "mapas/editor/pagina/pecas/castelo-caixas-0.bin": {
 "pasta": [
 20200,
@@ -1910,6 +1994,20 @@
 ],
 "repo": "f33d02c0d951c7b76caa5d2206503d5f3e823abb"
 },
+"mapas/editor/pagina/pecas/fonte-chocolate-0.bin": {
+"pasta": [
+94536,
+1798678602426
+],
+"repo": "d803158ad08049860dd8d1b073a0fbb9b164512c"
+},
+"mapas/editor/pagina/pecas/fonte-chocolate-0.webp": {
+"pasta": [
+9602,
+1798678602561
+],
+"repo": "36738aa54ae62f33b97b6ad331d1ef04ae613861"
+},
 "mapas/editor/pagina/pecas/forno-0.bin": {
 "pasta": [
 22916,
@@ -2141,6 +2239,20 @@
 ],
 "repo": "d6928627e6b2f5aa29f786a24f0bfecbac9152d3"
 },
+"mapas/editor/pagina/pecas/guarda-fatos-0.bin": {
+"pasta": [
+70164,
+1798678601767
+],
+"repo": "c729775a72b4700dd02bac31edaa7134b66dd529"
+},
+"mapas/editor/pagina/pecas/guarda-fatos-0.webp": {
+"pasta": [
+10452,
+1798678601835
+],
+"repo": "0f6a39608874b572f40471fb292c4fe78296d3ce"
+},
 "mapas/editor/pagina/pecas/guloseimas-0.bin": {
 "pasta": [
 29628,
@@ -2185,10 +2297,10 @@
 },
 "mapas/editor/pagina/pecas/indice.json": {
 "pasta": [
-100417,
-1798244222034
+107804,
+1798678601446
 ],
-"repo": "21c96b1032e0fee8ca5036e94ed35b4da760c1a0"
+"repo": "734976f5dfed081ea58c6dbf23687b95ac21eea0"
 },
 "mapas/editor/pagina/pecas/iogurtes-0.bin": {
 "pasta": [
@@ -2217,6 +2329,34 @@
 1798205638962
 ],
 "repo": "46db2c54bc749e29a0042b33f307bccaa0696d82"
+},
+"mapas/editor/pagina/pecas/lavadora-chao-0.bin": {
+"pasta": [
+46720,
+1798678602951
+],
+"repo": "ab9bcdde295c3488d15de8059a765061a435f209"
+},
+"mapas/editor/pagina/pecas/lavadora-chao-0.webp": {
+"pasta": [
+11224,
+1798678603063
+],
+"repo": "8ffd8d51077c25947d6c703b2327b5155aad0f99"
+},
+"mapas/editor/pagina/pecas/lavandaria-0.bin": {
+"pasta": [
+69412,
+1798678602087
+],
+"repo": "fdfc7d489906c0b6b585b9dbf7cf2cee2d70b639"
+},
+"mapas/editor/pagina/pecas/lavandaria-0.webp": {
+"pasta": [
+9780,
+1798678602208
+],
+"repo": "e96d4748d9642b97dc7329cc2d88be0527789636"
 },
 "mapas/editor/pagina/pecas/legumes-0.bin": {
 "pasta": [
@@ -2407,6 +2547,20 @@
 ],
 "repo": "ab7da3549f71366eafdfe188b846c40c6d1cac55"
 },
+"mapas/editor/pagina/pecas/monte-peluches-0.bin": {
+"pasta": [
+132764,
+1798678602050
+],
+"repo": "4995c20263ecab89576cb53e67b738fac9afa0d6"
+},
+"mapas/editor/pagina/pecas/monte-peluches-0.webp": {
+"pasta": [
+10286,
+1798678602131
+],
+"repo": "8a4bb5a5c16a654ed99657718b03798deb271a51"
+},
 "mapas/editor/pagina/pecas/montra-roupa-0.bin": {
 "pasta": [
 72952,
@@ -2554,6 +2708,20 @@
 ],
 "repo": "3aee3f0a0739f2f015d8b83c2b4fabc2133e1607"
 },
+"mapas/editor/pagina/pecas/pastilhas-0.bin": {
+"pasta": [
+104804,
+1798678602767
+],
+"repo": "509f3f550d6eaa34c8a89b55ecffef3d72eeb6ca"
+},
+"mapas/editor/pagina/pecas/pastilhas-0.webp": {
+"pasta": [
+9560,
+1798678602892
+],
+"repo": "d8fd8561289e7cc787c143b016c40195b84caf14"
+},
 "mapas/editor/pagina/pecas/peixaria-0.bin": {
 "pasta": [
 150764,
@@ -2652,6 +2820,20 @@
 ],
 "repo": "bf603a1b9d0534e1269c33b63e83ff1d7b4a417c"
 },
+"mapas/editor/pagina/pecas/piscina-bolas-0.bin": {
+"pasta": [
+129152,
+1798678601568
+],
+"repo": "69d1bc44c5143fe8a23733638e573a501730e97d"
+},
+"mapas/editor/pagina/pecas/piscina-bolas-0.webp": {
+"pasta": [
+10616,
+1798678601617
+],
+"repo": "02cad7b38488b872a7f96cdb67c20e3ceddb09b7"
+},
 "mapas/editor/pagina/pecas/planta-0.bin": {
 "pasta": [
 11432,
@@ -2665,6 +2847,20 @@
 1798202314199
 ],
 "repo": "ae27c30fc66e9d9137575791d163ee2e8ab9a6b7"
+},
+"mapas/editor/pagina/pecas/pneus-0.bin": {
+"pasta": [
+143752,
+1798678602505
+],
+"repo": "306a2c2f8b385375905a645571d31f8eea1e4a10"
+},
+"mapas/editor/pagina/pecas/pneus-0.webp": {
+"pasta": [
+10866,
+1798678602643
+],
+"repo": "29b0a238aec7d85e4084e7d6ba03de14ad4d1687"
 },
 "mapas/editor/pagina/pecas/porta-0.bin": {
 "pasta": [
@@ -3415,6 +3611,34 @@
 ],
 "repo": "02d2023f601a90c15fc3a4ceee21f09f58e142eb"
 },
+"mapas/editor/pagina/pecas/tapetes-0.bin": {
+"pasta": [
+97840,
+1798678601799
+],
+"repo": "53e0df44e14aeb45996fa98ea846f8690824c201"
+},
+"mapas/editor/pagina/pecas/tapetes-0.webp": {
+"pasta": [
+13514,
+1798678601905
+],
+"repo": "e46b18dc8f435d49366e790d0e6766e8ed7dde8a"
+},
+"mapas/editor/pagina/pecas/televisoes-0.bin": {
+"pasta": [
+26456,
+1798678602330
+],
+"repo": "513d6850a28b6c48483a2756fc1a7994806c2ff2"
+},
+"mapas/editor/pagina/pecas/televisoes-0.webp": {
+"pasta": [
+11798,
+1798678602407
+],
+"repo": "1e40d47f742a6c90cf4d586774c7889e62f2e3f3"
+},
 "mapas/editor/pagina/pecas/tenda-0.bin": {
 "pasta": [
 35236,
@@ -3641,10 +3865,10 @@
 },
 "mapas/passa-ao-jogo.js": {
 "pasta": [
-13826,
-1798671256510
+14465,
+1798678603281
 ],
-"repo": "979fcc34a9a1cb2f0c76345901d79995418f30e3"
+"repo": "7060c67c6e278b8a7e88921ed1bc872a6e108994"
 },
 "mapas/pasta-pc-leia-me.txt": {
 "pasta": [
@@ -5041,10 +5265,10 @@
 },
 "mapas/supermercado/polido/catalogo.py": {
 "pasta": [
-17247,
-1798244191332
+18498,
+1798678603297
 ],
-"repo": "09069a69852f7d70359af67e8fd1269e95f1aa30"
+"repo": "1b1ad85f00382d46ed24c67cef3870b75b757e6c"
 },
 "mapas/supermercado/polido/mapa-polido.jpg": {
 "pasta": [
@@ -5108,6 +5332,13 @@
 1798244191289
 ],
 "repo": "6af305aec6384b8c8a5e29a22a1f276455689085"
+},
+"mapas/supermercado/polido/pecas8.py": {
+"pasta": [
+34002,
+1798678603365
+],
+"repo": "5e5e3da7aaf1bf45ad9bbf4f7daad53c11d4ed1a"
 },
 "mapas/supermercado/referencia-jorge.png": {
 "pasta": [

@@ -23,17 +23,17 @@ json.dump(L, open(O + 'indice.json', 'w'), ensure_ascii=False)
 L = [q for q in L if q['seccao'] != 'Só do jogo']  # restos de peças partidas: só o jogo os usa
 # Malhas aliviadas como em mapas/alivia.py (não se nota): o supermercado inteiro tem 300 peças. Os originais em pagina/pecas ficam iguais.
 F = lib.meshopt_simplifyWithAttributes; Z_, V_ = ct.c_size_t, ct.c_void_p; F.argtypes = [V_, V_, Z_, V_, Z_, Z_, V_, Z_, V_, Z_, V_, Z_, ct.c_float, ct.c_uint, V_]; F.restype = Z_
-def simples(ix, P, A):
-    if len(ix) < 60: return ix.astype(np.uint32)
+def simples(ix, P, A, erro=.0125):
+    if len(ix) < 60 or not erro: return ix.astype(np.uint32)
     I, P, A, w = np.ascontiguousarray(ix, np.uint32), np.ascontiguousarray(P, np.float32), np.ascontiguousarray(A, np.float32), np.array([.006] * 3 + [.13] * 3, np.float32); o = np.zeros(len(I), np.uint32); p = lambda a: a.ctypes.data
-    return o[:F(p(o), p(I), len(I), p(P), len(P), 12, p(A), 24, p(w), 6, None, int(len(I) * .12) // 3 * 3, .0125, mo.SIMPLIFY_ERROR_ABSOLUTE, None)].copy()
-def leve(v):
+    return o[:F(p(o), p(I), len(I), p(P), len(P), 12, p(A), 24, p(w), 6, None, int(len(I) * .12) // 3 * 3, erro, mo.SIMPLIFY_ERROR_ABSOLUTE, None)].copy()
+def leve(v, erro=.0125):
     d = open(O + v['f'], 'rb').read(); n = v['nv']; o = n * 6 + (2 if n % 2 else 0); P = np.frombuffer(d, '<i2', n * 3).reshape(-1, 3); N = np.frombuffer(d, 'i1', n * 4, o).reshape(-1, 4); C = np.frombuffer(d, 'u1', n * 4, o + n * 4).reshape(-1, 4); I = np.frombuffer(d, '<u4', v['op'] + v['vd'], o + n * 8)
-    A = np.c_[N[:, :3] / 127., C[:, :3] / 255.]; a, c = simples(I[:v['op']], P / 1000., A), simples(I[v['op']:], P / 1000., A); usa, T = np.unique(np.concatenate([a, c]), return_inverse=True); m = len(usa); v.update(nv=m, op=len(a), vd=len(c))
+    A = np.c_[N[:, :3] / 127., C[:, :3] / 255.]; a, c = simples(I[:v['op']], P / 1000., A, erro), simples(I[v['op']:], P / 1000., A, erro); usa, T = np.unique(np.concatenate([a, c]), return_inverse=True); m = len(usa); v.update(nv=m, op=len(a), vd=len(c))
     return base64.b64encode(P[usa].astype('<i2').tobytes() + (b'\0\0' if m % 2 else b'') + N[usa].tobytes() + C[usa].tobytes() + T.ravel().astype('<u4').tobytes()).decode()
 for q in L:
     minis[q['id']] = 'data:image/webp;base64,' + b(q['mini'])
-    for i, v in enumerate(q['v']): v['k'] = f"{q['id']}-{i // 4}" if len(q['v']) > 8 else lim(q['seccao']); pac.setdefault(v['k'], {})[v['f']] = leve(v)
+    for i, v in enumerate(q['v']): v['k'] = f"{q['id']}-{i // 4}" if len(q['v']) > 8 else lim(q['seccao']); pac.setdefault(v['k'], {})[v['f']] = leve(v, 0 if q['seccao'] == 'Nova' else .0125)  # na Nova há desenhos finos (ecrãs, bolas) que se estragavam
 json.dump(L, open(D + 'pecas/indice.json', 'w'), ensure_ascii=False); json.dump(minis, open(D + 'pecas/minis.json', 'w'))
 for k, v in pac.items(): json.dump(v, open(D + f'pecas/{k}.json', 'w'))
 for f in ('index.html', 'editor.js', 'colide.js', 'importa.js', 'modelos.json', 'three.min.js', 'modelo-supermercado.json'): shutil.copyfile(A + '/pagina/' + f, D + f)

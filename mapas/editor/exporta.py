@@ -143,7 +143,7 @@ def grava(nome, objs, escala=1):
     with open(os.path.join(SAIDA, nome + '.bin'), 'wb') as f: f.write(u['p'].tobytes() + (b'\0\0' if len(u) % 2 else b'') + u['n'].tobytes() + u['c'].tobytes() + op.tobytes() + vd.tobytes())
     mn, mx = po.min(0), po.max(0); return dict(f=nome + '.bin', nv=len(u), op=int(op.size), vd=int(vd.size), cx=[round(float(x), 3) for x in (mn[0], mn[1], mx[0], mx[1])], h=round(float(mx[2]), 3))
 def mini(nome, objs, inf):
-    sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = r.resolution_y = 176; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.filepath = f'/tmp/mini/{nome}.png'; sc.view_settings.view_transform = 'Standard'
+    sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = r.resolution_y = int(os.environ.get('MINI', 176)); sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.filepath = f'/tmp/mini/{nome}.png'; sc.view_settings.view_transform = 'Standard'
     luz(f=.8, sol=3.4); c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; inc = .62; giro = -.45; x0, y0, x1, y1 = inf['cx']; al = Vector(((x0 + x1) / 2, (y0 + y1) / 2, inf['h'] / 2))
     d = Vector((math.sin(giro) * math.cos(inc), -math.cos(giro) * math.cos(inc), math.sin(inc))); o.location = al + d * 20; q = d.to_track_quat('Z', 'Y'); o.rotation_euler = q.to_euler(); R = q.inverted(); xs, ys = [], []
     for x in (x0, x1):

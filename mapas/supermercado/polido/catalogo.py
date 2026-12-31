@@ -7,6 +7,7 @@ from pecas4 import *
 from pecas5 import *
 from pecas6 import *
 from pecas7 import *
+import pecas8 as N8
 C = lambda i, n, s, c, f: dict(id=i, nome=n, seccao=s, classe=c, faz=f)
 CATALOGO = [  # itens novos
     C('legumes', 'Expositor de legumes', 'Fruta', 'tapa', nebulizador),
@@ -144,6 +145,23 @@ CATALOGO = [  # itens novos
     C('caixas-vinho', 'Caixas de vinho', 'Vinhos', 'tapa', caixas_vinho),
     C('talho-curto', 'Balcão do talho pequeno', 'Carne', 'tapa', lambda: talho(2.4)),
     C('saldos', 'Cesto gigante de saldos', 'Roupa', 'esconde', saldos),
+    # aba Nova (31/12/2026)
+    C('piscina-bolas', 'Piscina de bolas', 'Nova', 'esconde', N8.piscina_bolas),
+    C('casinha', 'Casinha de brincar', 'Nova', 'esconde', N8.casinha),
+    C('guarda-fatos', 'Roupeiro aberto', 'Nova', 'esconde', N8.guarda_fatos),
+    C('tapetes', 'Tapetes pendurados', 'Nova', 'esconde', N8.tapetes),
+    C('barraca-praia', 'Barraca de praia', 'Nova', 'esconde', N8.barraca_praia),
+    C('monte-peluches', 'Monte de peluches', 'Nova', 'esconde', N8.monte_peluches),
+    C('lavandaria', 'Máquina de lavar gigante', 'Nova', 'esconde', N8.lavandaria),
+    C('arvore-natal', 'Árvore de Natal', 'Nova', 'esconde', N8.arvore_natal),
+    C('televisoes', 'Parede de televisões', 'Nova', 'tapa', N8.televisoes),
+    C('fonte-chocolate', 'Fonte de chocolate', 'Nova', 'tapa', N8.fonte_chocolate),
+    C('pneus', 'Pilha de pneus', 'Nova', 'tapa', N8.pneus),
+    C('carrossel', 'Carrossel', 'Nova', 'tapa', N8.carrossel),
+    C('pastilhas', 'Máquina de pastilhas gigante', 'Nova', 'tapa', N8.pastilhas),
+    C('boias', 'Boias de praia', 'Nova', 'tapa', N8.boias),
+    C('lavadora-chao', 'Máquina de lavar o chão', 'Nova', 'tapa', N8.lavadora_chao),
+    C('ananases', 'Ananases', 'Nova', 'tapa', N8.ananases),
     # só do jogo: o que se vê depois de um golpe numa tenda, caixa ou cortina (passa-ao-jogo.js junta-os sozinho)
     C('contentor-base', 'contentor-base', 'Só do jogo', 'enfeite', contentor_base),
     C('contentor-tampa', 'contentor-tampa', 'Só do jogo', 'enfeite', contentor_tampa),
