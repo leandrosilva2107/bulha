@@ -89,7 +89,7 @@ const Donny = (() => {
   function prepara(b, tint) {
     const pele = b.tr.children.filter(m => m.isSkinnedMesh), g = pele[0].geometry, nome = ESC_ARVORE.ossos.map(o => o[0]), n = g.attributes.position.count;
     if (!g.attributes.dn) { // [quanto o ponto é do tronco, 1 = folha, -1 = maçã]
-      const J = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, D = new Float32Array(n * 2), T = nome.map(x => /^(anca|peito|cabeca|copa|folhaT)$/.test(x) ? 1 : 0), M = nome.indexOf('maca'); let c;
+      const J = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, D = new Float32Array(n * 2), T = nome.map(x => /^(anca|peito|cabeca|copa|folhaT|coxa.|canela.)$/.test(x) ? 1 : 0), M = nome.indexOf('maca'); let c;
       for (let i = 0; i < n; i++) { let t = 0, s = 0, m = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k]; s += w; t += w * T[J[i * 4 + k]]; if (J[i * 4 + k] === M) m += w; } D[i * 2] = s ? t / s : 0; D[i * 2 + 1] = m > s / 2 ? -1 : i >= ESC_ARVORE.cap[0] && i < ESC_ARVORE.cap[1] ? 1 : 0; }
       g.setAttribute('dn', new THREE.BufferAttribute(D, 2));
     }
@@ -178,7 +178,7 @@ const Donny = (() => {
   /* ---------- a pose, somada à de parado ---------- */
   const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), v = new V(), v2 = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), um = new V(1, 1, 1), DENTRO = new V(0, -9.5, 0), LABIOS = new V(0, 57, 25), LABIO = new V(0, 60, 41), LINGUA = new V(0, 49, 10), CEU = new V(0, 57, 8), FUNDO = new V(); // meio da maçã a contar do pé; meio da boca a contar da cabeça
   // guarda onde estão os pés antes de mexer no tronco; fixa() volta a pô-los lá
-  function ondePes(O) { const p = [O.peD, O.peE, O.peT]; O.anca.updateMatrix(); const M = p.map(o => { o.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(O.anca.matrix, o.matrix); }); p.fixa = () => { O.anca.updateMatrix(); M1.copy(O.anca.matrix).invert(); p.forEach((o, i) => M2.multiplyMatrices(M1, M[i]).decompose(o.position, o.quaternion, v2)); }; return p; }
+  function ondePes(O) { const p = [O.peD, O.peE, O.peT]; O.anca.updateMatrix(); const M = p.map(o => { o.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(O.anca.matrix, o.matrix); }); p.fixa = () => { O.anca.updateMatrix(); M1.copy(O.anca.matrix).invert(); p.forEach((o, i) => M2.multiplyMatrices(M1, M[i]).decompose(o.position, o.quaternion, v2)); Figura.kit.raizes(O); }; return p; }
 
   /* ---------- parado no ecrã inicial ----------
      Respira, passa uma brisa que lhe sabe bem, e de vez em quando olha para a fruta. Volta sempre à frente, a sorrir. Se lhe tocam, dá lugar à chicotada */
@@ -253,7 +253,7 @@ const Donny = (() => {
         const toca = come - .11, w = lim((T - toca) / .14), fim = S2(come + .02, come + .07, T), labio = naBoca(LABIO, .5), u0 = lim((T - X.larga) / (toca - X.larga)), u = u0 + 1.2 * u0 * (1 - u0) ** 3, h = 4 * u * (1 - u), est = 1 + .13 * Math.abs(1 - 2 * u) * (1 - S(w * 1.5)), e = 1 - .4 * S(fim * 1.6 - .6); // o que encolhe já está tapado pelos lábios
         const p = v.set(mis(D.sai.p.x, labio.x, u), mis(D.sai.p.y, labio.y, u) + h * ARCO, mis(D.sai.p.z, labio.z, u) + h * 13); if (w > 0) { const f = naBoca(FUNDO.copy(LINGUA).lerp(CEU, fim), .25 + .25 * fim), q = 1 - w; p.lerp(f, w * w * (3 - 2 * w)); p.y -= 25 * w * q * q; p.z -= 4 * w * q * q; }
         qb.setFromAxisAngle(v2.set(.35, .1, -1).normalize(), u * Math.PI * 4); qa.copy(D.sai.q).slerp(new THREE.Quaternion(), u).premultiply(qb); if (w > 0) qa.premultiply(qb.setFromAxisAngle(v2.set(1, 0, 0), w * (2 - w) * .5));
-        const c = DENTRO.clone().multiplyScalar(e).applyQuaternion(qa), al = p.clone().sub(c); M2.compose(al, qa, v2.set(e / Math.sqrt(est), e * est, e / Math.sqrt(est))); O.anteD.updateWorldMatrix(true, false); M1.multiply(O.anteD.matrixWorld).invert().multiply(M2).decompose(O.maca.position, O.maca.quaternion, O.maca.scale);
+        const c = DENTRO.clone().multiplyScalar(e).applyQuaternion(qa), al = p.clone().sub(c); M2.compose(al, qa, v2.set(e / Math.sqrt(est), e * est, e / Math.sqrt(est))); O.maca.parent.updateWorldMatrix(true, false); M1.multiply(O.maca.parent.matrixWorld).invert().multiply(M2).decompose(O.maca.position, O.maca.quaternion, O.maca.scale);
       } else { // nasce outra no mesmo sítio: um botão verde que incha, fica vermelho e dá um saltinho
         const [a, z] = X.nasce, k = lim((T - a) / (z - a)); O.maca.position.copy(O.maca.p0); O.maca.scale.setScalar(k <= 0 ? .001 : k < 1 ? mis(.001, .3, S(k * 5)) + .58 * S((k - .18) / .82) + .035 * Math.sin(k * 26) * S(k * 3) : 1 + .26 * Math.exp(-(T - z) * 7) * Math.sin((T - z) * 19 + .35) - .12 * Math.exp(-(T - z) * 14)); D.U.uV.value = 1 - S((k - .62) / .38);
       }

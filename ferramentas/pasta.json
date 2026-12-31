@@ -55,6 +55,13 @@
 ],
 "repo": "6898a00a0236923f5306af8be8b1115d0cc5deed"
 },
+"jogo/animacoes/ferramentas/folha-zebob.js": {
+"pasta": [
+1265,
+1798672036647
+],
+"repo": "a142c48bf2ec24f8176f49c0ede98959b716c6cc"
+},
 "jogo/animacoes/ferramentas/folha.js": {
 "pasta": [
 1267,
@@ -69,12 +76,26 @@
 ],
 "repo": "51686bf2ad0244e017ba8ae05c6f524cc001becb"
 },
+"jogo/animacoes/ferramentas/mede-zebob.js": {
+"pasta": [
+1815,
+1798672036675
+],
+"repo": "155d642113c63f16889a5f5fed7504fc3c827a13"
+},
 "jogo/animacoes/ferramentas/monta-entrada-pseudo.py": {
 "pasta": [
 1809,
 1798321590447
 ],
 "repo": "678cdc4c47d84b222ca473a1de344b9f8dcf42d0"
+},
+"jogo/animacoes/ferramentas/monta-entrada-zebob.py": {
+"pasta": [
+1798,
+1798672036513
+],
+"repo": "fe6f89b706a08248f86319ae9d8da8aa6855c397"
 },
 "jogo/animacoes/ferramentas/monta-entrada.py": {
 "pasta": [
@@ -96,6 +117,13 @@
 1798318188755
 ],
 "repo": "48e438419942bd82a5b2e5770d9aa2e6ab3904f0"
+},
+"jogo/animacoes/ferramentas/palco-entrada-zebob.js": {
+"pasta": [
+2566,
+1798672036560
+],
+"repo": "77241fd228f9f1e8c4a076fc560f0151f8ec2445"
 },
 "jogo/animacoes/ferramentas/palco-entrada.js": {
 "pasta": [
@@ -120,10 +148,10 @@
 },
 "jogo/arvore.js": {
 "pasta": [
-724909,
-1798257655702
+1363766,
+1798681279272
 ],
-"repo": "a7c5919844f4f8d3bd52d307376f089562a87827"
+"repo": "7644811ddbfde2e74f5e22f4c8a5f5a9d13d2809"
 },
 "jogo/avisos.js": {
 "pasta": [
@@ -190,10 +218,10 @@
 },
 "jogo/donny.js": {
 "pasta": [
-42423,
-1798317319902
+42471,
+1798681279206
 ],
-"repo": "3b8bf910e13327d8106a7d0e2eb89863e1608e85"
+"repo": "9e8371ea4ab3c503b390de61f5bb2cd17ef87857"
 },
 "jogo/draw.js": {
 "pasta": [
@@ -218,10 +246,10 @@
 },
 "jogo/figura.js": {
 "pasta": [
-102257,
-1798320521455
+102062,
+1798682452654
 ],
-"repo": "5d79f0d3317a53f12fcdbf70106248f22cda5c75"
+"repo": "255d7a102b209d7cfcf0b4a534224f3157a22b7a"
 },
 "jogo/fontes/arvore-esculpe.py": {
 "pasta": [
@@ -229,6 +257,13 @@
 1798164240162
 ],
 "repo": "69a1775d27497bf9d19b5a439cabb3c9b20106fc"
+},
+"jogo/fontes/arvore2-esculpe.py": {
+"pasta": [
+15407,
+1798681279365
+],
+"repo": "84c2bf5e37324c086090a68f63e61fc67c1e7339"
 },
 "jogo/fontes/lobisomem-esculpe.py": {
 "pasta": [
@@ -244,6 +279,13 @@
 ],
 "repo": "2beb67100e855f1da95444ec0b684c1e6f0a1adf"
 },
+"jogo/fontes/lobisomem3-esculpe.py": {
+"pasta": [
+11002,
+1798682453364
+],
+"repo": "c9a3b98e3d3f80e8b006253dbc6f1e66cbf4cddd"
+},
 "jogo/fontes/lobo-esculpe.py": {
 "pasta": [
 13034,
@@ -258,12 +300,26 @@
 ],
 "repo": "d49f63bb3a7658f6930ab09ab17c7b0befafe130"
 },
+"jogo/fontes/lobo3-esculpe.py": {
+"pasta": [
+13798,
+1798682499169
+],
+"repo": "1d542eedcb68c1db9625e6ebf62d1cd4a8882620"
+},
+"jogo/fontes/lobos-comum.py": {
+"pasta": [
+3237,
+1798682453390
+],
+"repo": "304127d3a414009324080d1ea6a08bd25475dbb0"
+},
 "jogo/fontes/muda-lobisomem.py": {
 "pasta": [
-5285,
-1798322083592
+5131,
+1798682453378
 ],
-"repo": "b39e2516b2236bc522eb42e72024eae6e38450b8"
+"repo": "934745f96d3dd78bc3a480de500b07ec6d675db8"
 },
 "jogo/fontes/obras-esculpe.py": {
 "pasta": [
@@ -300,6 +356,20 @@
 ],
 "repo": "fee4c7c9d6c00adafad508dcbec96c334c80e530"
 },
+"jogo/fontes/yipsilon2-esculpe.py": {
+"pasta": [
+18211,
+1798682453194
+],
+"repo": "cf0ce7d2e248fdd4704c4f81d795a121caef650f"
+},
+"jogo/fontes/zebob2-esculpe.py": {
+"pasta": [
+26819,
+1798682453195
+],
+"repo": "02b0cefabbc3f8f47219ae693aedab1afc0f126f"
+},
 "jogo/golpes.js": {
 "pasta": [
 8198,
@@ -309,10 +379,10 @@
 },
 "jogo/gosma.js": {
 "pasta": [
-9206,
-1798256616980
+9211,
+1798679416846
 ],
-"repo": "51300e7db6a404677469b2b5f8ea33e20cb41274"
+"repo": "755358756af68e0a5183616538d5f8c676824f4a"
 },
 "jogo/imagens/arvore/referencia-jorge.png": {
 "pasta": [
@@ -407,10 +477,10 @@
 },
 "jogo/index.html": {
 "pasta": [
-21526,
-1798514382880
+21593,
+1798679417035
 ],
-"repo": "6b48157f6f6e4f37a163b0f7b0c902e9f811bd58"
+"repo": "7817a8da119588cbf429087e87f46fd9016c68bd"
 },
 "jogo/itens.js": {
 "pasta": [
@@ -421,17 +491,17 @@
 },
 "jogo/lobis.js": {
 "pasta": [
-1160260,
-1798321591055
+1412524,
+1798682453014
 ],
-"repo": "7414dc90025ce60784992748310516a1ccaf0092"
+"repo": "8aed86e84b6c6a621cf0d4430b49577cc6789b23"
 },
 "jogo/lobo.js": {
 "pasta": [
-1252614,
-1798326410196
+1539710,
+1798682499194
 ],
-"repo": "c44270f5fd755fcc95fb9121b92af3fee86bed09"
+"repo": "d077b041ddd451f0bea5ad2e71c6c7489424ed5c"
 },
 "jogo/main.js": {
 "pasta": [
@@ -484,31 +554,31 @@
 },
 "jogo/muda.js": {
 "pasta": [
-439750,
-1798326410081
+587346,
+1798682499184
 ],
-"repo": "42fa59b5c6a0f0e263b80eb42ec3aae4331fb831"
+"repo": "41f71d5cf6913442f9a868933765fa6026115ed5"
 },
 "jogo/obras.js": {
 "pasta": [
-575602,
-1798257656562
+1085447,
+1798682452940
 ],
-"repo": "8c1027945c364d3830b0ec204b7a40130fe78e83"
+"repo": "206160cc934f8473f64f3179c6d53c113f109a16"
 },
 "jogo/palco.js": {
 "pasta": [
-11606,
-1798512887094
+9055,
+1798679416848
 ],
-"repo": "6c6882fa65b11193a02f65082ff56f16acf6025d"
+"repo": "6dc43cdfae11bc3020813fe81a54e36cb1e41f5e"
 },
 "jogo/pseudo.js": {
 "pasta": [
-33967,
-1798326410138
+33993,
+1798682452717
 ],
-"repo": "5a6354c69e77db5efbb401eec85751f97fb5b875"
+"repo": "630469f0a59c066112ff50a93b9264fa267c27c6"
 },
 "jogo/safe.js": {
 "pasta": [
@@ -526,10 +596,10 @@
 },
 "jogo/sombra.js": {
 "pasta": [
-428747,
-1798257656604
+1104554,
+1798682453203
 ],
-"repo": "661b645835a969c8199ba9340a77ef9611f947b8"
+"repo": "b149a2a50200b18605ebd5dbe256759bd48d8c31"
 },
 "jogo/three.min.js": {
 "pasta": [
@@ -544,6 +614,20 @@
 1798257656753
 ],
 "repo": "576341dc581e606005a22feb933d02eb7455afe4"
+},
+"jogo/yipsilon.js": {
+"pasta": [
+10516,
+1798679417009
+],
+"repo": "8b8232bca60a07ad53cd5ee40aada6cccfe33568"
+},
+"jogo/zebob.js": {
+"pasta": [
+40944,
+1798682452701
+],
+"repo": "44168b286aac303c9f566670e79adce1dd5860c8"
 },
 "jogo/zona-mercado.json": {
 "pasta": [
@@ -561,10 +645,10 @@
 },
 "mapas/alivia.py": {
 "pasta": [
-4191,
-1798257657037
+4280,
+1798677260879
 ],
-"repo": "6b50bef74e26431df0f9504b3829f84167e3580a"
+"repo": "642d03d63548e56241851f6f7a5f03d96161c448"
 },
 "mapas/editor/empacota.py": {
 "pasta": [
@@ -5647,5 +5731,19 @@
 1798244959635
 ],
 "repo": "f91c6487abe1a40a37c58011f63943aec268b28d"
+},
+"mapas/testes/yipsilon-lob.js": {
+"pasta": [
+1586,
+1798679453137
+],
+"repo": "f628ce68c6d1e7bd7e00050ba993d399ad408c8b"
+},
+"mapas/testes/yipsilon-med.js": {
+"pasta": [
+2158,
+1798679453137
+],
+"repo": "1ea16da01d4c320222ee28077b403cf49ec6cde6"
 }
 }
