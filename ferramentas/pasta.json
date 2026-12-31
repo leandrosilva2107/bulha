@@ -246,10 +246,10 @@
 },
 "jogo/figura.js": {
 "pasta": [
-102257,
-1798320521455
+98755,
+1798677287444
 ],
-"repo": "5d79f0d3317a53f12fcdbf70106248f22cda5c75"
+"repo": "c7da1551b90c5711df32fb945d5d627b2ff24886"
 },
 "jogo/fontes/arvore-esculpe.py": {
 "pasta": [
@@ -327,6 +327,13 @@
 1798256616839
 ],
 "repo": "fee4c7c9d6c00adafad508dcbec96c334c80e530"
+},
+"jogo/fontes/zebob2-esculpe.py": {
+"pasta": [
+24387,
+1798677260978
+],
+"repo": "dbfeedbde715d9fbb8cdc0536fa6dea4f0b0602b"
 },
 "jogo/golpes.js": {
 "pasta": [
@@ -519,10 +526,10 @@
 },
 "jogo/obras.js": {
 "pasta": [
-575602,
-1798257656562
+1115846,
+1798677287617
 ],
-"repo": "8c1027945c364d3830b0ec204b7a40130fe78e83"
+"repo": "3ac8450e7497bb9113f42fb4fa327243650caa26"
 },
 "jogo/palco.js": {
 "pasta": [
@@ -575,10 +582,10 @@
 },
 "jogo/zebob.js": {
 "pasta": [
-40796,
-1798672036474
+40917,
+1798677637826
 ],
-"repo": "f261d4fa1b1b38e57492eccc8bf60892394d7dbb"
+"repo": "c3976849a4aa5f5492668d620c494965fd7486e9"
 },
 "jogo/zona-mercado.json": {
 "pasta": [
@@ -596,10 +603,10 @@
 },
 "mapas/alivia.py": {
 "pasta": [
-4191,
-1798257657037
+4280,
+1798677260879
 ],
-"repo": "6b50bef74e26431df0f9504b3829f84167e3580a"
+"repo": "642d03d63548e56241851f6f7a5f03d96161c448"
 },
 "mapas/editor/empacota.py": {
 "pasta": [

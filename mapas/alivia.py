@@ -31,6 +31,6 @@ def mapa(f):
 def boneco(f):
     s=open(f).read(); i=s.index('{'); j=s.rindex('}')+1; E=json.loads(s[i:j]); g=lambda k,t:np.frombuffer(base64.b64decode(E[k]),t); P=g('p','<i2').reshape(-1,3)/200.; N=g('n','i1').reshape(-1,4); C=g('c','u1').reshape(-1,4); W=g('w','u1').reshape(-1,4); Jn=g('j','u1').reshape(-1,4); I=g('i','<u2')
     no=len(E['ossos']); B=np.zeros((len(P),no)); [np.add.at(B,(np.arange(len(P)),Jn[:,k]),W[:,k]/255.) for k in range(4)]; O=np.array([o[2:5] for o in E['ossos']]); cen=B@O # muda com os ossos: quem dobra não se junta com quem não dobra
-    A=np.c_[N[:,:3]/127.,C[:,:3]/255.,cen/50.]; L=simples(I,P,A,[.35]*3+[1.8]*3+[1.2]*3,.95,.25); S=sombra(I,P,2.2); E['g']=b64(L.astype('<u2')); E['s']=b64(S.astype('<u2')); open(f,'w').write(s[:i]+json.dumps(E)+s[j:]); print(f.split('/')[-1],len(I)//3,'->',len(L)//3,'sombra',len(S)//3)
+    A=np.c_[N[:,:3]/127.,C[:,:3]/255.,cen/50.]; fx=E.get('fixo',0); I0=I[:len(I)-fx]; L=np.concatenate([simples(I0,P,A,[.35]*3+[1.8]*3+[1.2]*3,.95,.25),I[len(I)-fx:].astype(np.uint32)]); S=sombra(I,P,2.2); E['g']=b64(L.astype('<u2')); E['s']=b64(S.astype('<u2')); open(f,'w').write(s[:i]+json.dumps(E)+s[j:]); print(f.split('/')[-1],len(I)//3,'->',len(L)//3,'sombra',len(S)//3)
 mapa(D+'zona-mercado.json')
 for k in ('obras','lobo','lobis','arvore','sombra'): boneco(D+k+'.js')

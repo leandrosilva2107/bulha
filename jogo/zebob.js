@@ -1,21 +1,21 @@
-// ENTRADA DO ZÉ BOB no ecrã inicial: há um muro já de pé em cima do mapa dele. Ele salta por trás, dá a martelada, o chão abre-se até ao muro e o muro rebenta; sai do pó, tira outro mapa do bolso, roda-o nos dedos como no jogo e pousa o martelo no ombro.
+// ENTRADA DO ZÉ BOB no ecrã inicial: há um muro já de pé em cima do mapa dele. Ele ganha balanço atrás, salta por cima do muro à vista de todos e dá a martelada; o chão abre-se, o muro estala e rebenta. Sai do pó, tira outro mapa do bolso, roda-o nos dedos como no jogo e pousa o martelo no ombro.
 // Só o ecrã inicial. Uso: a cada imagem, depois de animaBoneco, chamar ZeBob.entra(b, T, dt, ataca), com T = segundos desde que ele apareceu. Medidas do corpo nas unidades do corpo (cerca de 100 de altura); muro, chão e pó nas do palco.
 const ZeBob = (() => {
   /* ---------- os tempos todos, em segundos ---------- */
   const TP = {
-    agacha: .5,           // ganha balanço atrás do muro (só se adivinha)
-    salta: .8,            // sai do chão
-    bate: 1.3,            // o martelo bate
-    muro: 1.46,           // a racha chega ao muro
-    rebenta: 1.7,         // o muro rebenta
-    olha: 2.2,            // levanta a cara, ainda agachado, a sair do pó
-    puxa: 2.6,            // arranca o martelo do chão
-    anda: 3.06,           // três passos para a frente
-    bolso: 4.15,          // a mão chega ao bolso
-    roda: [4.48, 5.4],    // roda o mapa nos dedos
-    balanca: 5.7,         // o martelo desce, a ganhar balanço
-    ombro: 6.28,          // pousa no ombro
-    fim: 7.5,
+    agacha: .2,           // ganha balanço atrás do muro, com a cabeça à vista
+    salta: .46,           // sai do chão
+    bate: 1.12,           // o martelo bate
+    muro: 1.24,           // a racha chega ao muro
+    rebenta: 1.46,        // o muro rebenta
+    olha: 1.86,           // levanta a cara, ainda agachado, a sair do pó
+    puxa: 2.16,           // arranca o martelo do chão
+    anda: 2.46,           // três passos rápidos para a frente
+    bolso: 3.3,          // a mão chega ao bolso
+    roda: [3.54, 4.42],   // roda o mapa nos dedos
+    balanca: 4.6,        // o martelo desce, a ganhar balanço
+    ombro: 5.14,          // pousa no ombro
+    fim: 6.3,
   };
   const V = THREE.Vector3, lim = k => Math.max(0, Math.min(1, k)), S = k => { k = lim(k); return k * k * (3 - 2 * k); }, S2 = (a, b, t) => S((t - a) / (b - a)), sai = k => 1 - (1 - lim(k)) ** 3, mis = (a, b, k) => a + (b - a) * k, sino = (t, a, b, c, d) => S2(a, b, t) * (1 - S2(c, d, t));
   const acaso = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -27,16 +27,16 @@ const ZeBob = (() => {
      Cada pose só diz o que muda. Entre poses o movimento não pára: só abranda onde muda de sentido */
   const H = TP.bate, J = TP.salta, X = TP.puxa, A = TP.anda, B = TP.bolso, G0 = TP.roda[0], G1 = TP.roda[1], L0 = TP.balanca, O1 = TP.ombro;
   const REST = { mD: [-37, 8, 12], fD: [-.7, -.1, .7], uD: [-.38, .92, .1], kD: [-.7, -.6, -.6], mE: [36, 5, 11], fE: [.6, -.35, .75], uE: [.22, 1, .3], kE: [.7, -.6, -.6] };
-  const OMBRO = { mD: [-26, 0, 21], fD: [.12, .72, .66], uD: [-.24, .64, -.73], kD: [-.9, -.8, -.1], de: 20 };
+  const OMBRO = { mD: [-33, 0, 20], fD: [.02, .78, .62], uD: [-.34, .58, -.74], kD: [-.9, -.8, -.1], de: 20 };
   const MAPA = { mE: [37, 3, 13], fE: [.45, -.35, .85], uE: [.30, .95, .35], kE: [.9, -.5, -.6] };
-  const PARADO = { a: [2, 26.8, 45.5], ar: [-.03, .06, .045], p: [-.02, -.04, -.05], c: [-.04, -.05, .11], ...OMBRO, ...MAPA, pD: [-21, 9, 47, 0, -.14], pE: [19, 9, 43, 0, .12], ra: .1, ri: .6, ol: 0, s: 1 };
+  const PARADO = { a: [2.4, 26.8, 45.5], ar: [-.03, .12, .055], p: [-.03, .06, -.07], c: [-.07, .02, .1], ...OMBRO, ...MAPA, pD: [-21, 9, 47, 0, -.14], pE: [19, 9, 43, 0, .12], ra: 0, ri: .85, ol: 0, s: 1 };
   const POSES = [
     [0, { a: [0, 26, 0], ar: [.05, 0, 0], p: [.05, 0, 0], c: [0, 0, 0], ...REST, gD: [-15, 31, 38], gf: [0, -1, -.12], gu: [0, -.12, 1], gk: [-1, .3, -.3], s: 1, de: 0, pD: [-20, 9, -2, 0, -.05], pE: [20, 9, -2, 0, .05], ra: 0, ri: 0, ol: 0 }],
     [TP.agacha, { a: [0, 26, 0] }],
     [J - .06, { a: [-2, 18.5, -5], ar: [.42, .1, 0], p: [.34, -.1, 0], c: [.2, 0, 0], mD: [-38, 1, 2], fD: [-.6, -.1, .8], uD: [-.5, .85, .1], mE: [34, -1, -3], uE: [.3, .9, .5], ra: 1 }],
     [J + .06, { a: [-1, 31, 3], ar: [-.02, -.06, .04], p: [-.24, -.22, 0], c: [-.05, 0, 0], mD: [-42, 18, -10], fD: [-.35, .45, .85], uD: [-.62, .62, -.45], mE: [35, 19, 17], uE: [.3, .95, -.1], pD: [-20, 13, -16, .85, -.05], pE: [20, 9, -9, .75, .05] }],
-    [J + .24, { a: [0, 33, -1], ar: [.12, -.08, .05], p: [-.12, -.26, 0], c: [.12, 0, .03], mD: [-41, 34, -9], fD: [-.25, .75, .6], uD: [-.6, .5, -.65], mE: [39, 23, 9], pD: [-21, 19, -21, 1.1, -.05], pE: [21, 25, 8, .25, .05] }],
-    [H - .13, { a: [1, 31, -4], ar: [.52, 0, 0], p: [.16, -.02, 0], c: [.3, 0, 0], mD: [-35, 40, 6], fD: [-.15, .1, 1], uD: [-.42, .85, .1], mE: [38, 17, -2], pD: [-23, 17, -18, .7, -.05], pE: [23, 20, 15, -.2, .05] }],
+    [J + .27, { a: [0, 33, -1], ar: [-.1, -.1, .06], p: [-.26, -.3, 0], c: [.05, 0, .03], mD: [-37, 41, 2], fD: [-.2, .95, .3], uD: [-.62, .66, -.42], mE: [41, 22, 13], pD: [-21, 19, -21, 1.1, -.05], pE: [21, 25, 8, .25, .05] }],
+    [H - .15, { a: [1, 32, -3], ar: [.22, 0, 0], p: [-.08, -.1, 0], c: [.22, 0, 0], mD: [-35, 40, 6], fD: [-.15, .1, 1], uD: [-.42, .85, .1], mE: [38, 17, -2], pD: [-23, 17, -18, .7, -.05], pE: [23, 20, 15, -.2, .05] }],
     [H - .05, { a: [1.5, 26, -6], ar: [.82, .04, 0], p: [.38, .1, 0], c: [.36, 0, 0], mD: [-26, 30, 24], fD: [-.1, -.75, .6], uD: [-.2, .5, .85], s: 1 }],
     [H, { a: [1.5, 20, -7], ar: [.96, .06, 0], p: [.5, .14, 0], c: [.42, 0, 0], mD: [-20, 12, 28], fD: [-.05, -1, .1], uD: [0, 0, 1], s: 0, mE: [38, 12, -12], fE: [.7, -.1, .5], uE: [.5, .8, .5], pD: [-24, 9, -12, .34, -.05], pE: [24, 9, 11, 0, .05] }],
     [H + .07, { a: [1.5, 17.2, -7], ar: [1.0, .06, 0], p: [.56, .14, 0], c: [.5, 0, 0], gD: [-15, 35, 37], gu: [0, .08, 1] }],
@@ -45,15 +45,15 @@ const ZeBob = (() => {
     [TP.olha, { a: [.5, 19, -7.5], ar: [.86, .04, 0], p: [.42, .1, 0], c: [-.02, .05, .04], mE: [37, 7, -4], ra: .8 }],
     [X - .06, { a: [2, 17.6, -5.5], ar: [.94, .04, 0], p: [.44, .06, 0], c: [.16, -.12, .02], gD: [-15, 30.5, 38], ra: 1 }],
     [X + .1, { a: [1.5, 21.5, -5], ar: [.72, -.04, 0], p: [.24, -.08, 0], c: [.18, -.16, 0], gD: [-20, 38, 36], gf: [-.1, -.95, .1], gu: [-.08, .22, 1], mD: [-24, 10, 25], fD: [-.2, -.85, .5], uD: [-.1, .4, .95], s: 0, pD: [-23, 9.5, -12, .3, -.05] }],
-    [X + .3, { a: [2, 26, -1], ar: [.24, -.1, -.03], p: [.02, -.14, 0], c: [.05, -.12, 0], gD: [-33, 55, 26], gf: [-.45, -.35, .8], gu: [-.35, .85, .5], mD: [-35, 13, 16], fD: [-.6, -.2, .75], uD: [-.38, .9, .4], s: 1, mE: [36, 5, 6], ra: .4 }],
+    [X + .25, { a: [2, 26, -1], ar: [.24, -.1, -.03], p: [.02, -.14, 0], c: [.05, -.12, 0], gD: [-33, 55, 26], gf: [-.45, -.35, .8], gu: [-.35, .85, .5], mD: [-35, 13, 16], fD: [-.6, -.2, .75], uD: [-.38, .9, .4], s: 1, mE: [36, 5, 6], ra: .4 }],
     // três passos: o peso vai para o pé que está no chão antes de o outro se levantar
     [A, { a: [5, 26, 4], ar: [.12, -.08, .06], p: [.05, .02, -.03], c: [0, 0, 0], mD: [-37, 10, 11], uD: [-.4, .92, -.02], pD: [-22, 11, -11, .5, -.05], pE: [22, 9, 11, 0, .05], mE: [35, 5, 9], ra: .2 }],
-    [A + .17, { a: [5.5, 28, 14], ar: [.10, .02, .07], pD: [-21, 18, 8, .5, -.03], mE: [36, 5, 5], mD: [-37, 7, 14] }],
-    [A + .33, { a: [1, 25.3, 23], ar: [.1, .14, 0], p: [.05, -.12, 0], c: [.04, 0, 0], pD: [-20, 9, 31, -.12, -.05], pE: [21, 11, 12, .5, .05], mD: [-36, 6, 15], uD: [-.36, .92, .14] }],
-    [A + .5, { a: [-4.5, 27.8, 32], ar: [.09, 0, -.065], p: [.03, 0, .04], pD: [-20, 9, 31, 0, -.08], pE: [20, 18, 28, .45, .08], mD: [-37, 8, 12], uD: [-.4, .92, .02], mE: [36, 3, 13] }],
-    [A + .66, { a: [-1, 25.6, 40], ar: [.08, -.1, 0], p: [.04, .12, 0], c: [.05, .1, 0], pE: [19, 9, 45, -.1, .1], pD: [-20, 11.5, 31, .45, -.1], mD: [-37, 7, 12] }],
-    [A + .83, { a: [3, 27, 43.5], ar: [.05, .04, .05], p: [.04, .1, -.03], c: [.14, .28, -.03], pD: [-21, 14, 41, .25, -.12], pE: [19, 9, 43, 0, .12], mE: [35, 0, 10], fE: [.2, -.75, .5], uE: [.35, .6, .6], ra: .05 }],
-    [A + .99, { a: [2.5, 26, 45], pD: [-21, 9, 47, 0, -.14], ar: [.05, .08, .06], p: [.1, .14, -.05], c: [.22, .4, -.05] }],
+    [A + .14, { a: [5.5, 28, 14], ar: [.10, .02, .07], pD: [-21, 18, 8, .5, -.03], mE: [36, 5, 5], mD: [-37, 7, 14] }],
+    [A + .27, { a: [1, 25.3, 23], ar: [.1, .14, 0], p: [.05, -.12, 0], c: [.04, 0, 0], pD: [-20, 9, 31, -.12, -.05], pE: [21, 11, 12, .5, .05], mD: [-36, 6, 15], uD: [-.36, .92, .14] }],
+    [A + .4, { a: [-4.5, 27.8, 32], ar: [.09, 0, -.065], p: [.03, 0, .04], pD: [-20, 9, 31, 0, -.08], pE: [20, 18, 28, .45, .08], mD: [-37, 8, 12], uD: [-.4, .92, .02], mE: [36, 3, 13] }],
+    [A + .53, { a: [-1, 25.6, 40], ar: [.08, -.1, 0], p: [.04, .12, 0], c: [.05, .1, 0], pE: [19, 9, 45, -.1, .1], pD: [-20, 11.5, 31, .45, -.1], mD: [-37, 7, 12] }],
+    [A + .67, { a: [3, 27, 43.5], ar: [.05, .04, .05], p: [.04, .1, -.03], c: [.14, .28, -.03], pD: [-21, 14, 41, .25, -.12], pE: [19, 9, 43, 0, .12], mE: [35, 0, 10], fE: [.2, -.75, .5], uE: [.35, .6, .6], ra: .05 }],
+    [A + .8, { a: [2.5, 26, 45], pD: [-21, 9, 47, 0, -.14], ar: [.05, .08, .06], p: [.1, .14, -.05], c: [.22, .4, -.05] }],
     // bolso: ombro desce, olha para lá, apalpa e puxa
     [B, { a: [3.2, 25.4, 45], ar: [.05, .1, .07], p: [.12, .18, -.12], c: [.34, .6, -.1], mE: [32.5, -8, 8], fE: [-.15, -1, .15], uE: [.45, .2, .9], mD: [-37, 9, 11], uD: [-.42, .92, .05] }],
     [B + .14, { a: [3.3, 25.2, 45], mE: [32, -9.5, 7], c: [.35, .62, -.11] }],
@@ -65,10 +65,10 @@ const ZeBob = (() => {
     [L0 - .06, { a: [-1, 25.6, 45], ar: [.06, -.06, -.03], p: [.06, -.1, .02], c: [.14, -.22, .02], mE: [38, 6, 14], fE: [.5, -.2, .85], mD: [-38, 7, 13], uD: [-.5, .84, .22], fD: [-.6, -.1, .8], de: 2 }],
     [L0 + .12, { a: [-3, 22.6, 45], ar: [.14, -.12, -.06], p: [.12, -.16, .03], c: [.2, -.34, .02], mD: [-39, 1, 17], uD: [-.66, .52, .55], fD: [-.5, .0, .85], de: 7, ra: .5, ri: .2 }],
     [L0 + .32, { a: [-1, 28.4, 45], ar: [-.02, -.04, 0], p: [-.08, -.08, 0], c: [.0, -.26, .04], mD: [-40, 17, 20], uD: [-.5, .86, .12], fD: [-.35, .35, .85], kD: [-.95, -.7, -.3], de: 13 }],
-    [O1 - .08, { a: [1, 28, 45.3], ar: [-.04, .02, .03], p: [-.08, -.03, -.02], c: [-.04, -.14, .06], mD: [-32, 11, 22], uD: [-.36, .84, -.4], fD: [.0, .6, .8], de: 19, mE: [38, 5, 13] }],
+    [O1 - .08, { a: [1, 28, 45.3], ar: [-.04, .02, .03], p: [-.08, -.03, -.02], c: [-.04, -.14, .06], mD: [-32, 11, 22], uD: [-.42, .84, -.34], fD: [.0, .6, .8], de: 19, mE: [38, 5, 13] }],
     [O1, { a: [1.6, 26.4, 45.5], ar: [-.01, .05, .04], p: [.02, -.03, -.05], c: [.04, -.1, .05], ...OMBRO, kD: OMBRO.kD, ri: .5 }],
-    [O1 + .1, { a: [2, 24.4, 45.5], ar: [.05, .05, .05], p: [.07, -.03, -.08], c: [.1, -.07, .03], mD: [-26, -2, 21], ...{ ra: 0, ol: .5 } }],
-    [O1 + .34, { a: [2, 27.4, 45.5], ar: [-.03, .06, .05], p: [-.04, -.04, -.05], c: [-.08, -.05, .06], mD: [-26, 1, 21], ...MAPA, ol: 0, ri: .9, ra: .1 }],
+    [O1 + .1, { a: [2, 24.4, 45.5], ar: [.05, .05, .05], p: [.07, -.03, -.08], c: [.1, -.07, .03], mD: [-33, -2, 20], ...{ ra: 0, ol: .5 } }],
+    [O1 + .34, { a: [2, 27.4, 45.5], ar: [-.03, .06, .05], p: [-.04, -.04, -.05], c: [-.08, -.05, .06], mD: [-33, 1, 20], ...MAPA, ol: 0, ri: .9, ra: .1 }],
     [O1 + .62, { ...PARADO, a: [2, 26.6, 45.5], c: [-.06, -.05, .05], ri: .8 }],
     [TP.fim, { ...PARADO }],
   ];
@@ -87,7 +87,7 @@ const ZeBob = (() => {
   const cP = curvas(POSES), FIM = TP.fim;
   // de onde salta: do chão da loja, atrás da base, para cima dela
   const RAIZ = [-53, -84, -29]; // z onde aterra, z de onde sai, altura de onde sai
-  const raiz = T => { const u = lim((T - J) / (H - J)); return [mis(RAIZ[2], 0, u) + 4 * 41 * u * (1 - u), mis(RAIZ[1], RAIZ[0], u)]; };
+  const raiz = T => { const u = lim((T - J) / (H - J)); return [mis(RAIZ[2], 0, u) + 4 * 74 * u * (1 - u), mis(RAIZ[1], RAIZ[0], u)]; };
 
   /* ---------- pôr a pose no esqueleto ---------- */
   const eu = new THREE.Euler(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v1 = new V(), v2 = new V(), QS = new THREE.Quaternion();
@@ -105,13 +105,13 @@ const ZeBob = (() => {
     const m = b.molaZ ||= { y: 0, v: 0, ant: null, x: 0, vx: 0, ax: 0 }, y = a.position.y, x = P.p2 + P.ar2 + P.c1 * .3, d = Math.min(dt, .05); if (m.ant === null || dt > .2) { m.y = m.v = m.x = m.vx = 0; } else { const n = Math.max(1, Math.ceil(d / .009)), h = d / n; m.v += (m.ant - y) * 9; m.vx += (m.ax - x) * 14; for (let i = 0; i < n; i++) { m.v += (-m.y * 420 - m.v * 13) * h; m.y += m.v * h; m.vx += (-m.x * 210 - m.vx * 9) * h; m.x += m.vx * h; } } m.ant = y; m.ax = x;
     const o = Math.max(-1.2, Math.min(5.5, m.y * 1.4)), bx = Math.max(-.3, Math.min(.3, m.x)); O.capacete.position.y = O.capacete.p0.y + 1 + Math.max(0, o); O.capacete.rotation.set(-.1 - o * .018, 0, bx * .22); O.bolsaD.rotation.set(-o * .09, 0, bx * .7 - o * .05); O.bolsaE.rotation.set(-o * .09, 0, bx * .7 + o * .05);
     O.planta.scale.setScalar(Math.max(.01, mapa)); O.planta.rotation.set(0, 0, -gira - o * .02);
-    for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(Math.max(.01, lim(P.ol))); O['sob' + l].position.y = O['sob' + l].p0.y - P.ra * 1.6 + P.ri * 2.2; O['sob' + l].rotation.z = L * (P.ra * .1 - P.ri * .2); } O.boca.scale.set(1 + P.ra * .2 + P.ri * .16, 1 + P.ra * .35 + P.ri * .2, 1);
+    for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1; O['palp' + l].scale.setScalar(P.ol > .45 ? 1 : .01); O['sob' + l].position.y = O['sob' + l].p0.y - P.ra * 1.6 + P.ri * 3; O['sob' + l].rotation.z = L * (P.ra * .1 - P.ri * .34); } O.boca.scale.set(1 + P.ra * .2 + P.ri * .16, 1 + P.ra * .35 + P.ri * .2, 1);
   }
   // o mapa sai do bolso já agarrado e dá duas voltas nos dedos: arranca com o pulso, corre solto, e é apanhado
   const cG = curvas([[G0, { g: 0 }], [G0 + .14, { g: .5 }], [G1 - .3, { g: 9.6 }], [G1 - .04, { g: 12.72 }], [G1 + .1, { g: 12.5 }], [G1 + .22, { g: 12.5664 }]]).g, mapaK = T => T < B ? .01 : S2(B + .1, B + .3, T);
 
   /* ---------- muro, tijolos e mapa ----------  medidas do palco: a base tem o topo a TOPO e raio RB */
-  const TOPO = 27, RB = 63, MURO = { z: 34, larg: 86, nx: 5, filas: 10, h: 10.1, d: 13 }, HIT = [-9, 15], VERM = ['#d9533c', '#c8452f', '#e0654a', '#bb3f2c'];
+  const TOPO = 27, RB = 63, MURO = { z: 34, larg: 86, nx: 5, filas: 7, h: 10.1, d: 13 }, HIT = [-9, 15], VERM = ['#d9533c', '#c8452f', '#e0654a', '#bb3f2c'];
   function tijolosDe() {
     const L = [], w = MURO.larg / MURO.nx; for (let l = 0; l < MURO.filas; l++) { const imp = l % 2; for (let c = 0; c < MURO.nx + imp; c++) { const meio = imp && (c === 0 || c === MURO.nx), i = L.length, x = imp ? c === 0 ? -MURO.larg / 2 + w / 4 : c === MURO.nx ? MURO.larg / 2 - w / 4 : -MURO.larg / 2 + c * w : -MURO.larg / 2 + (c + .5) * w; L.push({ x, y: TOPO + 1 + (l + .5) * MURO.h, w: meio ? w / 2 : w, l, cor: l === MURO.filas - 1 ? c % 2 ? '#ffd21f' : '#3a3350' : VERM[acaso(i * 3 + 7) * 4 | 0] }); } } return L;
   }
@@ -146,7 +146,7 @@ const ZeBob = (() => {
 
   /* ---------- a racha ---------- */
   // fitas escuras em ziguezague que abrem a partir do sítio da pancada: a principal corre até ao muro e à borda, as outras abrem em estrela
-  const VEL = 190; // rapidez a que a racha corre
+  const VEL = 430; // rapidez a que a racha corre
   function linhas() {
     const R = [], faz = (x, z, a, comp, larg, s0, sem, alvo) => { const P = [[x, z]], n = Math.ceil(comp / 5.5); let d = a; for (let i = 1; i <= n; i++) { const zig = (i % 2 ? 1 : -1) * (.35 + acaso(sem + i) * .5), q = d + zig; x += Math.sin(q) * comp / n; z += Math.cos(q) * comp / n; if (alvo) d = mis(d, alvo, .1); if (Math.hypot(x, z) > RB - 3.6) { const e = (RB - 3.6) / Math.hypot(x, z); P.push([x * e, z * e]); break; } P.push([x, z]); } R.push({ P, larg, s0 }); return P; };
     const T = faz(HIT[0], HIT[1], .12, 60, 6.6, 0, 3); faz(HIT[0], HIT[1], 3.0, 26, 2.2, 0, 21); faz(HIT[0], HIT[1], 1.45, 62, 4.0, 0, 33); faz(HIT[0], HIT[1], -1.5, 48, 3.8, 0, 47); faz(HIT[0], HIT[1], 2.25, 40, 1.9, 0, 59); faz(HIT[0], HIT[1], -2.4, 34, 1.8, 0, 71); faz(HIT[0], HIT[1], .8, 54, 3.4, 0, 83); faz(HIT[0], HIT[1], -.72, 52, 3.4, 0, 97);
@@ -164,7 +164,7 @@ const ZeBob = (() => {
   }
   // lajes que se levantam aos lados da racha, como no ataque dele
   function lajes() { const L = [], T = linhas(); T.forEach(({ P, larg, s0 }, n) => { let s = s0; for (let i = 1; i < P.length; i++) { const [x, z] = P[i], [a, b] = P[i - 1]; s += Math.hypot(x - a, z - b); if (n > 0 && i % 2 || n > 7 && i % 3) continue; for (const l of n ? [i % 4 < 2 ? 1 : -1] : [-1, 1]) { const j = L.length, dx = x - a, dz = z - b, c = Math.hypot(dx, dz) || 1, o = larg + 3.5 + acaso(j) * 3, X = x + dz / c * l * o, Z = z - dx / c * l * o; if (Math.hypot(X, Z) > RB - 9) continue; L.push({ x: X, z: Z, s, a: acaso(j + 9) * 6.3, ex: dz / c * l, ez: -dx / c * l, e: (n ? .27 : .38) + acaso(j + 5) * .15, alto: n ? .7 : 1 }); } } }); return L; }
-  function lajesChao() { const L = []; linhasChao().forEach(({ P, larg, s0 }, n) => { let s = s0; for (let i = 1; i < P.length; i++) { const [x, z] = P[i], [a, b] = P[i - 1], dx = x - a, dz = z - b, c = Math.hypot(dx, dz) || 1; s += c; if (i % 3 === (n & 1)) continue; for (const l of larg > 4 && i % 3 === 2 ? [-1, 1] : [i % 2 ? 1 : -1]) { const j = L.length + 60, o = larg + 7 + acaso(j) * 4; L.push({ x: x + dz / c * l * o, z: z - dx / c * l * o, s, a: acaso(j + 9) * 6.3, ex: dz / c * l, ez: -dx / c * l, e: (.62 + acaso(j + 5) * .34) * (1 - .45 * i / P.length), alto: 1.25 }); } } }); return L; }
+  function lajesChao() { const L = []; linhasChao().forEach(({ P, larg, s0 }, n) => { let s = s0; for (let i = 1; i < P.length; i++) { const [x, z] = P[i], [a, b] = P[i - 1], dx = x - a, dz = z - b, c = Math.hypot(dx, dz) || 1; s += c; if (i % 3 === (n & 1)) continue; for (const l of larg > 4 && i % 3 === 2 ? [-1, 1] : [i % 2 ? 1 : -1]) { const j = L.length + 60, o = larg + 7 + acaso(j) * 4; L.push({ x: x + dz / c * l * o, z: z - dx / c * l * o, s, a: acaso(j + 9) * 6.3, ex: dz / c * l, ez: -dx / c * l, e: (.4 + acaso(j + 5) * .24) * (1 - .45 * i / P.length), alto: 1.25 }); } } }); return L; }
 
   const NP = 190;
   function nuvens() { const g = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['cor', 4], ['tam', 1]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(NP * n), n)); const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { esc: { value: 1 } }, vertexShader: 'attribute vec4 cor; attribute float tam; uniform float esc; varying vec4 c; void main() { c = cor; vec4 q = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; gl_PointSize = tam * esc / -q.z; }', fragmentShader: 'varying vec4 c; void main() { float r = length(gl_PointCoord - .5) * 2., a = 1. - smoothstep(.1, 1., r); if (a < .01) discard; gl_FragColor = vec4(c.rgb, c.a * a); }' })); m.frustumCulled = false; m.renderOrder = 6; const tv = new THREE.Vector2(); m.onBeforeRender = (R, c, cam) => { const v = R.getDrawingBufferSize(tv); m.material.uniforms.esc.value = v.y * cam.projectionMatrix.elements[5] * .5 * 2; }; return m; }
@@ -186,7 +186,7 @@ const ZeBob = (() => {
     const o = D.o, ob = (l, i) => { o.updateMatrix(); for (const m of l) m.setMatrixAt(i, o.matrix); };
     // antes de rebentar, o muro estremece e faz barriga por onde a racha entrou
     const tm = T - TP.muro, inc = S(tm / (TP.rebenta - TP.muro + .06)), pulo = T > H && T < TP.muro + .1 ? Math.sin(lim((T - H) / .1) * Math.PI) * 1.6 : 0;
-    for (let i = 0; i < D.nT; i++) { const k = D.corpos[i]; o.position.copy(k.p); o.quaternion.copy(k.q); if (!k.solto) { const g = Math.exp(-(((k.x + 6) / 24) ** 2) - (((k.l - 3) / 4.5) ** 2)); o.position.z += inc * 9 * g; o.position.y += pulo * (.4 + k.l * .1) + inc * 3.5 * g * acaso(i); o.position.x += inc * Math.sign(k.x + 6) * 2.5 * g; o.rotation.set(inc * g * (acaso(i + 3) - .3) * .5, 0, inc * g * (acaso(i + 8) - .5) * .35); if (inc > 0) k.p.copy(o.position), k.q.copy(o.quaternion), k.bar = true; else k.bar = false; if (k.bar) { k.p.set(k.x, k.y, k.z); k.q.identity(); if (T + PASSO * 2 >= k.t) { k.p.copy(o.position); k.q.copy(o.quaternion); } } } o.scale.set(k.w / 26.9, MURO.h / 14.7, MURO.d / 27); ob(D.tij, i); }
+    for (let i = 0; i < D.nT; i++) { const k = D.corpos[i]; o.position.copy(k.p); o.quaternion.copy(k.q); if (!k.solto) { const g = Math.exp(-(((k.x + 6) / 24) ** 2) - (((k.l - 2) / 3.6) ** 2)); o.position.z += inc * 9 * g; o.position.y += pulo * (.4 + k.l * .1) + inc * 3.5 * g * acaso(i); o.position.x += inc * Math.sign(k.x + 6) * 2.5 * g; o.rotation.set(inc * g * (acaso(i + 3) - .3) * .5, 0, inc * g * (acaso(i + 8) - .5) * .35); if (inc > 0) k.p.copy(o.position), k.q.copy(o.quaternion), k.bar = true; else k.bar = false; if (k.bar) { k.p.set(k.x, k.y, k.z); k.q.identity(); if (T + PASSO * 2 >= k.t) { k.p.copy(o.position); k.q.copy(o.quaternion); } } } o.scale.set(k.w / 26.9, MURO.h / 14.7, MURO.d / 27); ob(D.tij, i); }
     for (const m of D.tij) { m.count = D.nT; m.instanceMatrix.needsUpdate = true; }
     // mapa: rasga-se a meio, cada metade enrola-se de repente para o seu rolo, e os rolos voam
     const rs = T - TP.muro - .04; D.papel.forEach((m, j) => { const l = j ? 1 : -1, R = D.rolos[j], enr = S(rs / .2), comp = (MP.m - l * MP.rasgo) * (1 - enr); m.visible = comp > 1; R.malha.position.copy(R.p); R.malha.quaternion.copy(R.q); R.malha.position.y += pulo * .5; R.malha.scale.setScalar(1 + enr * .22); if (!m.visible) return; const A = m.geometry.attributes.position, nx = 15; let x = R.p.x, y = R.p.y - MP.r + .5 + pulo * .3; const sob = sino(rs, 0, .06, .12, .3); for (let i = nx - 1; i >= 0; i--) { const v = (nx - 1 - i) / (nx - 1), q = sob * 1.5 * v ** 1.5; const K = l < 0 ? nx - 1 - i : i; void K; for (let f = 0; f < 2; f++) A.setXYZ(f * nx + i, x, y + (f ? 4.2 * Math.exp(-((x / 12) ** 4)) : 0), R.p.z + (f ? 1 : -1) * MP.d / 2); const d = comp / (nx - 1); x -= l * Math.cos(q) * d; y += Math.sin(q) * d; } A.needsUpdate = true; m.geometry.computeVertexNormals(); });
@@ -200,8 +200,8 @@ const ZeBob = (() => {
     // pó
     const A = D.pos.geometry.attributes; let p = 0; const poe = (x, y, z, s, r, g, a, op) => { if (op < .004 || p >= NP) return; A.position.setXYZ(p, x, y, z); A.cor.setXYZW(p, r, g, a, op); A.tam.setX(p++, s); };
     for (let i = 0; i < 26; i++) { const q = T - H - acaso(i * 3) * .03, dur = .7 + .5 * acaso(i * 5), k = q / dur; if (k <= 0 || k >= 1) continue; const a = i / 26 * 6.2832 + acaso(i), d = 8 + sai(k) * (40 + 26 * acaso(i * 7)); poe(HIT[0] + Math.sin(a) * d, TOPO + 3 + 10 * sai(k) * acaso(i * 11), HIT[1] + Math.cos(a) * d * .8, 14 + 26 * sai(k), .90, .91, .94, .42 * S(k * 9) * (1 - k) ** 1.5); }
-    for (let i = 0; i < 74; i++) { const q = T - TP.rebenta - acaso(i * 3) * .1, dur = .7 + .8 * acaso(i * 5), k = q / dur; if (k <= 0 || k >= 1) continue; const x0 = (acaso(i * 7) - .5) * MURO.larg, y0 = TOPO + 6 + acaso(i * 9) * 88, e = sai(k), cla = acaso(i * 13); poe(x0 * (1 + e * .9) + (acaso(i) - .5) * 26 * e, y0 + e * 16 - k * k * 14 * (1 - acaso(i * 2)), MURO.z + 4 + e * (16 + 62 * acaso(i * 11)), 20 + 40 * e, mis(.86, .95, cla), mis(.62, .85, cla), mis(.54, .77, cla), .3 * S(k * 10) * (1 - k) ** 1.7); }
-    for (let j = 0; j < 3; j++) { const at = TP.anda + [.33, .66, .99][j], x = [-16, 15, -16][j], z = [-17, -6, -4][j]; for (let i = 0; i < 6; i++) { const k = (T - at + .02) / (.4 + .2 * acaso(i + j * 7)); if (k <= 0 || k >= 1) continue; const a = i / 6 * 6.28 + j; poe(x + Math.sin(a) * (6 + 11 * sai(k)), TOPO + 2 + 3 * k, z + Math.cos(a) * (6 + 9 * sai(k)), 6 + 9 * sai(k), .92, .92, .95, .26 * S(k * 8) * (1 - k)); } }
+    for (let i = 0; i < 74; i++) { const q = T - TP.rebenta - acaso(i * 3) * .1, dur = .45 + .55 * acaso(i * 5), k = q / dur; if (k <= 0 || k >= 1) continue; const x0 = (acaso(i * 7) - .5) * MURO.larg, y0 = TOPO + 6 + acaso(i * 9) * 62, e = sai(k), cla = acaso(i * 13); poe(x0 * (1 + e * .9) + (acaso(i) - .5) * 26 * e, y0 + e * 16 - k * k * 14 * (1 - acaso(i * 2)), MURO.z + 4 + e * (16 + 62 * acaso(i * 11)), 20 + 40 * e, mis(.86, .95, cla), mis(.62, .85, cla), mis(.54, .77, cla), .24 * S(k * 10) * (1 - k) ** 2); }
+    for (let j = 0; j < 3; j++) { const at = TP.anda + [.27, .53, .8][j], x = [-16, 15, -16][j], z = [-17, -6, -4][j]; for (let i = 0; i < 6; i++) { const k = (T - at + .02) / (.4 + .2 * acaso(i + j * 7)); if (k <= 0 || k >= 1) continue; const a = i / 6 * 6.28 + j; poe(x + Math.sin(a) * (6 + 11 * sai(k)), TOPO + 2 + 3 * k, z + Math.cos(a) * (6 + 9 * sai(k)), 6 + 9 * sai(k), .92, .92, .95, .26 * S(k * 8) * (1 - k)); } }
     D.pos.geometry.setDrawRange(0, p); D.pos.visible = p > 0; if (p) for (const k in A) A[k].needsUpdate = true;
     if ((D.pronto ||= 0) < 2) { D.pronto++; o.position.set(0, -50, 0); o.scale.setScalar(.001); for (const l of [D.laj, D.lajC]) { ob(l, 0); for (const m of l) { m.count = 1; m.visible = true; m.instanceMatrix.needsUpdate = true; } } D.rc.visible = D.rch.visible = D.pos.visible = true; D.pos.geometry.setDrawRange(0, 1); } // prepara logo tudo na placa gráfica, para a pancada não engasgar
   }
@@ -215,8 +215,8 @@ const ZeBob = (() => {
     [5.6, { c: [-.03, -.32, .07], a: [-1.4, 26.6, 45.5] }],
     // ajeita o martelo: joelhos, um solavanco, e volta a assentar
     [6.3, { ...PARADO, a: [.5, 24.9, 45.5], ar: [.04, .03, .0], p: [.05, -.05, -.02], c: [.05, -.14, .04], ri: .4 }],
-    [6.52, { a: [1.2, 28, 45.5], ar: [-.04, .05, .03], p: [-.06, -.04, -.03], c: [-.06, -.12, .06], mD: [-28, 6, 22], uD: [-.3, .74, -.56] }],
-    [6.7, { ...PARADO, a: [2, 25.6, 45.5], p: [.03, -.04, -.06], c: [.03, -.08, .05], mD: [-26, -1, 21] }],
+    [6.52, { a: [1.2, 28, 45.5], ar: [-.04, .05, .03], p: [-.06, -.04, -.03], c: [-.06, -.12, .06], mD: [-34, 9, 22], uD: [-.4, .78, -.48] }],
+    [6.7, { ...PARADO, a: [2, 25.6, 45.5], p: [.03, -.04, -.06], c: [.03, -.08, .05], mD: [-33, -1, 20] }],
     [7.1, { ...PARADO, ri: .7 }],
     [8.9, { ...PARADO, c: [.06, .2, .02] }],
     [9.5, { mE: [40, 13, 16], fE: [.5, .1, .85], uE: [.2, 1, .15], c: [.12, .54, .04], p: [-.03, .0, -.02], ri: .8 }],
@@ -238,10 +238,10 @@ const ZeBob = (() => {
     // no instante da pancada o tempo prende um nada, para se sentir o peso
     const Tc = T < H + .012 ? T : T < H + .06 ? H + .012 : H + .012 + (T - H - .06) * 1 + .048 * S2(H + .06, H + .5, T), P = pose(cP, Tc), [y, z] = raiz(T);
     P.est = -.05 * sino(T, TP.agacha, J - .06, J - .03, J + .04) + .07 * sino(T, J - .02, J + .07, J + .12, J + .3) - .085 * sino(T, H - .02, H + .05, H + .1, H + .3) - .03 * sino(T, O1 - .02, O1 + .09, O1 + .12, O1 + .36);
-    const tr = Math.exp(-Math.max(0, T - H) * 11) * (T > H ? 1 : 0); P.p1 += Math.sin(T * 92) * .03 * tr; P.mE1 += Math.sin(T * 80) * 1.6 * tr; const cans = sino(T, H + .3, H + .6, X - .2, X); P.res = .022 * Math.sin((T - H) * 7) * cans + .018 * sino(T, O1 + .15, O1 + .45, O1 + .6, FIM); P.a1 += .5 * Math.sin((T - H) * 7) * cans; P.ol = Math.max(P.ol, sino(T, 3.82, 3.88, 3.91, 4.0), sino(T, 5.44, 5.5, 5.53, 5.62));
+    const tr = Math.exp(-Math.max(0, T - H) * 11) * (T > H ? 1 : 0); P.p1 += Math.sin(T * 92) * .03 * tr; P.mE1 += Math.sin(T * 80) * 1.6 * tr; const cans = sino(T, H + .3, H + .6, X - .2, X); P.res = .022 * Math.sin((T - H) * 7) * cans + .018 * sino(T, O1 + .15, O1 + .45, O1 + .6, FIM); P.a1 += .5 * Math.sin((T - H) * 7) * cans; P.ol = Math.max(P.ol, sino(T, 2.98, 3.03, 3.06, 3.14), sino(T, 4.46, 4.51, 4.54, 4.62));
     veste(b, P, T, dt, y, z, mapaK(T), le(cG, T));
   }
-  const CAM = curvas([[0, { q: 1.02, h: 105, x: 0 }], [J, { q: .97, h: 92, x: 0 }], [H, { q: 1.0, h: 86, x: 0 }], [TP.rebenta + .25, { q: 1.06, h: 74, x: 0 }], [TP.olha + .1, { q: .96, h: 42, x: 0 }], [TP.anda + .4, { q: .97, h: 14, x: 0 }], [B, { q: .9, h: 4, x: 4 }], [G1 - .2, { q: .87, h: 0, x: 5 }], [L0 + .2, { q: .92, h: 0, x: -2 }], [O1 + .1, { q: .95, h: 0, x: -2 }], [FIM - .1, { q: 1, h: 0, x: 0 }]]);
+  const CAM = curvas([[0, { q: 1, h: 48, x: 0 }], [J, { q: .96, h: 40, x: 0 }], [J + .34, { q: 1.02, h: 34, x: 0 }], [H, { q: .95, h: 40, x: 0 }], [TP.rebenta + .16, { q: .98, h: 38, x: 0 }], [TP.olha + .08, { q: .8, h: 24, x: 0 }], [TP.puxa, { q: .78, h: 20, x: 0 }], [TP.anda + .4, { q: .85, h: 6, x: 0 }], [B, { q: .78, h: 2, x: 5 }], [G1 - .2, { q: .75, h: 0, x: 7 }], [L0 + .2, { q: .84, h: 0, x: -3 }], [O1 + .1, { q: .84, h: 0, x: -4 }], [FIM - .05, { q: 1, h: 0, x: 0 }]]);
   function camara(T) {
     if (T >= FIM) return { perto: 1, x: 0, y: 0, treme: 0, alto: 0 }; const f = (t0, a, k) => T > t0 ? a * Math.exp(-(T - t0) * k) : 0, tr = f(H, 3.2, 9) + f(TP.rebenta, 3.4, 6) + f(O1, .7, 11);
     return { perto: le(CAM.q, T), x: le(CAM.x, T) + Math.sin(T * 71) * tr * .6, y: 0, alto: le(CAM.h, T), treme: Math.cos(T * 83) * tr * .8 - f(O1, 1.6, 9) * Math.cos((T - O1) * 26) - f(H, 4, 9) * Math.cos((T - H) * 30) };

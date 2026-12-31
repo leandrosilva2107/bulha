@@ -9,7 +9,8 @@ Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro pe
 - Mapa novo no editor.
 
 ## À espera da opinião do Jorge
-- Entrada do Zé Bob no ecrã inicial (30/12): martelada que racha o chão e parte o muro, mapa rodado nos dedos, martelo ao ombro.
+- Zé Bob redesenhado (31/12, à espera da opinião do Jorge): corpo contínuo em vez de peças, contorno fino, mesmos ossos e movimentos. Gera-se com jogo/fontes/zebob2-esculpe.py e depois `boneco` de mapas/alivia.py.
+- Entrada do Zé Bob refeita (31/12): salta à vista por cima do muro, martelada que abre o chão e rebenta o muro, mapa rodado nos dedos, martelo ao ombro (6,3 s).
 - Cartões de entrada (29/12) e escolha do local, polida a 30/12: marcadores em três estados, zona acesa, 6 segundos.
 - Cara, luvas e roupa do Pseudo; modelo novo do lobisomem.
 - Super e passada do Yipsilon.

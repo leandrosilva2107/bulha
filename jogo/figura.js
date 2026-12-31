@@ -2,35 +2,10 @@
 const Figura = (() => {
   const b64 = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
   const LIN = Float32Array.from({ length: 256 }, (_, i) => new THREE.Color(`rgb(${i},${i},${i})`).r), geos = {}, bases = {}, ESC = { obras: ESC_OBRAS, lobo: ESC_LOBO, lobis: ESC_LOBIS, arvore: ESC_ARVORE, sombra: ESC_SOMBRA };
-  // Pele do homem das obras: a escultura vinha com quase todos os pontos presos a um só osso, e cada peça rodava sozinha, como um boneco de encaixar.
-  // Aqui cada ponto reparte-se pelos ossos vizinhos conforme o sítio: a cintura, os ombros, os cotovelos, os pulsos, as ancas e os joelhos dobram como um corpo só
-  function pele(E, P, J, W) {
-    const no = {}; E.ossos.forEach((o, i) => no[o[0]] = i); const nome = E.ossos.map(o => o[0]), sv = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-    for (let i = 0; i < J.length / 4; i++) {
-      let m = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + m]) m = k; const d = nome[J[i * 4 + m]], x = P[i * 3], y = P[i * 3 + 1], l = x < 0 ? 'D' : 'E', a = Math.abs(x), w = {}, soma = (n, v) => { if (v > .004) w[n] = (w[n] || 0) + v; };
-      const tronco = v => { const t = sv(31, 58, y), g = a < 15 ? sv(55, 65, y) * .35 : 0; soma('anca', v * (1 - t)); soma('peito', v * t * (1 - g)); soma('cabeca', v * t * g); };
-      if (d === 'anca' || /^(coxa|canela)/.test(d)) { const q = sv(31, 18, y) * sv(1, 11, a), c = sv(21, 12, y), t = c * sv(14, 9, y) * .5; tronco(1 - q); soma('coxa' + l, q * (1 - c)); soma('canela' + l, q * (c - t)); soma('pe' + l, q * t); }
-      else if (/^pe[DE]$/.test(d)) { const t = sv(10, 20, y) * .7; soma(d, 1 - t); soma('canela' + l, t); }
-      else if (d === 'peito' || /^(braco|ante|mao)/.test(d)) { const s = sv(11, 31, a) * (d === 'peito' ? sv(40, 50, y) * .75 : 1), e = sv(27, 41, a), u = /^mao/.test(d) ? sv(38, 47, a) : sv(42, 50, a); tronco(1 - s); soma('braco' + l, s * (1 - e)); soma('ante' + l, s * e * (1 - u)); soma('mao' + l, s * e * u); }
-      else continue;
-      const o = Object.entries(w).sort((p, q) => q[1] - p[1]).slice(0, 4), T = o.reduce((p, q) => p + q[1], 0); let r = 255; for (let k = 3; k >= 0; k--) { const v = o[k] ? k ? Math.round(o[k][1] / T * 255) : r : 0; r -= v; J[i * 4 + k] = o[k] ? no[o[k][0]] : 0; W[i * 4 + k] = v; }
-    }
-  }
-  // pança: empurra a barriga para fora e um pouco para baixo, mais à frente do que dos lados, e acerta as normais para a luz a mostrar redonda
-  const PANCA = 10.5;
-  function panca(E, P, N, S1, J, W) {
-    const nome = E.ossos.map(o => o[0]), sv = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-    const f = (x, y, z) => { const r = Math.hypot(x, z) || 1, h = Math.exp(-(((y - 41) / (y > 41 ? 10 : 9.5)) ** 2)) * (1 - sv(23, 30, Math.abs(x))), k = PANCA * h * (.22 + .78 * sv(-.35, .95, z / r)) * sv(0, 8, r); return [x + x / r * k * .9, y - k * .16, z + z / r * k]; };
-    for (let i = 0; i < P.length / 3; i++) {
-      let m = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + m]) m = k; if (!/^(anca|peito|bolsa|coxa)/.test(nome[J[i * 4 + m]])) continue; const p = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], o = f(...p); if (Math.hypot(o[0] - p[0], o[2] - p[2]) < .02) continue;
-      const D = [0, 1, 2].map(j => { const q = p.slice(); q[j] += .2; return f(...q).map((v, k) => (v - o[k]) / .2); }), c = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], K = [c(D[1], D[2]), c(D[2], D[0]), c(D[0], D[1])];
-      for (const V of [N, S1]) { const n = [0, 1, 2].map(j => V[i * 3 + j]), l = Math.hypot(...n), q = [0, 1, 2].map(j => K[0][j] * n[0] + K[1][j] * n[1] + K[2][j] * n[2]), e = l / (Math.hypot(...q) || 1); for (let j = 0; j < 3; j++) V[i * 3 + j] = q[j] * e; }
-      for (let j = 0; j < 3; j++) P[i * 3 + j] = o[j];
-    }
-  }
   // Acabamento comum às personagens: tira as arestas pequenas da malha, amacia as normais e junta manchas de cor parecidas, sem borrar as fronteiras entre cores nem encolher as formas
-  const LISO = { obras: [2, 2, 3], lobo: [1,1,1], lobis: [1, 1, 1], arvore: [4, 3, 6], sombra: [1, 2, 0] }; // [passagens na forma, nas normais, na cor]
+  const LISO = { obras: null, lobo: [1,1,1], lobis: [1, 1, 1], arvore: [4, 3, 6], sombra: [1, 2, 0] }; // [passagens na forma, nas normais, na cor]; null = a escultura já vem acabada
   function alisa(E, P, N, S1, I, kind) {
+    if (!LISO[kind]) { E.liso = b64(E.c, Uint8Array); return; }
     const n = P.length / 3, id = new Int32Array(n), mapa = new Map(), viz = [], C = b64(E.c, Uint8Array), dono = []; let m = 0;
     for (let i = 0; i < n; i++) { const k = P[i * 3] + ',' + P[i * 3 + 1] + ',' + P[i * 3 + 2]; let a = mapa.get(k); if (a === undefined) { mapa.set(k, a = m++); viz.push(new Set()); dono.push(i); } id[i] = a; }
     for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = id[I[t + k]], b = id[I[t + (k + 1) % 3]]; if (a !== b) { viz[a].add(b); viz[b].add(a); } }
@@ -49,7 +24,7 @@ const Figura = (() => {
     if (!base) {
       base = bases[kind] = new THREE.BufferGeometry(); const N = b64(E.n, Int8Array), n = N.length / 4, no = new Float32Array(n * 3), sn = new Float32Array(n * 3), A = (k, a, d, z) => base.setAttribute(k, new THREE.BufferAttribute(a, d, z));
       for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { no[i * 3 + k] = N[i * 4 + k] / 127; sn[i * 3 + k] = no[i * 3 + k] * N[i * 4 + 3] / 100; }
-      const po = Float32Array.from(b64(E.p, Int16Array), k => k / 200), J = b64(E.j, Uint8Array), W = b64(E.w, Uint8Array); if (kind === 'obras') { pele(E, po, J, W); panca(E, po, no, sn, J, W); } alisa(E, po, no, sn, b64(E.i, Uint16Array), kind); A('position', po, 3); A('normal', no, 3); A('sn', sn, 3); A('skinIndex', J, 4); A('skinWeight', W, 4, true); base.setIndex(new THREE.BufferAttribute(b64(E.i, Uint16Array), 1));
+      const po = Float32Array.from(b64(E.p, Int16Array), k => k / 200), J = b64(E.j, Uint8Array), W = b64(E.w, Uint8Array); alisa(E, po, no, sn, b64(E.i, Uint16Array), kind); A('position', po, 3); A('normal', no, 3); A('sn', sn, 3); A('skinIndex', J, 4); A('skinWeight', W, 4, true); base.setIndex(new THREE.BufferAttribute(b64(E.i, Uint16Array), 1));
     }
     const g = geos[key] = new THREE.BufferGeometry(); for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.setIndex(base.index);
     const C = E.liso, O = b64(E.o, Uint8Array), n = O.length, cor = new Float32Array(n * 3), mt = new Float32Array(n * 2), T = tint ? new THREE.Color(PAL[kind === 'lobis' ? 'lobo' : kind][tint][2]) : null;
@@ -106,7 +81,7 @@ const Figura = (() => {
     const E = ESC[kind], b = new THREE.Group(), giro = new THREE.Group(), tr = new THREE.Group(), O = {}, L = []; b.add(giro); giro.add(tr); const mat = material(kind);
     for (const [n, pai, x, y, z] of E.ossos) { const o = O[n] = new THREE.Bone(); o.at = new V3(x, y, z); if (pai >= 0) { o.position.copy(o.at).sub(L[pai].at); L[pai].add(o); } else { o.position.copy(o.at); tr.add(o); } o.p0 = o.position.clone(); L.push(o); }
     tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint, leve); // o esqueleto nasce na origem
-    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
+    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' || kind === 'obras' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
     if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .57 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
     return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : kind === 'sombra' ? { cab: 124, esc: .86, mag: .92 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
   }
