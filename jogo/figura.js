@@ -3,7 +3,7 @@ const Figura = (() => {
   const b64 = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
   const LIN = Float32Array.from({ length: 256 }, (_, i) => new THREE.Color(`rgb(${i},${i},${i})`).r), geos = {}, bases = {}, ESC = { obras: ESC_OBRAS, lobo: ESC_LOBO, lobis: ESC_LOBIS, arvore: ESC_ARVORE, sombra: ESC_SOMBRA };
   // Acabamento comum às personagens: tira as arestas pequenas da malha, amacia as normais e junta manchas de cor parecidas, sem borrar as fronteiras entre cores nem encolher as formas
-  const LISO = { obras: null, lobo: [1,1,1], lobis: [1, 1, 1], arvore: [4, 3, 6], sombra: null }; // [passagens na forma, nas normais, na cor]; null = a escultura já vem acabada
+  const LISO = { obras: null, lobo: [1,1,1], lobis: [1, 1, 1], arvore: null, sombra: null }; // [passagens na forma, nas normais, na cor]; null = a escultura já vem acabada
   function alisa(E, P, N, S1, I, kind) {
     if (!LISO[kind]) { E.liso = b64(E.c, Uint8Array); return; }
     const n = P.length / 3, id = new Int32Array(n), mapa = new Map(), viz = [], C = b64(E.c, Uint8Array), dono = []; let m = 0;
@@ -83,7 +83,7 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     const E = ESC[kind], b = new THREE.Group(), giro = new THREE.Group(), tr = new THREE.Group(), O = {}, L = []; b.add(giro); giro.add(tr); const mat = material(kind);
     for (const [n, pai, x, y, z] of E.ossos) { const o = O[n] = new THREE.Bone(); o.at = new V3(x, y, z); if (pai >= 0) { o.position.copy(o.at).sub(L[pai].at); L[pai].add(o); } else { o.position.copy(o.at); tr.add(o); } o.p0 = o.position.clone(); L.push(o); }
     tr.updateMatrixWorld(true); const esq = new THREE.Skeleton(L), g = geometria(kind, tint, leve); // o esqueleto nasce na origem
-    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' || kind === 'obras' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
+    for (const m of kind === 'sombra' ? [mat] : [mat, kind === 'lobis' || kind === 'obras' || kind === 'arvore' ? TRACOL : TRACO]) { const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = m === mat; if (g.sombra && m === mat) { s.onBeforeShadow = () => g.setDrawRange(g.cheio, g.sombra); s.onAfterShadow = () => g.setDrawRange(0, g.cheio); } tr.add(s); s.bind(esq, new THREE.Matrix4()); }
     if (cinto) { const c = malha(fitaCinto(cinto)); c.position.y = 11; if (kind !== 'obras') { c.scale.setScalar(kind === 'lobis' ? .57 : kind === 'arvore' ? .7 : kind === 'sombra' ? .4 : .58); c.position.y = kind === 'arvore' ? 9 : kind === 'sombra' ? 2 : 5; } O.anca.add(c); }
     return Object.assign(b, { giro, tr, O, mat, kind, M: kind === 'lobis' ? { cab: 86, esc: 1.6 } : kind === 'lobo' ? { cab: 86, esc: .98 } : kind === 'arvore' ? { cab: 62, esc: 1, mag: .85 } : kind === 'sombra' ? { cab: 124, esc: .86, mag: .92 } : { cab: 74, esc: .9, mag: .86 }, fig: true, ry: 0, mola: { y: 0, v: 0, ant: null }, br: [] });
   }
@@ -125,6 +125,14 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     });
     P.vy += pousou * -20 * lim(P.v / 90); const h = Math.min(dt, .05); P.vy += (-P.y * 150 - P.vy * 15) * h; P.y += P.vy * h; return P; // o corpo cede e recupera com cada raiz que pousa
   }
+  // pernas do Donny: a coxa e o joelho dobram-se para o tornozelo chegar aonde o pé está, e os dedos do pé dobram quando ele levanta. Chamar sempre que se mexe na anca ou nos pés
+  const DEDOS = ['pon1', 'pon2', 'pon3', 'pon4', 'pon5'];
+  function raizes(O, t = 0) {
+    O.anca.updateMatrix(); for (const l of ['D', 'E']) {
+      const X = O['coxa' + l], J = O['canela' + l], o = O['pe' + l]; if (!X) return; const c = J.tb ||= (() => { const p0 = o.at.clone().sub(J.at), d = p0.clone().add(J.p0).normalize(); return { p0, polo: J.p0.clone().addScaledVector(d, -J.p0.dot(d)) }; })(); X.position.copy(X.p0); dobra(X, J, c, o.position, c.polo);
+      const u = Math.sin(lim((v3.copy(o.position).applyMatrix4(O.anca.matrix).y - o.at.y) / 13) * 1.57); DEDOS.forEach((n, j) => { const g = O[n + l]; q3.setFromAxisAngle(v1.set(g.p0.z, 0, -g.p0.x).normalize(), u * (.34 + .05 * j) + Math.sin(t * 1.3 + j) * .012); g.quaternion.copy(q3); });
+    }
+  }
   // árvore: anda a arrastar as raízes, uma de cada vez, com o tronco a pender como uma vara e a copa atrasada; atira a fruta com uma chicotada do ramo
   // q.fruta = [maçã, laranja, pera], de 0 (acabou de ser atirada) a 1 (madura)
   function animaArvore(b, q, dt) {
@@ -153,6 +161,12 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     O.bracoD.rotation.set(0, fD * .7, rD + oz * .8); O.anteD.rotation.set(0, fD * .5 + dD, rD * .8 + oz); O.bracoE.rotation.set(0, fE * .7, rE + oz * .8); O.anteE.rotation.set(0, fE * .5 + dE, rE * .8 + oz);
     // cada raiz fica no sítio do chão onde pousou, faça o corpo o que fizer
     A.updateMatrix(); mi.copy(A.matrix).invert(); for (const F of W.pes) { const o = F.o; o.position.set(F.lx, A0.y + o.p0.y + F.y + ar, F.lz).applyMatrix4(mi); q3.setFromEuler(new THREE.Euler(F.inc * F.dz, F.ly, -F.inc * F.dx, 'YXZ')); o.quaternion.copy(A.quaternion).invert().multiply(q3); }
+    raizes(O, t);
+    // mãos: o pulso atrasa-se do braço, os galhos fecham-se como dedos ao apontar e abrem-se ao atirar
+    if (O.maoD) for (const [l, L] of [['D', -1], ['E', 1]]) {
+      const meu = Lb === L ? 1 : 0, ab = k > 0 && meu ? S(k * 1.6) : 0, f = chega(b['de' + l] ?? 0, G * meu * .34 - ab * .3 + (q.festa ? -.18 : 0) + (q.triste ? .3 : 0), 14); b['de' + l] = f; O['mao' + l].rotation.set(0, -L * f * .35, (L < 0 ? rD : rE) * .35 + oz * .5 + Math.sin(t * 1.9 + L) * .02 * P0);
+      for (let j = 1; j < 5; j++) { const v = Math.sin(t * 1.5 + j * 1.1 + L) * .03; O['dedo' + j + l].rotation.set(0, -L * (f * (j === 4 ? -1 : 1) + v), (j === 3 ? L : -L * .4) * f + v * L); }
+    }
     // casca grossa: as placas saem de dentro do tronco, uma a seguir à outra
     ['cascaA', 'cascaB', 'cascaC'].forEach((n, i) => { const o = O[n], k = lim(((q.casca || 0) - i * .28) / .4), p = b['k' + i] = chega(b['k' + i] ?? 0, k, k ? 9 : 40), e = p < .03 ? .001 : .72 + .28 * S(p) + Math.sin(S(p) * 3.14) * .05; o.scale.set(e, p < .03 ? .001 : .8 + .2 * S(p), e); });
     // fruta: nasce pequena, cresce e dá um saltinho quando fica madura
@@ -379,19 +393,19 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     vc.copy(c.e).applyQuaternion(qa.setFromUnitVectors(c.d, d)); vc.addScaledVector(d, -vc.dot(d)).normalize(); const a = Math.atan2(vd.crossVectors(vc, J).dot(d), vc.dot(J)); if (Math.abs(a) > max) J.copy(vc).applyQuaternion(qa.setFromAxisAngle(d, Math.sign(a) * max)); c.e.copy(J); c.d.copy(d); return J;
   }
   function liga(b, q, dt) {
-    const O = b.O, A = O.anca, T = b.liga ||= { c: {}, vx: 0, vz: 0, ix: 0, iz: 0, jx: 0, jz: 0, roda: 0 }, corta = !(dt > 0) || dt > .2 || T.q === undefined || q.t - T.q > .3 || q.t < T.q, h = Math.max(.004, dt), f = (h * 60) ** 1.4, C = n => T.c[n] ||= {}; T.q = q.t;
+    const O = b.O, gente = O.coxaD && O.peD.parent === O.canelaD, A = O.anca, T = b.liga ||= { c: {}, vx: 0, vz: 0, ix: 0, iz: 0, jx: 0, jz: 0, roda: 0 }, corta = !(dt > 0) || dt > .2 || T.q === undefined || q.t - T.q > .3 || q.t < T.q, h = Math.max(.004, dt), f = (h * 60) ** 1.4, C = n => T.c[n] ||= {}; T.q = q.t;
     // os cortes só acontecem quando o estado muda (arranca, para, ataca, leva, salta): aí liga-se apertado. No resto do tempo o passo e o golpe passam tal e qual foram desenhados
     const x01 = v => v > 0 ? 1 : 0, corteG = b.kind === 'obras' && T.atk > 0 && T.atk < .93 && !(q.atk > 0), sinal = '' + x01(q.mv && !(b.kind === 'obras' && q.atk > 0)) + (b.kind === 'obras' ? 0 : x01(q.atk)) + x01(q.hurt) + (b.kind === 'obras' ? 0 : x01(q.sup)) + x01(q.pulo) + x01(q.morde) + x01(q.voo) + x01(q.pulinho) + x01(q.segura) + !!q.festa + !!q.triste + x01(q.dash) + x01(q.escudo) + x01(q.chega) + (q.braco ? q.braco.fase : '') + q.lado; if (sinal !== T.sinal || corteG || (q.atk > 0 && Math.abs(q.atk - T.atk) > .5)) T.ev = q.pulo > 0 || q.sup > 0 ? .2 : .07; else T.ev = Math.max(0, (T.ev || 0) - dt); T.sinal = sinal; T.atk = q.atk;
     const gw = q.atk > 0 ? b.kind === 'obras' ? 2 : 1.6 : 1, gl = T.ev > 0 ? 1 : 5, gb = T.ev > 0 ? 1 : 15;
     // peso: ao arrancar inclina-se para a frente, ao travar para trás, e deita-se para dentro nas viragens
     { const e = b.scale.x || 1, X = b.position.x, Z = b.position.z; if (corta || Math.hypot(X - T.x, Z - T.z) > 60) { T.vx = T.vz = T.ix = T.iz = T.jx = T.jz = 0; } else { const vx = (X - T.x) / h, vz = (Z - T.z) / h, k = 1 - Math.exp(-14 * h), ax = (vx - T.vx) * 14, az = (vz - T.vz) * 14; T.vx += (vx - T.vx) * k; T.vz += (vz - T.vz) * k; const c = Math.cos(b.ry), s = Math.sin(b.ry), livre = q.pulo > 0 || q.morde > 0 || q.sup > 0 || q.voo > 0 || b.kind === 'obras' && q.atk > 0 ? 0 : 1, m = .17, g = 1 / 13000, ix = Math.max(-m, Math.min(m, (s * ax + c * az) * g)) * livre, iz = Math.max(-m, Math.min(m, -(c * ax - s * az) * g)) * livre; for (const [n, d, x] of [['ix', 'jx', ix], ['iz', 'jz', iz]]) { T[d] += ((x - T[n]) * 170 - T[d] * 24) * Math.min(h, .04); T[n] += T[d] * Math.min(h, .04); } } T.x = X; T.z = Z; }
     // pés, joelhos e raízes: onde a pose os quer, no espaço do corpo
-    A.updateMatrix(); mA.copy(A.matrix); const pes = []; if (O.coxaD) for (const l of ['D', 'E']) { const c = O['coxa' + l], j = O['canela' + l], p = O['pe' + l]; c.updateMatrix(); j.updateMatrix(); p.updateMatrix(); const o = new V3().setFromMatrixPosition(mB.multiplyMatrices(mA, c.matrix)), J = new V3().setFromMatrixPosition(mB.multiply(j.matrix)), P = new V3().setFromMatrixPosition(mB.multiply(p.matrix)), r = new THREE.Quaternion().setFromRotationMatrix(mC.extractRotation(mB)), e = P.clone().sub(o).normalize(); J.sub(o); J.addScaledVector(e, -J.dot(e)); pes.push({ l, P, r, J: polo(C('jo' + l), J, corta, 0, .2, 1) }); }
+    A.updateMatrix(); mA.copy(A.matrix); const pes = []; if (gente) for (const l of ['D', 'E']) { const c = O['coxa' + l], j = O['canela' + l], p = O['pe' + l]; c.updateMatrix(); j.updateMatrix(); p.updateMatrix(); const o = new V3().setFromMatrixPosition(mB.multiplyMatrices(mA, c.matrix)), J = new V3().setFromMatrixPosition(mB.multiply(j.matrix)), P = new V3().setFromMatrixPosition(mB.multiply(p.matrix)), r = new THREE.Quaternion().setFromRotationMatrix(mC.extractRotation(mB)), e = P.clone().sub(o).normalize(); J.sub(o); J.addScaledVector(e, -J.dot(e)); pes.push({ l, P, r, J: polo(C('jo' + l), J, corta, 0, .2, 1) }); }
     else for (const l of ['D', 'E', 'T']) { const p = O['pe' + l]; if (!p) continue; pes.push({ l, raiz: 1, P: p.position.clone().applyMatrix4(mA), r: A.quaternion.clone().multiply(p.quaternion) }); }
     // mãos e cotovelos, da mesma maneira: a mão faz o caminho dela no espaço do corpo, e o braço dobra-se para lá chegar
-    const maos = []; O.peito.updateMatrix(); const mP = new THREE.Matrix4().multiplyMatrices(mA, O.peito.matrix); if (O.maoD) for (const l of ['D', 'E']) { const c = O['braco' + l], j = O['ante' + l], p = O['mao' + l]; c.updateMatrix(); j.updateMatrix(); const pm = p.matrix.compose(p.position, p.quaternion, U1), o = new V3().setFromMatrixPosition(mB.multiplyMatrices(mP, c.matrix)), J = new V3().setFromMatrixPosition(mB.multiply(j.matrix)), P = new V3().setFromMatrixPosition(mB.multiply(pm)), r = new THREE.Quaternion().setFromRotationMatrix(mC.extractRotation(mB)), e = P.clone().sub(o).normalize(); J.sub(o); J.addScaledVector(e, -J.dot(e)); maos.push({ l, P, r, J: polo(C('co' + l), J, corta, l === 'D' ? -1 : 1, -.4, -.6) }); }
+    const maos = []; O.peito.updateMatrix(); const mP = new THREE.Matrix4().multiplyMatrices(mA, O.peito.matrix); if (gente && O.maoD) for (const l of ['D', 'E']) { const c = O['braco' + l], j = O['ante' + l], p = O['mao' + l]; c.updateMatrix(); j.updateMatrix(); const pm = p.matrix.compose(p.position, p.quaternion, U1), o = new V3().setFromMatrixPosition(mB.multiplyMatrices(mP, c.matrix)), J = new V3().setFromMatrixPosition(mB.multiply(j.matrix)), P = new V3().setFromMatrixPosition(mB.multiply(pm)), r = new THREE.Quaternion().setFromRotationMatrix(mC.extractRotation(mB)), e = P.clone().sub(o).normalize(); J.sub(o); J.addScaledVector(e, -J.dot(e)); maos.push({ l, P, r, J: polo(C('co' + l), J, corta, l === 'D' ? -1 : 1, -.4, -.6) }); }
     ligaP(C('ancaP'), A.position, 24 * gw, gl * 2.6 * f, h, corta); for (const n in INERCIA) if (O[n] && !(maos.length && /^(braco|ante|mao)/.test(n))) ligaR(C(n), O[n].quaternion, INERCIA[n] * gw, gl * (n[0] === 'r' ? .2 : n[0] === 'b' || n[2] === 't' ? .085 : n[0] === 'm' ? .12 : .1) * f, h, corta);
-    for (const n of ['bracoD', 'bracoE']) if (O[n] && O.maoD) ligaP(C(n + 'P'), O[n].position, 24 * gw, gl * 2 * f, h, corta);
+    for (const n of ['bracoD', 'bracoE']) if (O[n] && gente && O.maoD) ligaP(C(n + 'P'), O[n].position, 24 * gw, gl * 2 * f, h, corta);
     if (T.ix || T.iz) { A.quaternion.premultiply(qa.setFromEuler(eq.set(T.ix * .65, 0, T.iz * .65))); O.peito.quaternion.premultiply(qa.setFromEuler(eq.set(T.ix * .35, 0, T.iz * .35))); O.cabeca.quaternion.premultiply(qa.setFromEuler(eq.set(-T.ix * .7, 0, -T.iz * .7))); }
     if (maos.length) { A.updateMatrix(); O.peito.updateMatrix(); mP.multiplyMatrices(A.matrix, O.peito.matrix); mi.copy(mP).invert(); qI.copy(A.quaternion).multiply(O.peito.quaternion).invert(); for (const F of maos) { const n = 'mao' + F.l; ligaP(C(n), F.P, 22 * gw, gb * 4 * f, h, corta); ligaR(C(n + 'R'), F.r, 20 * gw, gb * .2 * f, h, corta); roda(C('co' + F.l), vd.copy(F.P).sub(vb.copy(O['braco' + F.l].position).applyMatrix4(mP)).clone(), F.J, 10 * h, corta); const o = O[n], w = dobra(O['braco' + F.l], O['ante' + F.l], o, vb.copy(F.P).applyMatrix4(mi), va.copy(F.J).applyQuaternion(qI)); o.quaternion.copy(w).invert().multiply(qI).multiply(F.r); } }
     // parado a rodar: dá passinhos em vez de escorregar com os dois pés
@@ -402,6 +416,7 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
       const o = O['pe' + F.l]; if (F.raiz) { o.position.copy(F.P).applyMatrix4(mi); o.quaternion.copy(A.quaternion).invert().multiply(F.r); continue; }
       roda(C('jo' + F.l), F.P.clone().sub(vb.copy(O['coxa' + F.l].position).applyMatrix4(A.matrix)), F.J, 10 * h, corta); qI.copy(A.quaternion).invert(); const w = dobra(O['coxa' + F.l], O['canela' + F.l], o, vb.copy(F.P).applyMatrix4(mi), va.copy(F.J).applyQuaternion(qI)); o.quaternion.copy(w).invert().multiply(qI).multiply(F.r);
     }
+    if (O.coxaD && !gente) raizes(O, q.t);
   }
   // quando o lobo troca de corpo (evolução), o corpo novo começa na pose do antigo e vai do tamanho antigo para o seu
   function herda(n, b) { const T = b.liga; if (!T) return; const d = n.liga = { ...T, c: {}, sinal: '' }; for (const k in T.c) { const c = T.c[k], o = d.c[k] = {}; for (const i in c) o[i] = c[i]?.clone ? c[i].clone() : c[i]; } n.vry = b.vry; n.torce = b.torce; n.olha = b.olha; n.base = b.base; n.ergue = 0; n.x0 = undefined; n.encolhe = 1; b.updateWorldMatrix(true, true); n.altoDe = va.setFromMatrixPosition(b.O.cabeca.matrixWorld).y; }
@@ -490,5 +505,5 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     const pisca = q.triste ? .7 : (t % 3.4) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, e = O['palp' + l]; e.scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.6 + (q.festa ? 3.4 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.42 : 0) + (q.triste ? -.75 : 0) + raiva * .1); } O.boca.scale.set(1 + raiva * .2, 1 + raiva * .35 + (q.festa ? .3 : 0), 1);
     levou(b, q);
   }
-  return { kit: { mao, pe, rel }, cria, anima, EMERGE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
+  return { kit: { mao, pe, rel, raizes }, cria, anima, EMERGE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
 })();

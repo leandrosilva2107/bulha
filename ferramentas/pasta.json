@@ -148,10 +148,10 @@
 },
 "jogo/arvore.js": {
 "pasta": [
-724909,
-1798257655702
+1363766,
+1798681279272
 ],
-"repo": "a7c5919844f4f8d3bd52d307376f089562a87827"
+"repo": "7644811ddbfde2e74f5e22f4c8a5f5a9d13d2809"
 },
 "jogo/avisos.js": {
 "pasta": [
@@ -218,10 +218,10 @@
 },
 "jogo/donny.js": {
 "pasta": [
-42423,
-1798317319902
+42471,
+1798681279206
 ],
-"repo": "3b8bf910e13327d8106a7d0e2eb89863e1608e85"
+"repo": "9e8371ea4ab3c503b390de61f5bb2cd17ef87857"
 },
 "jogo/draw.js": {
 "pasta": [
@@ -246,10 +246,10 @@
 },
 "jogo/figura.js": {
 "pasta": [
-98064,
-1798679416886
+99835,
+1798681279192
 ],
-"repo": "3d490717500cbf081b7d5a8b35ac476ad460a6ca"
+"repo": "2dcb5f1acdd8da62d237b7f5feb24051adca515f"
 },
 "jogo/fontes/arvore-esculpe.py": {
 "pasta": [
@@ -257,6 +257,13 @@
 1798164240162
 ],
 "repo": "69a1775d27497bf9d19b5a439cabb3c9b20106fc"
+},
+"jogo/fontes/arvore2-esculpe.py": {
+"pasta": [
+15407,
+1798681279365
+],
+"repo": "84c2bf5e37324c086090a68f63e61fc67c1e7339"
 },
 "jogo/fontes/lobisomem-esculpe.py": {
 "pasta": [
@@ -337,10 +344,10 @@
 },
 "jogo/fontes/zebob2-esculpe.py": {
 "pasta": [
-24881,
-1798679417164
+24968,
+1798681279428
 ],
-"repo": "984c9181570762c7da14e5aef3c7b60199a8137b"
+"repo": "9a53269334d4b37420dd39c36cfcd28886e097a4"
 },
 "jogo/golpes.js": {
 "pasta": [
