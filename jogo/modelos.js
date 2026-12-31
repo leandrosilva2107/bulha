@@ -150,18 +150,3 @@ function cenario(m) {
   o = bocados.muro; for (const [x, z, a, b] of m.wet) for (const e of [-1, 1]) o.add(caixa(24, 36, 3, 1), '#ffd21f', x + a * .45, 17, z + b * .2 + e * 6, { r: [-e * .3, 0, 0] }).add(caixa(4, 13, 4, 1), INK, x + a * .45, 20, z + b * .2 + e * 6, { r: [-e * .3, 0, 0], linha: false });
   const gr = new THREE.Group(); for (const k in bocados) gr.add(bocados[k].malha(MAT, LINHAF)); return gr;
 }
-
-/* ---------- a loja do ecrã inicial ---------- */
-function lojaInicial() {
-  const gr = new THREE.Group(), S = (type, x, y, w, h, v) => ({ type, x, y, w, h, v }), so = []; for (let i = 0; i < 7; i++) so.push(S('frio', -700 + i * 200, -330, 200, 80, i));
-  so.push(S('pilha', -150, -150, 90, 80, 0), S('fruta', 62, -165, 110, 130, 1), S('fruta', 205, -165, 110, 130, 3), S('fruta', -330, -165, 110, 130, 0), S('prat', 360, -200, 200, 70, 2), S('prat', -590, -200, 200, 70, 4));
-  const mv = cenario({ id: 'super', w: 1, h: 1, semMuros: 1, solids: so, wet: [] }); mv.scale.setScalar(1.35); gr.add(mv);
-  const o = new Obra(); o.add(caixa(2400, 700, 20, 0), '#27a99a', 0, 350, -470, { ao: .1 }).add(caixa(2400, 26, 26, 0), '#ffffff', 0, 300, -458);
-  for (let i = -16; i <= 16; i++) o.add(caixa(44, 8, 100, 2), i % 2 ? '#ffffff' : '#e8392c', i * 44, 268, -412, { r: [.5, 0, 0] }).add(cil(22, 22, 8, 14), i % 2 ? '#ffffff' : '#e8392c', i * 44, 243, -366, { r: [1.57, 0, 0] });
-  gr.add(o.malha(MAT, LINHA)); const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); x.fillStyle = '#bdeadf'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#9fdccd'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64); const T = new THREE.CanvasTexture(t); T.colorSpace = THREE.SRGBColorSpace; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.repeat.set(20, 14); T.anisotropy = 8;
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(2400, 1680), new THREE.MeshLambertMaterial({ map: T })); f.rotation.x = -Math.PI / 2; f.position.z = 380; f.receiveShadow = true; gr.add(f);
-  const l = new Obra(), e = []; for (let i = 0; i < 36; i++) { const a = i / 36 * 6.2832, r = i % 2 ? 84 : 103; e.push([Math.cos(a) * r, Math.sin(a) * r]); } l.add(placa(e, 3), '#e8392c', 0, 1.5, 0, { r: [-1.5708, 0, 0], ao: 0 });
-  l.add(cil(64, 64, 22, 40), '#ffd21f', 0, 14, 0, { ao: .12 }).add(cil(64.6, 64.6, 9, 40), '#ffffff', 0, 14, 0, { ao: 0, linha: false }).add(new THREE.TorusGeometry(63, 3.4, 8, 44), '#dfe6ee', 0, 25, 0, { r: [1.5708, 0, 0], ao: 0 }).add(new THREE.TorusGeometry(63, 3.4, 8, 44), '#dfe6ee', 0, 4, 0, { r: [1.5708, 0, 0], ao: 0 }).add(cil(61, 61, 2, 40), '#c4ced9', 0, 26, 0, { ao: 0 }).add(aro(9, 2.6), '#f4f8fb', 0, 29, 48, { r: [1.5708, 0, 0], ao: 0 }).add(caixa(9, 4, 16, 2), '#f4f8fb', 0, 29, 34, { ao: 0 });
-  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; l.add(bola(3.4, 8, 6), '#e8392c', Math.sin(a) * 64.5, 14, Math.cos(a) * 64.5, { linha: false, ao: 0 }); }
-  gr.add(l.malha(MAT, LINHA)); return gr;
-}
