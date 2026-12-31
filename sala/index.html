@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sala do Bulha!</title>
-<meta name="claude:search" content="Sala de controlo de um jogo de telemóvel em desenvolvimento: uma parede de telas, cada uma com a imagem e o estado de uma parte do jogo, e uma mesa amarela onde se escrevem notas sobre o que mudar. Também se pode chamar painel do projeto, quadro de estado ou lista de alterações.">
+<meta name="claude:search" content="Sala de controlo de um jogo de telemóvel em desenvolvimento: uma parede de telas, cada uma com uma galeria de fotografias, o estado, a opinião e as escolhas por fazer, e uma mesa amarela onde se escrevem e procuram notas sobre o que mudar. Também se pode chamar painel do projeto, quadro de estado ou lista de alterações.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@ button{cursor:pointer;min-height:44px}
 .d{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
 /* parede */
 .parede{overflow-x:clip;background:linear-gradient(#472c69,#34204e 60%);padding-top:clamp(22px,3vw,40px)}
-.topo{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding-bottom:46px}
+.topo{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding-bottom:18px}
 .topo p{color:#d9cbee;margin-top:8px}
 .bot{display:inline-flex;align-items:center;justify-content:center;background:#ffd21f;color:#2b1233;border:0;border-radius:12px;padding:10px 22px;font-weight:800;text-decoration:none;min-height:44px;box-shadow:0 4px 0 #2b1233}
 .bot:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1233}.bot[disabled]{opacity:.5;cursor:default}
@@ -23,7 +23,7 @@ button{cursor:pointer;min-height:44px}
 .tela{position:relative;background:#1b0b22;border:0;border-radius:16px;padding:8px 8px 12px;text-align:left;box-shadow:0 0 0 3px #2b1233,0 14px 0 -4px #25133a,0 0 46px #8a5fc733;transition:transform .15s}
 .tela::before,.tela::after{content:"";position:absolute;top:-34px;width:4px;height:34px;background:#25133a;z-index:0}
 .tela::before{left:22%}.tela::after{right:22%}
-.tela:hover{transform:translateY(-4px)}
+.tela[hidden]{display:none}.tela:hover{transform:translateY(-4px)}
 .vidro{display:block;position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#1f8f83}
 .vidro img{width:100%;height:100%;object-fit:cover;display:block}
 .vidro .inteira{object-fit:contain;background:#34204e}
@@ -37,6 +37,10 @@ button{cursor:pointer;min-height:44px}
 .luz i{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:none}
 .luz.ti{color:#ffd21f}.luz.curso{color:#5fd4ff}
 .conta{position:absolute;top:-9px;right:-7px;background:#fff;color:#2b1233;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:800;z-index:2;box-shadow:0 0 0 3px #2b1233}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:46px}
+.filtros button{background:#25133a;border:0;border-radius:99px;padding:8px 18px;font-weight:700;color:#e6dbf5}.filtros button[aria-pressed=true]{background:#fff;color:#2b1233}
+.nf{position:absolute;right:8px;bottom:8px;z-index:1;background:#14061ccc;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.voto{color:#fff;font-weight:700;margin-left:auto}
 /* chão */
 .chao{height:clamp(60px,9vw,120px);margin-top:44px;border-top:10px solid #25133a;background:repeating-conic-gradient(#bfe9d6 0 25%,#8fd3b9 0 50%) 50% 0/90px 60px;transform:perspective(300px) rotateX(38deg);transform-origin:top;margin-inline:-20vw}
 /* mesa */
@@ -51,15 +55,26 @@ textarea{min-height:128px;resize:vertical;display:block}select{min-height:48px}
 .sep{border:3px solid #2b1233;background:none;border-radius:12px;padding:6px 14px;font-weight:800}.sep[aria-pressed=true]{background:#2b1233;color:#fff}
 #notas{display:grid;gap:12px;margin-top:18px}
 .nota{background:#fff;border-radius:12px;padding:14px 16px 6px;box-shadow:0 4px 0 #c99a00;display:grid;gap:4px}
-.nota>p{white-space:pre-wrap;overflow-wrap:anywhere}.nota small{font-size:13px;font-weight:700;color:#6b5674}
+.nota>img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-block:4px}.nota>p{white-space:pre-wrap;overflow-wrap:anywhere}.nota small{font-size:13px;font-weight:700;color:#6b5674}
 .nota.feita>p:not(.resp){color:#6b5674;text-decoration:line-through}
 .resp{background:#dff6ee;border-radius:8px;padding:8px 11px;margin-top:4px!important}
 .vazio{border:3px dashed #2b123366;border-radius:12px;padding:26px 18px;font-weight:700}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:800;padding:0;margin-bottom:8px}.tipos{display:flex;flex-wrap:wrap;gap:8px}.tipos label{border:3px solid #2b1233;border-radius:12px;padding:8px 14px;cursor:pointer;min-height:44px;display:flex;align-items:center}.tipos input{position:absolute;opacity:0}.tipos label:has(:checked){background:#2b1233;color:#fff}.tipos label:has(:focus-visible){outline:3px solid #0b6485;outline-offset:3px}
+#foto-nota{display:flex;gap:12px;align-items:center;font-weight:700}#foto-nota[hidden]{display:none}#foto-nota img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.tag{background:#eadff3;color:#2b1233;border-radius:6px;padding:1px 8px;margin-right:5px}.tag.u{background:#d8332a;color:#fff}
+.procura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}.procura input{width:100%;min-height:48px;border:3px solid #2b1233;border-radius:12px;padding:8px 13px;font-size:16px;background:#fff;color:#2b1233}
 #aviso{font-weight:700}#aviso:empty{display:none}
 /* tela aberta */
 dialog{border:0;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:18px;background:#fff;color:#2b1233;overflow:auto}
 dialog::backdrop{background:#14061cd9}
-dialog>img{width:100%;max-height:52vh;object-fit:contain;background:#1b0b22;display:block}
+.gal{position:relative;background:#1b0b22;color:#fff}
+.faixa{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.faixa::-webkit-scrollbar{display:none}
+.faixa img{flex:0 0 100%;width:100%;height:min(54vh,484px);object-fit:contain;scroll-snap-align:center;display:block}
+.anda{position:absolute;top:calc(min(54vh,484px)/2 - 26px);width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:#2b1233;font-size:26px;line-height:1;font-weight:800;box-shadow:0 0 0 3px #2b1233}.anda[disabled]{visibility:hidden}#antes{left:10px}#depois{right:10px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px clamp(16px,3vw,30px)}.leg p{margin-right:auto;font-weight:700}.leg .lev{color:#ffd21f}
+.minis{display:flex;gap:8px;overflow-x:auto;padding:4px clamp(16px,3vw,30px) 14px}.minis button{flex:0 0 92px;height:54px;min-height:0;border:3px solid transparent;border-radius:9px;padding:0;background:none;overflow:hidden}.minis button[aria-current=true]{border-color:#ffd21f}.minis img{width:100%;height:100%;object-fit:cover;display:block}
+.escolhas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.escolhas button{border:3px solid #2b1233;background:#fff;border-radius:12px;padding:7px 15px;font-weight:700;text-align:left}.escolhas button[aria-pressed=true]{background:#2b1233;color:#fff}.escolhas small{display:block;font-size:13px;color:#08735b;font-weight:700}.escolhas [aria-pressed=true] small{color:#7ff0cf}
+.dec{border-top:2px solid #eadff3;padding-top:16px}
 .corpo{padding:20px clamp(16px,3vw,30px) 26px;display:grid;gap:18px}
 .corpo .luz{color:#08735b;padding:6px 0 0}.corpo .luz.ti{color:#a8231b}.corpo .luz.curso{color:#0b6485}
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:18px 30px}
@@ -73,10 +88,10 @@ code{background:#f0e8f7;border-radius:6px;padding:2px 7px;font-size:14px;overflo
 </style></head><body>
 <main>
 <section class="parede"><div class="d"><div class="topo"><div><h1>Sala do Bulha!</h1><p id="quando">A ligar as telas…</p></div><a class="bot" id="jogar" href="https://claude.ai/artifact/TmuBYTizecSztHvbWT8AwE">Abrir o jogo</a></div>
-<div id="telas"></div></div><div class="chao" aria-hidden="true"></div></section>
+<div class="filtros" id="filtros" role="group" aria-label="Que telas mostrar"></div><div id="telas"></div></div><div class="chao" aria-hidden="true"></div></section>
 <section class="mesa" id="mesa"><div class="d">
-<div><h2>O que queres mudar?</h2><form id="nova"><label for="texto">A tua nota</label><textarea id="texto" maxlength="4000" placeholder="Por exemplo: o martelo do Zé Bob podia ser maior"></textarea><label for="onde">Sobre que tela?</label><select id="onde"><option value="geral">O jogo em geral</option></select><button class="bot" id="guarda" disabled>Guardar nota</button><p id="aviso" role="status">A abrir as notas…</p></form></div>
-<div><div class="linha"><h2>As tuas notas</h2><button class="sep" id="v-nova" aria-pressed="true">Por fazer</button><button class="sep" id="v-feita" aria-pressed="false">Feitas</button></div><div id="notas"></div><button class="lev" id="copia" hidden>Copiar as notas por fazer</button></div>
+<div><h2>O que queres mudar?</h2><form id="nova"><label for="texto">A tua nota</label><textarea id="texto" maxlength="4000" placeholder="Por exemplo: o martelo do Zé Bob podia ser maior"></textarea><div id="foto-nota" hidden></div><fieldset><legend>Que tipo de nota é?</legend><div class="tipos"><label><input type="radio" name="tipo" value="mudar" checked>Mudar</label><label><input type="radio" name="tipo" value="erro">Está mal</label><label><input type="radio" name="tipo" value="ideia">Ideia nova</label><label><input type="checkbox" id="urgente">Urgente</label></div></fieldset><label for="onde">Sobre que tela?</label><select id="onde"><option value="geral">O jogo em geral</option></select><button class="bot" id="guarda" disabled>Guardar nota</button><p id="aviso" role="status">A abrir as notas…</p></form></div>
+<div><div class="linha"><h2>As tuas notas</h2><button class="sep" id="v-nova" aria-pressed="true">Por fazer</button><button class="sep" id="v-feita" aria-pressed="false">Feitas</button></div><div class="procura"><input id="busca" type="search" placeholder="Procurar" aria-label="Procurar nas notas"><select id="filtra" aria-label="Mostrar notas de"><option value="">Todas as notas</option><option value="u">Só as urgentes</option><option value="mudar">Mudar</option><option value="erro">Está mal</option><option value="ideia">Ideias novas</option></select></div><div id="notas"></div><button class="lev" id="copia" hidden>Copiar as notas por fazer</button></div>
 </div></section>
 </main>
 <dialog id="aberta" aria-labelledby="a-nome"></dialog><div id="toast" role="status" hidden></div>
@@ -84,30 +99,43 @@ code{background:#f0e8f7;border-radius:6px;padding:2px 7px;font-size:14px;overflo
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),LUZ={ok:'No jogo',ti:'À tua espera',curso:'Em curso'};
 const seguro=u=>/^https:\/\//.test(u)?esc(u):'#';
-let E={telas:[]},N=[],db=null,ver='nova',edita=null,pronto=false,tToast;
+let E={telas:[]},N=[],db=null,OP={},DE={},grupo='todas',fotoNota=null,aberta=null,ver='nova',edita=null,pronto=false,tToast;
 const nomeDe=id=>E.telas.find(t=>t.id===id)?.nome||'O jogo em geral',porFazer=id=>N.filter(n=>n.estado!=='feita'&&(!id||n.tela===id));
 const lampada=t=>`<span class="luz ${esc(t.luz)}"><i></i>${esc(t.dizluz||LUZ[t.luz])}</span>`;
 const guardaLocal=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},leLocal=k=>{try{return localStorage.getItem(k)||''}catch{return ''}};
+const VOTO={gosto:'Gosto',mudar:'Quero mudar',nao:'Não gosto'},TIPO={mudar:'Mudar',erro:'Está mal',ideia:'Ideia nova'};
 function telas(){
-  $('telas').innerHTML=E.telas.map(t=>`<button class="tela" id="t-${esc(t.id)}"><span class="conta" hidden></span><span class="vidro ${t.img?'':esc(t.luz)}">${t.img?`<img src="${esc(t.img)}" alt=""${t.inteira?' class="inteira"':''}>`:`<ul>${(t.lista||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}</span><b>${esc(t.nome)}</b><small>${esc(t.resumo)}</small>${lampada(t)}</button>`).join('');
+  $('telas').innerHTML=E.telas.map(t=>{const f=t.fotos||[];return `<button class="tela" id="t-${esc(t.id)}"><span class="conta" hidden></span><span class="vidro ${f.length?'':esc(t.luz)}">${f.length?`<img src="${esc(f[0][0])}" alt=""${t.inteira?' class="inteira"':''}><span class="nf">${f.length} fotos</span>`:`<ul>${(t.lista||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`}</span><b>${esc(t.nome)}</b><small>${esc(t.resumo)}</small><span class="linha">${lampada(t)}<span class="luz voto" hidden></span></span></button>`}).join('');
   E.telas.forEach(t=>$('t-'+t.id).onclick=()=>abre(t));
+  $('filtros').innerHTML=[['todas','Todas'],['ti','À tua espera'],...E.grupos].map(([v,n])=>`<button data-g="${esc(v)}" aria-pressed="${v===grupo}">${esc(n)}</button>`).join('');
+  $('filtros').onclick=e=>{const b=e.target.closest('button');if(b){grupo=b.dataset.g;filtra()}};
   $('onde').insertAdjacentHTML('beforeend',E.telas.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join(''));$('onde').value=leLocal('sala.onde')||'geral';if(!$('onde').value)$('onde').value='geral';
-  const q=E.telas.filter(t=>t.luz==='ti').length;$('quando').textContent=`Atualizada a ${E.atualizado}. ${q} telas à tua espera.`;$('jogar').href=seguro(E.jogo)==='#'?$('jogar').href:E.jogo;contas();
+  $('jogar').href=seguro(E.jogo)==='#'?$('jogar').href:E.jogo;contas();
 }
-function contas(){for(const t of E.telas){const c=$('t-'+t.id)?.querySelector('.conta'),n=porFazer(t.id).length;if(c){c.hidden=!n;c.textContent=n+(n===1?' nota':' notas')}}}
+const espera=t=>t.luz==='ti'&&OP[t.id]?.valor!=='gosto';
+function filtra(){for(const b of $('filtros').children)b.setAttribute('aria-pressed',b.dataset.g===grupo);for(const t of E.telas)$('t-'+t.id).hidden=!(grupo==='todas'||(grupo==='ti'?espera(t):t.grupo===grupo))}
+function contas(){for(const t of E.telas){const c=$('t-'+t.id)?.querySelector('.conta'),n=porFazer(t.id).length;if(c){c.hidden=!n;c.textContent=n+(n===1?' nota':' notas')}const v=$('t-'+t.id)?.querySelector('.voto'),o=OP[t.id]?.valor;if(v){v.hidden=!VOTO[o];v.textContent=VOTO[o]||''}}const q=E.telas.filter(espera).length;if(E.atualizado)$('quando').textContent=`Atualizada a ${E.atualizado}. ${q===1?'1 tela':q+' telas'} à tua espera.`;filtra()}
 function abre(t){
-  const l=(h,a)=>a?.length?`<div><h3>${h}</h3><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'',ns=porFazer(t.id);
-  $('aberta').innerHTML=`<button id="fecha">Fechar</button>${t.img?`<img src="${esc(t.img)}" alt="Imagem de ${esc(t.nome)}">`:''}<div class="corpo"><div><h2 id="a-nome">${esc(t.nome)}</h2>${lampada(t)}</div><div class="duas">${l(t.id==='decidir'?'Para decidires':'Como está',t.esta)}${l('O que falta',t.falta)}${l('As tuas notas por fazer',ns.map(n=>n.texto))}</div><div><h3>Blocos de código</h3><p style="margin-top:8px">${(t.codigo||[]).map(c=>`<code>${esc(c)}</code>`).join('')}</p></div><div class="linha"><button class="bot" id="anota">Escrever uma nota</button>${t.link?`<a class="lev" style="color:inherit" href="${seguro(t.link[1])}">${esc(t.link[0])}</a>`:''}</div></div>`;
-  $('fecha').onclick=()=>$('aberta').close();$('anota').onclick=()=>{$('aberta').close();$('onde').value=t.id;guardaLocal('sala.onde',t.id);$('mesa').scrollIntoView();$('texto').focus({preventScroll:true})};
-  $('aberta').showModal();$('aberta').scrollTop=0;
+  const l=(h,a)=>a?.length?`<div><h3>${h}</h3><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'',ns=porFazer(t.id),f=t.fotos||[];let k=0;aberta=t;
+  $('aberta').innerHTML=`<button id="fecha">Fechar</button>${f.length?`<div class="gal"><div class="faixa" id="faixa" tabindex="0" aria-label="Fotografias">${f.map(([s,n],i)=>`<img src="${esc(s)}" alt="${esc(n)}"${i>1?' loading="lazy"':''}>`).join('')}</div><button class="anda" id="antes" aria-label="Fotografia anterior">‹</button><button class="anda" id="depois" aria-label="Fotografia seguinte">›</button><div class="leg"><p id="leg"></p><button class="lev" id="anota-foto">Anotar sobre esta foto</button></div><div class="minis" id="minis">${f.map(([s,n],i)=>`<button data-i="${i}" aria-label="${esc(n)}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div>`:''}<div class="corpo"><div><h2 id="a-nome">${esc(t.nome)}</h2>${lampada(t)}</div><div><h3>O que achas?</h3><div class="escolhas" id="votos">${Object.entries(VOTO).map(([v,n])=>`<button data-v="${v}">${n}</button>`).join('')}</div></div>${(t.decisoes||[]).map(d=>`<div class="dec" data-d="${esc(d.id)}"><h3>${esc(d.pergunta)}</h3>${d.nota?`<p>${esc(d.nota)}</p>`:''}<div class="escolhas">${d.opcoes.map((o,i)=>`<button data-o="${esc(o)}">${esc(o)}${i===d.sugiro?'<small>Sugestão do Claude</small>':''}</button>`).join('')}<button data-outra>Outra ideia</button></div></div>`).join('')}<div class="duas">${l('Como está',t.esta)}${l('O que falta',t.falta)}${l('As tuas notas por fazer',ns.map(n=>n.texto))}</div><div><h3>Blocos de código</h3><p style="margin-top:8px">${(t.codigo||[]).map(c=>`<code>${esc(c)}</code>`).join('')}</p></div><div class="linha"><button class="bot" id="anota">Escrever uma nota</button>${t.link?`<a class="lev" style="color:inherit" href="${seguro(t.link[1])}">${esc(t.link[0])}</a>`:''}</div></div>`;
+  const nota=(foto,texto)=>{$('aberta').close();$('onde').value=t.id;guardaLocal('sala.onde',t.id);poeFoto(foto);if(texto&&!$('texto').value.trim()){$('texto').value=texto;guardaLocal('sala.rascunho',texto)}$('mesa').scrollIntoView();$('texto').focus({preventScroll:true})};
+  $('fecha').onclick=()=>$('aberta').close();$('anota').onclick=()=>nota(null);
+  $('votos').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(!db)return diz('As opiniões só se guardam com a tua conta aberta.');const v=b.dataset.v,d=db.doc('opinioes/'+t.id);if(await tenta(()=>OP[t.id]?.valor===v?d.delete():d.set({valor:v,quando:new Date().toISOString()}))&&v!=='gosto'&&OP[t.id]?.valor===v)diz('Guardado. Se quiseres, escreve uma nota a dizer o quê.')};
+  for(const q of $('aberta').querySelectorAll('.dec'))q.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const D=t.decisoes.find(d=>d.id===q.dataset.d);if('outra' in b.dataset)return nota(null,D.pergunta+' ');if(!db)return diz('As escolhas só se guardam com a tua conta aberta.');const v=b.dataset.o,d=db.doc('decisoes/'+D.id);await tenta(()=>DE[D.id]?.escolha===v?d.delete():d.set({pergunta:D.pergunta,escolha:v,quando:new Date().toISOString()}))};
+  $('aberta').showModal();$('aberta').scrollTop=0;marca();
+  if(f.length){const F=$('faixa'),vai=i=>F.scrollTo({left:i*F.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),mostra=()=>{$('leg').textContent=`${f[k][1]} (${k+1} de ${f.length})`;$('antes').disabled=!k;$('depois').disabled=k===f.length-1;[...$('minis').children].forEach((b,i)=>b.setAttribute('aria-current',i===k));const m=$('minis').children[k];$('minis').scrollTo({left:m.offsetLeft-$('minis').clientWidth/2+46})};
+    F.onscroll=()=>{const i=Math.max(0,Math.min(f.length-1,Math.round(F.scrollLeft/F.clientWidth)));if(i!==k){k=i;mostra()}};$('antes').onclick=()=>vai(k-1);$('depois').onclick=()=>vai(k+1);$('minis').onclick=e=>{const b=e.target.closest('button');if(b)vai(+b.dataset.i)};$('anota-foto').onclick=()=>nota(f[k]);
+    F.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();vai(Math.max(0,Math.min(f.length-1,k+s)))}};mostra();F.focus({preventScroll:true})}
 }
+function marca(){if(!aberta||!$('aberta').open)return;for(const b of $('votos').children)b.setAttribute('aria-pressed',OP[aberta.id]?.valor===b.dataset.v);for(const q of $('aberta').querySelectorAll('.dec'))for(const b of q.querySelectorAll('button[data-o]'))b.setAttribute('aria-pressed',DE[q.dataset.d]?.escolha===b.dataset.o)}
+function poeFoto(f){fotoNota=f;$('foto-nota').hidden=!f;$('foto-nota').innerHTML=f?`<img src="${esc(f[0])}" alt=""><span>${esc(f[1])}</span><button type="button" class="lev" id="tira-foto">Tirar</button>`:'';if(f)$('tira-foto').onclick=()=>poeFoto(null)}
 $('aberta').onclick=e=>{if(e.target===$('aberta'))$('aberta').close()};
 function dia(s){const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-PT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
 function notas(){
   contas();if(edita)return;
-  const L=N.filter(n=>(n.estado==='feita')===(ver==='feita')).sort((a,b)=>String(b.criada).localeCompare(String(a.criada)));
-  $('notas').innerHTML=L.map(n=>`<article class="nota ${n.estado==='feita'?'feita':''}" data-id="${esc(n.id)}"><small>${esc(nomeDe(n.tela))}, ${esc(dia(n.criada))}</small><p>${esc(n.texto)}</p>${n.resposta?`<p class="resp"><b>Claude:</b> ${esc(n.resposta)}</p>`:''}<div class="linha"><button class="lev" data-a="muda">${n.estado==='feita'?'Voltar a pôr por fazer':'Está feita'}</button><button class="lev" data-a="edita">Editar</button><button class="lev" data-a="apaga">Apagar</button></div></article>`).join('')||`<p class="vazio">${!pronto?'A abrir as notas…':ver==='feita'?'Ainda não há notas feitas.':'Nada por fazer. Escreve a primeira nota ou abre uma tela para anotar sobre ela.'}</p>`;
-  $('copia').hidden=!(ver==='nova'&&L.length);
+  const bq=$('busca').value.trim().toLowerCase(),fl=$('filtra').value,L=N.filter(n=>(n.estado==='feita')===(ver==='feita')&&(!fl||(fl==='u'?n.urgente:(n.tipo||'mudar')===fl))&&(!bq||(n.texto+' '+nomeDe(n.tela)).toLowerCase().includes(bq))).sort((a,b)=>(!!b.urgente-!!a.urgente)||String(b.criada).localeCompare(String(a.criada)));
+  $('notas').innerHTML=L.map(n=>`<article class="nota ${n.estado==='feita'?'feita':''}" data-id="${esc(n.id)}"><small>${n.urgente?'<span class="tag u">Urgente</span>':''}<span class="tag">${TIPO[n.tipo]||TIPO.mudar}</span>${esc(nomeDe(n.tela))}, ${esc(dia(n.criada))}</small>${n.foto?`<img src="${esc(n.foto)}" alt="${esc(n.legenda)}" loading="lazy">`:''}<p>${esc(n.texto)}</p>${n.resposta?`<p class="resp"><b>Claude:</b> ${esc(n.resposta)}</p>`:''}<div class="linha"><button class="lev" data-a="muda">${n.estado==='feita'?'Voltar a pôr por fazer':'Está feita'}</button><button class="lev" data-a="edita">Editar</button><button class="lev" data-a="apaga">Apagar</button></div></article>`).join('')||`<p class="vazio">${!pronto?'A abrir as notas…':bq||fl?'Nenhuma nota com este filtro.':ver==='feita'?'Ainda não há notas feitas.':'Nada por fazer. Escreve a primeira nota ou abre uma tela para anotar sobre ela.'}</p>`;
+  $('copia').hidden=!(ver==='nova'&&porFazer().length);
 }
 function diz(t,f){clearTimeout(tToast);const o=$('toast');o.replaceChildren(t);if(f){const b=document.createElement('button');b.className='lev';b.textContent='Desfazer';b.onclick=()=>{o.hidden=true;f()};o.append(b)}else o.style.padding='12px 18px';if(f)o.style.padding='';o.hidden=false;tToast=setTimeout(()=>o.hidden=true,f?8000:4000)}
 const tenta=async f=>{try{await f();return true}catch(e){console.error(e);diz('Não ficou guardado. Tenta outra vez.');return false}};
@@ -121,15 +149,17 @@ $('notas').onclick=async e=>{
 for(const v of ['nova','feita'])$('v-'+v).onclick=()=>{ver=v;edita=null;for(const x of ['nova','feita'])$('v-'+x).setAttribute('aria-pressed',x===v);notas()};
 $('texto').value=leLocal('sala.rascunho');$('texto').oninput=e=>guardaLocal('sala.rascunho',e.target.value);$('onde').onchange=e=>guardaLocal('sala.onde',e.target.value);
 $('nova').onsubmit=async e=>{e.preventDefault();const v=$('texto').value.trim();if(!v){$('texto').focus();return}if(!db)return;$('guarda').disabled=true;const agora=new Date().toISOString(),id=agora.replace(/\D/g,'').slice(0,17)+Math.random().toString(36).slice(2,6);
-  if(await tenta(()=>db.doc('notas/'+id).set({texto:v,tela:$('onde').value,estado:'nova',criada:agora}))){if($('texto').value.trim()===v){$('texto').value='';guardaLocal('sala.rascunho','')}if(ver!=='nova')$('v-nova').click();diz('Nota guardada.')}$('guarda').disabled=false};
-$('copia').onclick=async()=>{try{await navigator.clipboard.writeText(porFazer().map(n=>`- [${nomeDe(n.tela)}] ${n.texto}`).join('\n'));diz('Notas copiadas.')}catch{diz('O browser não deixou copiar.')}};
+  if(await tenta(()=>db.doc('notas/'+id).set({texto:v,tela:$('onde').value,tipo:document.querySelector('[name=tipo]:checked').value,urgente:$('urgente').checked,...(fotoNota?{foto:fotoNota[0],legenda:fotoNota[1]}:{}),estado:'nova',criada:agora}))){if($('texto').value.trim()===v){$('texto').value='';guardaLocal('sala.rascunho','')}if(ver!=='nova')$('v-nova').click();$('urgente').checked=false;document.querySelector('[name=tipo]').checked=true;poeFoto(null);$('busca').value='';$('filtra').value='';notas();diz('Nota guardada.')}$('guarda').disabled=false};
+$('busca').oninput=notas;$('filtra').onchange=notas;
+$('copia').onclick=async()=>{try{await navigator.clipboard.writeText(porFazer().map(n=>`- [${nomeDe(n.tela)}, ${TIPO[n.tipo]||TIPO.mudar}${n.urgente?', urgente':''}${n.legenda?', foto: '+n.legenda:''}] ${n.texto}`).join('\n'));diz('Notas copiadas.')}catch{diz('O browser não deixou copiar.')}};
 fetch('estado.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{E=j;telas();notas()}).catch(e=>{console.error(e);$('quando').textContent='As telas não abriram. Recarrega a página.'});
 notas();
 const demora=setTimeout(()=>{if(!pronto)$('aviso').textContent='As notas estão a demorar a abrir. O que escreveres fica aqui como rascunho.'},10000);
 (async()=>{
   let d=null;try{d=await window.claude?.use('db')}catch(e){console.error(e)}
   if(!d){clearTimeout(demora);$('aviso').textContent='Aqui não dá para guardar notas. Abre a sala no claude.ai, com a tua conta.';return}
-  db=d;d.collection('notas').onSnapshot(s=>{clearTimeout(demora);N=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata?.fromCache||N.length){pronto=true;$('guarda').disabled=false;$('aviso').textContent=''}notas()},e=>{console.error(e);clearTimeout(demora);$('aviso').textContent='As notas não abriram. Recarrega a página.'});
+  db=d;for(const [c,o] of [['opinioes',OP],['decisoes',DE]])d.collection(c).onSnapshot(s=>{for(const k in o)delete o[k];for(const x of s.docs)o[x.id]=x.data();contas();marca()},e=>console.error(e));
+  d.collection('notas').onSnapshot(s=>{clearTimeout(demora);N=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata?.fromCache||N.length){pronto=true;$('guarda').disabled=false;$('aviso').textContent=''}notas()},e=>{console.error(e);clearTimeout(demora);$('aviso').textContent='As notas não abriram. Recarrega a página.'});
 })();
 }
 </script></body></html>

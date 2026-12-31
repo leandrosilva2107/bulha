@@ -1,43 +1,806 @@
 {
-"atualizado": "30/12/2026, 23:18",
-"jogo": "https://claude.ai/artifact/TmuBYTizecSztHvbWT8AwE",
-"telas": [
-{"id": "inicio", "nome": "Ecrã inicial", "img": "img/inicio.jpg", "luz": "ti", "resumo": "A entrada do Zé Bob é nova. Falta a tua opinião.",
- "esta": ["As quatro personagens têm entrada própria: Zé Bob, Pseudo, Donny e Yipsilon.", "A do Zé Bob dura 7,5 segundos: rebenta o muro, roda o mapa e pousa o martelo no ombro.", "Há perfil, loja, personagens e a caixinha do mapa."],
- "falta": ["Ver no teu telemóvel se prende quando o muro rebenta.", "Dizeres se gostas da pose e da cara do Pseudo.", "Amigos e clã só mostram um aviso: precisam de jogo online."],
- "codigo": ["palco.js", "zebob.js", "pseudo.js", "donny.js", "main.js"]},
-{"id": "partida", "nome": "Partida", "img": "img/partida.jpg", "luz": "ti", "resumo": "Joga-se do início ao fim com 11 bots.",
- "esta": ["12 jogadores. Quem cai fica de fora e no fim volta-se ao ecrã inicial.", "Safe em círculo, à sorte, devagar e sem avisos.", "Minimapa, vivos, kills e tempo à esquerda; lista de kills à direita."],
- "falta": ["Confirmares se corre fluido no telemóvel.", "Equilibrar: nas simulações, o Pseudo ganha quase sempre."],
- "codigo": ["sim.js", "safe.js", "bots.js", "cena.js", "main.js", "avisos.js"]},
-{"id": "personagens", "nome": "Personagens", "img": "img/personagens.jpg", "luz": "ti", "resumo": "Quatro jogáveis. O aspeto ainda não é final.",
- "esta": ["Zé Bob: martelada e parede de tijolo.", "Pseudo: garras e lobisomem.", "Donny: fruta e raízes que prendem.", "Yipsilon: braço elástico, escudo e poça de gosma."],
- "falta": ["A tua opinião sobre a cara, as luvas e a roupa do Pseudo, e sobre o lobisomem novo.", "A tua opinião sobre o super e o andar do Yipsilon.", "Decidir a segunda manha do Donny e as manhas do Yipsilon.", "Decidir o ponto fraco de cada uma e as melhorias da final que faltam."],
- "codigo": ["figura.js", "modelos.js", "golpes.js", "gosma.js", "vinhas.js"]},
-{"id": "mapa", "nome": "Mapa", "img": "img/mapa.jpg", "inteira": true, "luz": "ti", "resumo": "O supermercado já está no editor, para o mudares.",
- "esta": ["Supermercado inteiro, com as zonas todas juntas e uma rua à porta.", "Está no editor online e num ficheiro no teu PC.", "Tem esconderijos onde se entra, se salta ou que se partem."],
- "falta": ["Mudares o que quiseres no editor e avisares quando acabares: só depois passa para o jogo.", "Pensar nos próximos mapas."],
- "codigo": ["zona.js", "zona-mercado.json", "mapas/editor", "mapas/passa-ao-jogo.js"]},
-{"id": "cartoes", "nome": "Cartões dos jogadores", "img": "img/cartoes.jpg", "inteira": true, "luz": "ok", "resumo": "No jogo. Fechaste esta conversa a 30/12.",
- "esta": ["12 cartões, por ordem à sorte, com fundo, emblema e moldura de cada jogador.", "Há 4 fundos, 4 emblemas e 4 molduras, para teste."],
- "falta": ["Decidir o que dá experiência: o teu nível está parado."],
- "codigo": ["cartoes.js", "cartoes.css", "arranque.js"]},
-{"id": "local", "nome": "Escolha do local", "img": "img/local.jpg", "inteira": true, "luz": "ok", "resumo": "Polida a 30/12 e já no jogo.",
- "esta": ["Cada um escolhe à vez, de quem tem menos medalhas para quem tem mais.", "6 segundos por jogador. A zona escolhida acende a amarelo.", "20 locais à volta do mapa."],
- "falta": ["Em ecrãs muito pequenos, um nome ainda pode tocar no marcador do lado."],
- "codigo": ["entrada.js", "entrada.css"]},
-{"id": "itens", "nome": "Rebuçados e itens", "img": "img/itens.jpg", "luz": "ti", "resumo": "Tudo no jogo, à espera da tua opinião.",
- "esta": ["19 máquinas de rebuçados. Cada rebuçado dá mais 5% de vida e de dano.", "Seis itens especiais, que caem em sítios anunciados.", "A imagem é de 26/12 e mostra três dos seis itens."],
- "falta": ["Dizeres se gostas da queda dos drops e dos itens.", "Decidir de onde salta o item em cada sala. Hoje sai do centro."],
- "codigo": ["doces.js", "itens.js", "safe.js"]},
-{"id": "decidir", "nome": "Por decidir", "luz": "ti", "resumo": "O que só tu podes decidir.",
- "lista": ["O que dá experiência", "Como volta o torneio", "Pontos fracos e manhas", "Nome do jogo"],
- "esta": ["O que dá experiência. Proposta: cada partida, conforme o lugar e as kills.", "Como volta o torneio com final. O código existe, mas está fora do menu.", "Pontos fracos, manhas e melhorias da final das personagens.", "Medalhas conforme o nível que já se tem.", "Nome do jogo: Bulha! é provisório.", "Mais à frente: cartões de carimbos, clãs e amigos, e passar a aplicação."],
- "falta": [], "codigo": ["docs/PROXIMOS-PASSOS.md", "docs/DECISOES.md"]},
-{"id": "codigo", "nome": "Código e mudanças", "luz": "ok", "dizluz": "Guardado", "resumo": "Guardado no repositório privado.",
- "lista": ["30/12 Entrada do Zé Bob", "30/12 Mapa no editor", "30/12 Escolha do local polida", "29/12 Cartões novos"],
- "esta": ["Regras: sim.js, safe.js, doces.js, bots.js.", "O que se vê: cena.js, zona.js, figura.js, modelos.js e os efeitos.", "Ecrãs: main.js, palco.js, cartoes.js, entrada.js, avisos.js.", "O passo a passo está no histórico do repositório."],
- "falta": ["A entrada do Zé Bob e o mapa no editor estão guardados à parte, por juntar à versão principal."],
- "codigo": ["AGENTS.md", "docs/CODIGO.md"], "link": ["Abrir o repositório", "https://github.com/leandrosilva2107/bulha"]}
-]
+ "atualizado": "31/12/2026, 00:35",
+ "jogo": "https://claude.ai/artifact/TmuBYTizecSztHvbWT8AwE",
+ "grupos": [
+  [
+   "ecras",
+   "Ecrãs"
+  ],
+  [
+   "partida",
+   "Partida"
+  ],
+  [
+   "gente",
+   "Personagens"
+  ],
+  [
+   "mapa",
+   "Mapa"
+  ],
+  [
+   "resto",
+   "Decisões e código"
+  ]
+ ],
+ "telas": [
+  {
+   "id": "inicio",
+   "nome": "Ecrã inicial",
+   "grupo": "ecras",
+   "luz": "ti",
+   "resumo": "A entrada do Zé Bob é nova. Falta a tua opinião.",
+   "fotos": [
+    [
+     "img/inicio.jpg",
+     "O ecrã inicial com o Zé Bob"
+    ],
+    [
+     "img/entrada-obras-0.jpg",
+     "Zé Bob: rebenta o muro"
+    ],
+    [
+     "img/entrada-obras-2.jpg",
+     "Zé Bob: martelo ao ombro"
+    ],
+    [
+     "img/entrada-lobo-1.jpg",
+     "Pseudo: o rugido do lobisomem"
+    ],
+    [
+     "img/entrada-lobo-7.jpg",
+     "Pseudo: a pose final"
+    ],
+    [
+     "img/entrada-arvore-0.jpg",
+     "Donny: as raízes formam o tronco"
+    ],
+    [
+     "img/entrada-arvore-7.jpg",
+     "Donny: a pose final"
+    ],
+    [
+     "img/entrada-sombra-0.jpg",
+     "Yipsilon: sai da poça"
+    ],
+    [
+     "img/entrada-sombra-6.jpg",
+     "Yipsilon: a pose final"
+    ]
+   ],
+   "esta": [
+    "As quatro personagens têm entrada própria.",
+    "A do Zé Bob dura 7,5 segundos: rebenta o muro, roda o mapa e pousa o martelo no ombro."
+   ],
+   "falta": [
+    "Ver no teu telemóvel se prende quando o muro rebenta.",
+    "Dizeres se gostas da pose e da cara do Pseudo.",
+    "Amigos e clã só mostram um aviso: precisam de jogo online."
+   ],
+   "codigo": [
+    "palco.js",
+    "zebob.js",
+    "pseudo.js",
+    "donny.js"
+   ],
+   "decisoes": [
+    {
+     "id": "entrada-prende",
+     "pergunta": "A entrada do Zé Bob prende no teu telemóvel?",
+     "opcoes": [
+      "Corre bem",
+      "Prende um pouco",
+      "Prende muito"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "menus",
+   "nome": "Menus e perfil",
+   "grupo": "ecras",
+   "luz": "ti",
+   "resumo": "Loja, perfil, missões e opções. Falta a tua opinião.",
+   "fotos": [
+    [
+     "img/menu-perfil.jpg",
+     "Perfil, com números de exemplo"
+    ],
+    [
+     "img/menu-loja.jpg",
+     "Loja, com números de exemplo"
+    ],
+    [
+     "img/menu-gente.jpg",
+     "Ecrã das personagens"
+    ],
+    [
+     "img/menu-novidades.jpg",
+     "Missões e novidades"
+    ],
+    [
+     "img/menu-opcoes.jpg",
+     "Opções"
+    ]
+   ],
+   "esta": [
+    "Perfil com medalhas, kills e colocação média.",
+    "Loja com visuais e peças para o cartão.",
+    "Três missões por dia."
+   ],
+   "falta": [
+    "Uma missão ainda pede para jogar torneios, que estão fora do menu.",
+    "Nas opções só há o som para mudar."
+   ],
+   "codigo": [
+    "main.js"
+   ],
+   "decisoes": [
+    {
+     "id": "opcoes-menu",
+     "pergunta": "O que juntamos primeiro às opções?",
+     "opcoes": [
+      "Qualidade dos gráficos",
+      "Tamanho e posição dos botões",
+      "Volume da música e dos efeitos"
+     ],
+     "sugiro": 1,
+     "nota": "Hoje só dá para ligar e desligar o som."
+    }
+   ]
+  },
+  {
+   "id": "cartoes",
+   "nome": "Cartões dos jogadores",
+   "grupo": "ecras",
+   "luz": "ok",
+   "resumo": "No jogo. Fechaste esta conversa a 30/12.",
+   "fotos": [
+    [
+     "img/cartoes.jpg",
+     "Os 12 cartões antes da partida"
+    ],
+    [
+     "img/menu-cartao.jpg",
+     "Onde se muda o cartão"
+    ]
+   ],
+   "esta": [
+    "12 cartões, por ordem à sorte, com fundo, emblema e moldura de cada jogador.",
+    "Há 4 fundos, 4 emblemas e 4 molduras, para teste."
+   ],
+   "falta": [
+    "Decidir o que dá experiência: o teu nível está parado."
+   ],
+   "codigo": [
+    "cartoes.js",
+    "cartoes.css",
+    "arranque.js"
+   ],
+   "inteira": true
+  },
+  {
+   "id": "local",
+   "nome": "Escolha do local",
+   "grupo": "ecras",
+   "luz": "ok",
+   "resumo": "Polida a 30/12 e já no jogo.",
+   "fotos": [
+    [
+     "img/local.jpg",
+     "A escolha do local, como está agora"
+    ],
+    [
+     "img/local-antes.jpg",
+     "Como era antes de ser polida"
+    ],
+    [
+     "img/local-mapa.jpg",
+     "O mapa sem marcadores"
+    ]
+   ],
+   "esta": [
+    "Cada um escolhe à vez, de quem tem menos medalhas para quem tem mais.",
+    "6 segundos por jogador. A zona escolhida acende a amarelo.",
+    "20 locais à volta do mapa."
+   ],
+   "falta": [
+    "Em ecrãs muito pequenos, um nome ainda pode tocar no marcador do lado."
+   ],
+   "codigo": [
+    "entrada.js",
+    "entrada.css"
+   ],
+   "inteira": true
+  },
+  {
+   "id": "partida",
+   "nome": "Partida",
+   "grupo": "partida",
+   "luz": "ti",
+   "resumo": "Joga-se do início ao fim com 11 bots.",
+   "fotos": [
+    [
+     "img/partida.jpg",
+     "Uma partida a decorrer"
+    ],
+    [
+     "img/partida-luta.jpg",
+     "Vários jogadores no mesmo sítio"
+    ],
+    [
+     "img/partida-perto.jpg",
+     "Vida, ataque e rebuçados por cima de cada um"
+    ]
+   ],
+   "esta": [
+    "12 jogadores. Quem cai fica de fora e no fim volta-se ao ecrã inicial.",
+    "Minimapa, vivos, kills e tempo à esquerda; lista de kills à direita."
+   ],
+   "falta": [
+    "Confirmares se corre fluido no telemóvel.",
+    "Equilibrar: nas simulações, o Pseudo ganha quase sempre."
+   ],
+   "codigo": [
+    "sim.js",
+    "bots.js",
+    "cena.js",
+    "main.js"
+   ],
+   "decisoes": [
+    {
+     "id": "fluidez",
+     "pergunta": "A partida corre fluida no teu telemóvel?",
+     "opcoes": [
+      "Sempre",
+      "Às vezes prende",
+      "Prende muito"
+     ]
+    },
+    {
+     "id": "bots",
+     "pergunta": "Como estão os bots?",
+     "opcoes": [
+      "Fáceis demais",
+      "Bem assim",
+      "Difíceis demais"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "safe",
+   "nome": "Safe",
+   "grupo": "partida",
+   "luz": "ti",
+   "resumo": "No jogo, lenta e sem avisos.",
+   "fotos": [
+    [
+     "img/safe.jpg",
+     "O roxo é fora da safe"
+    ],
+    [
+     "img/safe-b.jpg",
+     "A beira da safe junto à praça"
+    ],
+    [
+     "img/safe-a.jpg",
+     "A safe a passar no jardim"
+    ],
+    [
+     "img/safe-prox.jpg",
+     "A linha branca mostra a próxima safe"
+    ]
+   ],
+   "esta": [
+    "Fecha em círculo, à sorte, e acaba numa das salas.",
+    "Tira o mesmo a toda a gente: 30 de vida por segundo, valor de teste.",
+    "No minimapa, o roxo é fora da safe e o círculo branco é a próxima."
+   ],
+   "falta": [
+    "Dizeres se o ritmo está bom."
+   ],
+   "codigo": [
+    "safe.js"
+   ],
+   "decisoes": [
+    {
+     "id": "safe-ritmo",
+     "pergunta": "Como está a velocidade da safe?",
+     "opcoes": [
+      "Mais lenta",
+      "Bem assim",
+      "Mais rápida"
+     ]
+    },
+    {
+     "id": "safe-dano",
+     "pergunta": "E o dano fora da safe?",
+     "opcoes": [
+      "Menos dano",
+      "Bem assim",
+      "Mais dano"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "itens",
+   "nome": "Rebuçados e itens",
+   "grupo": "partida",
+   "luz": "ti",
+   "resumo": "Tudo no jogo, à espera da tua opinião.",
+   "fotos": [
+    [
+     "img/itens.jpg",
+     "Três dos seis itens, a 26/12"
+    ],
+    [
+     "img/itens-queda.jpg",
+     "A queda de um drop, passo a passo"
+    ],
+    [
+     "img/itens-aviso.jpg",
+     "O aviso de um drop"
+    ]
+   ],
+   "esta": [
+    "19 máquinas de rebuçados. Cada rebuçado dá mais 5% de vida e de dano.",
+    "Seis itens especiais, que caem em sítios anunciados."
+   ],
+   "falta": [
+    "Dizeres se gostas da queda dos drops e dos itens."
+   ],
+   "codigo": [
+    "doces.js",
+    "itens.js",
+    "safe.js",
+    "avisos.js"
+   ],
+   "decisoes": [
+    {
+     "id": "item-salta",
+     "pergunta": "De onde deve saltar o item em cada sala?",
+     "opcoes": [
+      "Do objeto principal da sala",
+      "Do centro, como hoje"
+     ],
+     "sugiro": 0
+    }
+   ]
+  },
+  {
+   "id": "personagens",
+   "nome": "As quatro juntas",
+   "grupo": "gente",
+   "luz": "ti",
+   "resumo": "Quatro jogáveis. O aspeto ainda não é final.",
+   "fotos": [
+    [
+     "img/personagens.jpg",
+     "As quatro personagens"
+    ],
+    [
+     "img/quatro.jpg",
+     "Lado a lado, com o lobisomem, a 26/12"
+    ],
+    [
+     "img/quatro-caras.jpg",
+     "As quatro caras"
+    ]
+   ],
+   "esta": [
+    "Todas têm a mesma luz e o mesmo acabamento, para serem do mesmo jogo."
+   ],
+   "falta": [
+    "Decidir o ponto fraco de cada uma e as melhorias da final que faltam."
+   ],
+   "codigo": [
+    "figura.js",
+    "modelos.js"
+   ],
+   "decisoes": [
+    {
+     "id": "redesenho",
+     "pergunta": "Qual queres redesenhar primeiro?",
+     "opcoes": [
+      "Zé Bob",
+      "Pseudo",
+      "Donny",
+      "Yipsilon"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zebob",
+   "nome": "Zé Bob",
+   "grupo": "gente",
+   "luz": "ti",
+   "resumo": "Entrada nova. O resto está no jogo.",
+   "fotos": [
+    [
+     "img/zebob-cara.jpg",
+     "Zé Bob de perto"
+    ],
+    [
+     "img/zebob-corpo.jpg",
+     "Zé Bob de corpo inteiro"
+    ],
+    [
+     "img/obras-ataque-4.jpg",
+     "Ataque: a martelada racha o chão"
+    ],
+    [
+     "img/obras-super-2.jpg",
+     "Super: a parede a levantar-se"
+    ],
+    [
+     "img/obras-super-4.jpg",
+     "Super: a parede pronta"
+    ]
+   ],
+   "esta": [
+    "Ataque: martela o chão. Segurar aumenta a área e o dano.",
+    "Super: parede de tijolo.",
+    "Manha: capacete."
+   ],
+   "falta": [
+    "Dizeres se gostas da entrada nova.",
+    "Decidir o ponto fraco."
+   ],
+   "codigo": [
+    "golpes.js",
+    "zebob.js"
+   ]
+  },
+  {
+   "id": "pseudo",
+   "nome": "Pseudo",
+   "grupo": "gente",
+   "luz": "ti",
+   "resumo": "Cara, luvas e lobisomem à tua espera.",
+   "fotos": [
+    [
+     "img/pseudo-cara.jpg",
+     "Pseudo de perto"
+    ],
+    [
+     "img/pseudo-corpo.jpg",
+     "Pseudo de corpo inteiro"
+    ],
+    [
+     "img/pseudo-rosto.jpg",
+     "Cara e luvas"
+    ],
+    [
+     "img/pseudo-roupa.jpg",
+     "De vários lados"
+    ],
+    [
+     "img/lobisomem.jpg",
+     "O lobisomem"
+    ],
+    [
+     "img/lobo-ataque-1.jpg",
+     "Ataque: garras"
+    ],
+    [
+     "img/lobo-super-2.jpg",
+     "Super: vira lobisomem"
+    ],
+    [
+     "img/lobo-salto-3.jpg",
+     "Lobisomem: cai em cima do adversário"
+    ]
+   ],
+   "esta": [
+    "Ataque: garras, uma mão de cada vez. A faixa amarela dá sempre crítico.",
+    "Super: lobisomem que salta por cima de obstáculos.",
+    "Manhas: faro e lamber as feridas."
+   ],
+   "falta": [
+    "A tua opinião sobre a cara, as luvas, a roupa e o lobisomem.",
+    "Nas simulações ganha quase sempre."
+   ],
+   "codigo": [
+    "golpes.js",
+    "pseudo.js"
+   ],
+   "decisoes": [
+    {
+     "id": "pseudo-forte",
+     "pergunta": "O Pseudo ganha quase sempre. O que mudamos?",
+     "opcoes": [
+      "Dar menos dano",
+      "Ter menos vida",
+      "Lobisomem dura menos",
+      "Não mexer por agora"
+     ],
+     "sugiro": 2,
+     "nota": "Isto vem de partidas só com bots."
+    }
+   ]
+  },
+  {
+   "id": "donny",
+   "nome": "Donny",
+   "grupo": "gente",
+   "luz": "ti",
+   "resumo": "No jogo. Falta decidir a segunda manha.",
+   "fotos": [
+    [
+     "img/donny-cara.jpg",
+     "Donny de perto"
+    ],
+    [
+     "img/donny-corpo.jpg",
+     "Donny de corpo inteiro"
+    ],
+    [
+     "img/arvore-ataque-0.jpg",
+     "Ataque: a fruta a sair"
+    ],
+    [
+     "img/arvore-super-1.jpg",
+     "Super: as raízes a caminho"
+    ],
+    [
+     "img/arvore-super-2.jpg",
+     "Super: as raízes prendem"
+    ]
+   ],
+   "esta": [
+    "Ataque: atira fruta. Tem três munições.",
+    "Super: raízes que prendem 1,7 segundos.",
+    "Manha: casca grossa."
+   ],
+   "falta": [
+    "Decidir a segunda manha e o ponto fraco."
+   ],
+   "codigo": [
+    "golpes.js",
+    "vinhas.js",
+    "donny.js"
+   ]
+  },
+  {
+   "id": "yipsilon",
+   "nome": "Yipsilon",
+   "grupo": "gente",
+   "luz": "ti",
+   "resumo": "Super e andar à tua espera.",
+   "fotos": [
+    [
+     "img/yipsilon-cara.jpg",
+     "Yipsilon de perto"
+    ],
+    [
+     "img/yipsilon-corpo.jpg",
+     "Yipsilon de corpo inteiro"
+    ],
+    [
+     "img/sombra-ataque-1.jpg",
+     "Segurar: o braço elástico"
+    ],
+    [
+     "img/sombra-escudo-0.jpg",
+     "Toque: o escudo empurra"
+    ],
+    [
+     "img/sombra-super-2.jpg",
+     "Super: a poça de gosma"
+    ]
+   ],
+   "esta": [
+    "Segurar: braço elástico que o puxa. Toque: escudo que empurra.",
+    "Super: poça de gosma."
+   ],
+   "falta": [
+    "A tua opinião sobre o super e o andar.",
+    "Decidir as manhas: ainda não tem nenhuma."
+   ],
+   "codigo": [
+    "golpes.js",
+    "gosma.js"
+   ]
+  },
+  {
+   "id": "mapa",
+   "nome": "Mapa inteiro",
+   "grupo": "mapa",
+   "luz": "ti",
+   "resumo": "O supermercado já está no editor, para o mudares.",
+   "fotos": [
+    [
+     "img/mapa.jpg",
+     "O supermercado visto de cima"
+    ],
+    [
+     "img/mapa-inclinado.jpg",
+     "O supermercado inclinado, como na escolha do local"
+    ]
+   ],
+   "esta": [
+    "Supermercado inteiro, com as zonas todas juntas e uma rua à porta.",
+    "Está no editor online e num ficheiro no teu PC.",
+    "Tem esconderijos onde se entra, se salta ou que se partem."
+   ],
+   "falta": [
+    "Mudares o que quiseres no editor e avisares quando acabares: só depois passa para o jogo."
+   ],
+   "codigo": [
+    "zona.js",
+    "mapas/editor",
+    "mapas/passa-ao-jogo.js"
+   ],
+   "inteira": true,
+   "decisoes": [
+    {
+     "id": "mapa-segue",
+     "pergunta": "O que fazemos a seguir nos mapas?",
+     "opcoes": [
+      "Afinar o supermercado",
+      "Começar um mapa novo"
+     ],
+     "sugiro": 0
+    }
+   ]
+  },
+  {
+   "id": "zonas",
+   "nome": "Zonas do mapa",
+   "grupo": "mapa",
+   "luz": "ok",
+   "resumo": "As 12 zonas, vistas dentro do jogo.",
+   "fotos": [
+    [
+     "img/zona-fruta.jpg",
+     "Fruta e legumes"
+    ],
+    [
+     "img/zona-peixaria.jpg",
+     "Peixaria"
+    ],
+    [
+     "img/zona-talho.jpg",
+     "Talho"
+    ],
+    [
+     "img/zona-padaria.jpg",
+     "Padaria"
+    ],
+    [
+     "img/zona-jardim.jpg",
+     "Jardim"
+    ],
+    [
+     "img/zona-praca.jpg",
+     "Praça central"
+    ],
+    [
+     "img/zona-caixas.jpg",
+     "Caixas"
+    ],
+    [
+     "img/zona-armazem.jpg",
+     "Armazém"
+    ],
+    [
+     "img/zona-roupa.jpg",
+     "Roupa"
+    ],
+    [
+     "img/zona-vinhos.jpg",
+     "Vinhos"
+    ],
+    [
+     "img/zona-bebidas.jpg",
+     "Bebidas"
+    ],
+    [
+     "img/zona-brinquedos.jpg",
+     "Brinquedos"
+    ]
+   ],
+   "esta": [
+    "Cada zona tem chão, cores e objetos próprios.",
+    "Há uma máquina de rebuçados em todas."
+   ],
+   "falta": [
+    "Dizeres que zona está mais fraca. Podes anotar em cima de cada fotografia."
+   ],
+   "codigo": [
+    "zona.js",
+    "zona-mercado.json"
+   ]
+  },
+  {
+   "id": "decidir",
+   "nome": "Por decidir",
+   "grupo": "resto",
+   "luz": "ti",
+   "resumo": "O que só tu podes decidir.",
+   "fotos": [],
+   "esta": [
+    "Medalhas conforme o nível que já se tem.",
+    "Pontos fracos, manhas e melhorias da final das personagens.",
+    "Mais à frente: cartões de carimbos, clãs e amigos, e passar a aplicação."
+   ],
+   "falta": [],
+   "codigo": [
+    "docs/PROXIMOS-PASSOS.md",
+    "docs/DECISOES.md"
+   ],
+   "lista": [
+    "O que dá experiência",
+    "Como volta o torneio",
+    "Pontos fracos e manhas",
+    "Nome do jogo"
+   ],
+   "decisoes": [
+    {
+     "id": "experiencia",
+     "pergunta": "O que deve dar experiência?",
+     "opcoes": [
+      "Cada partida, pelo lugar e pelas kills",
+      "Só as missões",
+      "Partidas e missões"
+     ],
+     "sugiro": 0,
+     "nota": "O teu nível está parado: só o torneio dava experiência."
+    },
+    {
+     "id": "torneio",
+     "pergunta": "Como volta o torneio com final?",
+     "opcoes": [
+      "Um modo à parte no menu",
+      "Só em certos dias",
+      "Fica de fora por agora"
+     ],
+     "sugiro": 0
+    },
+    {
+     "id": "nome",
+     "pergunta": "O nome do jogo fica Bulha!?",
+     "opcoes": [
+      "Fica Bulha!",
+      "Quero outro nome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "codigo",
+   "nome": "Código e mudanças",
+   "grupo": "resto",
+   "luz": "ok",
+   "resumo": "Guardado no repositório privado.",
+   "fotos": [],
+   "esta": [
+    "Regras: sim.js, safe.js, doces.js, bots.js.",
+    "O que se vê: cena.js, zona.js, figura.js, modelos.js e os efeitos.",
+    "Ecrãs: main.js, palco.js, cartoes.js, entrada.js, avisos.js.",
+    "O passo a passo está no histórico do repositório."
+   ],
+   "falta": [
+    "A entrada do Zé Bob e o mapa no editor estão guardados à parte, por juntar à versão principal."
+   ],
+   "codigo": [
+    "AGENTS.md",
+    "docs/CODIGO.md"
+   ],
+   "lista": [
+    "30/12 Entrada do Zé Bob",
+    "30/12 Mapa no editor",
+    "30/12 Escolha do local polida",
+    "29/12 Cartões novos"
+   ],
+   "dizluz": "Guardado",
+   "link": [
+    "Abrir o repositório",
+    "https://github.com/leandrosilva2107/bulha"
+   ]
+  }
+ ]
 }
