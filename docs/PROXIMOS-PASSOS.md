@@ -9,6 +9,7 @@ Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro pe
 - Mapa novo no editor.
 
 ## À espera da opinião do Jorge
+- Garagem do ecrã inicial (31/12). A seguir: o que aparece no ecrã, depois o estilo dos botões, que ainda são caixas pesadas.
 - Zé Bob redesenhado (31/12, à espera da opinião do Jorge): corpo contínuo em vez de peças, contorno fino, mesmos ossos e movimentos. Gera-se com jogo/fontes/zebob2-esculpe.py e depois `boneco` de mapas/alivia.py.
 - Yipsilon redesenhado (31/12, à espera da opinião do Jorge): uma só pele dos ombros aos sapatos, elmo, capa de ombros; mesmos ossos e movimentos. Gera-se com jogo/fontes/yipsilon2-esculpe.py e depois `boneco` de mapas/alivia.py.
 - Entrada do Yipsilon refeita (31/12, jogo/yipsilon.js, 5,7 s): gota, poça, sobe inteiro da cabeça aos pés com a tinta a escorrer, tira os pés, sacode a cabeça e agacha-se.

@@ -34,7 +34,7 @@ const Figura = (() => {
   // clarão de quem leva: coral na personagem de quem joga, branco leve nas outras; apaga-se depressa
   const levou = (b, q) => { b.mat.clarao.value = q.hurt > 0 ? Math.min(1, q.hurt / .15) * (q.eu ? .62 : .42) : 0; if (q.eu) b.mat.corClarao.setRGB(1, .36, .27); else b.mat.corClarao.setRGB(1, 1, 1); };
   // luz calculada ponto a ponto: passa devagar da luz para a sombra, sem degraus, e a sombra fica na cor da própria peça. O detalhe (pelo, casca, tecido) é feito aqui, na pose de origem, por isso acompanha o corpo
-  const LUZ = new V3(-.58, .70, .42).normalize(), ALTO = { obras: 90, lobo: 100, lobis: 100, arvore: 100, sombra: 158 }, TIPO = { obras: 0, lobo: 1, lobis: 1, arvore: 2, sombra: 3 };
+  const LUZ = new V3(-.58, .70, .42).normalize(), LUZ0 = LUZ.clone(), uAc = { value: new V3(1, 1, 1) }, uAe = { value: new V3(1, 1, 1) }, ALTO = { obras: 90, lobo: 100, lobis: 100, arvore: 100, sombra: 158 }, TIPO = { obras: 0, lobo: 1, lobis: 1, arvore: 2, sombra: 3 };
   // braço de borracha: enquanto estica, cada ponto do braço vai para uma curva lisa entre o ombro (uS0) e o pulso (uS1), em vez de dobrar só nos ossos. uSp = [lado, quanto, onda, fase]; uSf = grossura
   function borracha(m, U) {
     const antes = m.onBeforeCompile, ch = m.customProgramCacheKey(); m.onBeforeCompile = s => { antes(s); Object.assign(s.uniforms, U); const n = ESC.sombra.ossos.map(o => o[0]); s.vertexShader = `#define BD ${n.indexOf('bracoD')}.\n#define BE ${n.indexOf('bracoE')}.\nuniform vec3 uS0, uS1, uSY, uSZ; uniform vec4 uSp; uniform float uSf;
@@ -54,10 +54,10 @@ const Figura = (() => {
 void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n); if (uW.z > .5) { vec3 m = normalize(n * normalMatrix); emerge(p, m, vG); n = normalize(normalMatrix * m); } }\n`;
   function material(kind) {
     const m = zonar(new THREE.MeshBasicMaterial({ vertexColors: true })), z = m.onBeforeCompile, f = { value: 0 }, fc = { value: new THREE.Color(1, 1, 1) }, uG = { value: 1 }, uW = { value: new THREE.Vector4(0, 0, 0, 0) }, uD = { value: new THREE.Vector4(0, 30, 0, 0) }, tipo = TIPO[kind] ?? 0;
-    m.onBeforeCompile = s => { z(s); s.uniforms.uF = f; if (tipo === 3) { s.uniforms.uG = uG; s.uniforms.uW = uW; s.uniforms.uD = uD; } s.uniforms.uC = fc; s.uniforms.uL = { value: LUZ };
+    m.onBeforeCompile = s => { z(s); s.uniforms.uF = f; if (tipo === 3) { s.uniforms.uG = uG; s.uniforms.uW = uW; s.uniforms.uD = uD; } s.uniforms.uC = fc; s.uniforms.uL = { value: LUZ }; s.uniforms.uAc = uAc; s.uniforms.uAe = uAe;
       s.vertexShader = 'attribute vec2 mt; varying vec2 vMt; varying vec3 vN, vP, vO;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvMt = mt; vN = transformedNormal; vP = mvPosition.xyz; vO = position;');
       if (tipo === 3) s.vertexShader = GOSMA + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ngosma(transformed, transformedNormal);');
-      s.fragmentShader = `${tipo === 3 ? 'uniform float uG; varying float vG;' : ''} uniform float uF; uniform vec3 uL, uC; varying vec2 vMt; varying vec3 vN, vP, vO;
+      s.fragmentShader = `${tipo === 3 ? 'uniform float uG; varying float vG;' : ''} uniform float uF; uniform vec3 uL, uC, uAc, uAe; varying vec2 vMt; varying vec3 vN, vP, vO;
         float hs(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
         float ru(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 u = vec2(0., 1.); return mix(mix(mix(hs(i), hs(i + u.yxx), f.x), mix(hs(i + u.xyx), hs(i + u.yyx), f.x), f.y), mix(mix(hs(i + u.xxy), hs(i + u.yxy), f.x), mix(hs(i + u.xyy), hs(i + u.yyy), f.x), f.y), f.z); }
         ` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -68,7 +68,7 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
           : tipo === 3 ? `float luz = (1. - vG) * smoothstep(.22, .45, c.r - max(c.g, c.b * .9)); c = mix(c, vec3(.012, .008, .022), vG); vec3 c0 = c; c *= mix(vec3(1.55, 1.22, 1.8), vec3(1.), vG);` : ''}
           float d = dot(n, l), ao = smoothstep(.0, .75, vMt.y), h = .5 + .5 * dot(n, cima), t = smoothstep(-.3, .72, d - (1. - ao) * .22), cinza = dot(c, vec3(.3, .5, .2));
           c = mix(vec3(cinza), c, 1.1) * mix(.8, 1.04, smoothstep(0., ${ALTO[kind] || 90}., vO.y));
-          vec3 escura = c * mix(vec3(.36, .29, .50), vec3(.60, .53, .76), h) + vec3(.010, .005, .022), clara = c * vec3(1.16, 1.10, 1.02); ${tipo === 3 ? 'escura *= .5; clara *= 1.5; t = smoothstep(-.1, .95, d - (1. - ao) * .22); // é quase preto: precisa de mais distância entre a luz e a sombra para se ver o volume' + String.fromCharCode(10) : ''}
+          vec3 escura = c * mix(vec3(.36, .29, .50), vec3(.60, .53, .76), h) * uAe + vec3(.010, .005, .022), clara = c * vec3(1.16, 1.10, 1.02) * uAc; ${tipo === 3 ? 'escura *= .5; clara *= 1.5; t = smoothstep(-.1, .95, d - (1. - ao) * .22); // é quase preto: precisa de mais distância entre a luz e a sombra para se ver o volume' + String.fromCharCode(10) : ''}
           vec3 r = mix(escura, clara, t) * mix(vec3(.58, .50, .64), vec3(1.), ao);
           float b = max(0., dot(n, normalize(l + e))), esg = pow(1. - max(0., dot(n, e)), 2.6), tras = smoothstep(-.2, .7, dot(n, normalize((viewMatrix * vec4(.62, .42, -.66, 0.)).xyz)));
           r += mix(c, vec3(1.), .5) * (pow(b, 9.) * .07 + vMt.x * pow(b, 48.) * .34) * ao; r += (c * .55 + vec3(.13, .11, .22)) * esg * tras * .9 * ao;
@@ -518,5 +518,7 @@ void gosma(inout vec3 p, inout vec3 n) { vG = 0.; if (uD.x > .01) derrete(p, n);
     const pisca = q.triste ? .7 : (t % 3.4) < .12 ? 1 : 0; for (const l of ['D', 'E']) { const L = l === 'D' ? -1 : 1, e = O['palp' + l]; e.scale.setScalar(Math.max(.01, pisca)); O['sob' + l].position.y = O['sob' + l].p0.y - raiva * 1.6 + (q.festa ? 3.4 : 0); O['sob' + l].rotation.z = L * ((q.festa ? -.42 : 0) + (q.triste ? -.75 : 0) + raiva * .1); } O.boca.scale.set(1 + raiva * .2, 1 + raiva * .35 + (q.festa ? .3 : 0), 1);
     levou(b, q);
   }
-  return { kit: { mao, pe, rel, raizes, articula }, cria, anima, EMERGE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
+  // luz de um sítio: multiplica a parte clara e a sombra, e muda de onde vem a luz. Sem nada, volta à luz normal
+  const luz = (clara, escura, dir) => { clara ? uAc.value.set(...clara) : uAc.value.set(1, 1, 1); escura ? uAe.value.set(...escura) : uAe.value.set(1, 1, 1); dir ? LUZ.set(...dir).normalize() : LUZ.copy(LUZ0); };
+  return { kit: { mao, pe, rel, raizes, articula }, luz, cria, anima, EMERGE, herda, carrega: Promise.resolve(), tem: k => !!ESC[k] };
 })();
