@@ -3,25 +3,40 @@
 const SAFE = { dano: 30, cada: 1, quando: [[30, 70, 130, 2500], [140, 170, 220, 1600], [230, 255, 295, 900], [305, 325, 355, 420], [365, 365, 405, 0]] };
 // aviso aos 15 s, o item aparece 30 s depois, e passados 15 s vem o aviso do seguinte
 const DROP = { primeiro: 45, cada: 45, ultimo: 360, avisa: 30, revives: 2, queda: .75, ve: 10, abuso: { dura: 10, forca: 1.6, vel: 1.22, tamanho: 1.2 } };
-const SALAS = { mercado: { ini: [3000, 3500, 4700], lim: [700, 250, 5500, 5600], l: [['no talho', 3612, 2456], ['na peixaria', 881, 2637], ['na padaria', 800, 3831], ['na fruta', 2312, 2494], ['no jardim', 925, 5106], ['na roupa', 5069, 4537], ['nos vinhos', 4925, 2894], ['nas caixas', 2944, 5144], ['no armazém', 3006, 1394], ['na praça', 2925, 3806], ['nos brinquedos', 4112, 5081], ['nas bebidas', 4112, 3831]] } };
+// As regiões principais (lista do Jorge, 31/12): só elas têm título na escolha do local e só nelas aparecem itens, sejam drops ou máquinas de rebuçados
+// cada uma: [como se diz no aviso, centro x, centro y, título, a safe pode acabar aqui (1 ou 0), contorno]
+const SALAS = { mercado: { ini: [3000, 3500, 4700], lim: [700, 250, 5500, 5600], l: [
+    ['na zona do peixe', 881, 2637, 'Peixe', 1, [[412, 2135], [1357, 2135], [1439, 2343], [1455, 2950], [1311, 3018], [481, 3007], [354, 2865], [334, 2343]]],
+    ['nas frutas', 2312, 2494, 'Frutas', 1, [[1780, 2046], [2823, 2046], [2883, 2577], [2885, 2950], [2507, 2978], [1953, 2950], [1795, 2693]]],
+    ['no armazém', 3006, 1394, 'Armazém', 1, [[1956, 442], [2473, 442], [2518, 736], [2692, 897], [2863, 684], [3085, 684], [3256, 865], [3479, 736], [3747, 897], [4047, 704], [4013, 1546], [3272, 1571], [3271, 1718], [1982, 1718]]],
+    ['nos camiões', 3084, 420, 'Camiões', 0, [[2484, 210], [2633, 89], [3964, 89], [4074, 263], [4062, 704], [3870, 897], [3747, 897], [3479, 736], [3256, 865], [3085, 684], [2863, 684], [2692, 897], [2493, 704]]],
+    ['no talho', 3612, 2456, 'Talho', 1, [[3107, 2016], [4427, 2016], [4392, 2865], [4306, 2950], [3106, 2950]]],
+    ['nos vinhos', 4925, 2894, 'Vinhos', 1, [[4530, 2046], [5335, 2058], [5730, 2565], [5414, 3546], [4526, 3370]]],
+    ['na roupa', 5069, 4537, 'Roupa', 1, [[4521, 3780], [5579, 3753], [5740, 4231], [5783, 5269], [4494, 5269], [4459, 4439]]],
+    ['na padaria', 800, 3831, 'Padaria', 1, [[515, 3426], [913, 3259], [1421, 3370], [1479, 4491], [358, 4491], [307, 4257], [425, 4084], [356, 3699]]],
+    ['no jardim', 925, 5106, 'Jardim', 1, [[307, 4558], [1526, 4558], [1720, 4787], [1608, 5342], [1594, 5502], [306, 5497]]],
+    ['nas caixas registadoras', 2944, 5144, 'Caixas registadoras', 1, [[2190, 4797], [2623, 4619], [3323, 4604], [3734, 4797], [3761, 5511], [2104, 5511], [2103, 5072]]],
+    ['na rua', 2980, 5850, 'Rua', 0, [[1670, 5583], [4297, 5583], [4294, 6443], [4207, 6556], [1790, 6565], [1669, 6443]]],
+    ['no centro', 2925, 3806, 'Centro', 1, [[2157, 3644], [2127, 3370], [2374, 3220], [3517, 3231], [3741, 3481], [3729, 4020], [3413, 4362], [2487, 4362], [2155, 4020]]]] } };
+const naRegiao = (q, x, y) => { let d = false; const P = q[5]; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
 // itens: ideias do Jorge. Nenhum acumula. O primeiro aviso só diz o sítio; quando o item cai, toda a gente vê o que é (itens.js)
 const ESPECIAIS = { escudo: ['Escudo', 'Outra linha de vida, que não recupera'], binoculos: ['Binóculos', 'Vês toda a gente no mapa durante 10 segundos'], abuso: ['Poção', '10 segundos maior, mais rápido e mais forte'], safe: ['Próxima safe', 'Só tu a vês no mapa'], salas: ['Próximos drops', 'Só tu os vês no mapa'], revive: ['Revive', 'Se caíres, levantas-te'] };
 
 function poeSafe(g) {
   const S = SALAS[g.m.id]; g.safe = null; g.drops = null; if (!S) return; const [X, Y, R] = S.ini, plano = [];
   for (let tenta = 0; tenta < 60 && plano.length < SAFE.quando.length; tenta++) { // primeiro a sala onde acaba, todas com a mesma sorte; cada círculo cabe no anterior e apanha-a sempre
-    plano.length = 0; const [, fx, fy] = pick(S.l); let a = { x: X, y: Y, r: R };
+    plano.length = 0; const [, fx, fy] = pick(S.l.filter(q => q[4])); let a = { x: X, y: Y, r: R };
     for (const [, , , r] of SAFE.quando) { let ok = !r && { x: a.x, y: a.y, r: 0 }; for (let i = 0; i < 1500 && !ok; i++) { const t = rnd(0, 6.283), d = Math.sqrt(Math.random()) * Math.max(0, r - (r > 500 ? 300 : 120)), x = fx + Math.cos(t) * d, y = fy + Math.sin(t) * d; if (hyp(x - a.x, y - a.y) <= a.r - r + 1 && x > S.lim[0] && x < S.lim[2] && y > S.lim[1] && y < S.lim[3]) ok = { x, y, r }; } if (!ok) break; plano.push(a = ok); }
   }
   g.safe = { x: X, y: Y, r: R, i: 0, prox: null, de: null, falta: SAFE.quando[0][1], plano };
   const usa = new Map(), n = Math.floor((DROP.ultimo - DROP.primeiro) / DROP.cada) + 1, rev = new Set(shuffle([...Array(Math.max(0, n - 3)).keys()].map(i => i + 1)).slice(0, DROP.revives)), T = Object.keys(ESPECIAIS).filter(k => k !== 'revive'); let antes = '';
   g.drops = Array.from({ length: n }, (_, i) => { // sempre dentro da safe que já se vê quando sai o aviso
     const t = DROP.primeiro + i * DROP.cada, z = plano[Math.max(0, SAFE.quando.findLastIndex(q => q[3] && q[0] <= t - DROP.avisa))], c = S.l.filter(q => hyp(q[1] - z.x, q[2] - z.y) < z.r - 60), L = c.length ? c : [S.l.reduce((a, b) => hyp(a[1] - z.x, a[2] - z.y) < hyp(b[1] - z.x, b[2] - z.y) ? a : b)], m = Math.min(...L.map(q => usa.get(q) || 0)), s = pick(L.filter(q => (usa.get(q) || 0) === m)); usa.set(s, m + 1);
-    const k = rev.has(i) ? 'revive' : antes = pick(T.filter(q => q !== antes)); return { t, onde: s[0], x0: s[1], y0: s[2], ...poiso(g, s[1], s[2], z), k, vai: 0, foi: false };
+    const k = rev.has(i) ? 'revive' : antes = pick(T.filter(q => q !== antes)); return { t, onde: s[0], x0: s[1], y0: s[2], ...poiso(g, s, z), k, vai: 0, foi: false };
   });
 }
-function poiso(g, x0, y0, z) { // sítios livres da sala, afastados uns dos outros, e dentro da safe
-  const M = SALAS[g.m.id].poisos ??= new Map(), k = x0 + ',' + y0; if (!M.has(k)) { const [sx, sy] = g.m.spawns[0], L = []; for (let d = 0; d < 420 && L.length < 7; d += 14) for (let i = 0; i < 16; i++) { const x = x0 + Math.cos(i * .3927 + 1.57) * d, y = y0 + Math.sin(i * .3927 + 1.57) * d; if (!L.some(q => hyp(q[0] - x, q[1] - y) < 120) && cabe(g, x, y, 38) && findPath(g.m, sx, sy, x, y).length) { L.push([x, y]); if (!d) break; } } M.set(k, L.length ? L : [[x0, y0]]); } const T = M.get(k), D = T.filter(q => hyp(q[0] - z.x, q[1] - z.y) < z.r - 40), [x, y] = pick(D.length ? D : T); return { x, y }; }
+function poiso(g, s, z) { const [, x0, y0] = s; // sítios livres da região, sem sair dela, afastados uns dos outros, e dentro da safe
+  const M = SALAS[g.m.id].poisos ??= new Map(), k = x0 + ',' + y0; if (!M.has(k)) { const [sx, sy] = g.m.spawns[0], L = []; for (let d = 0; d < 420 && L.length < 7; d += 14) for (let i = 0; i < 16; i++) { const x = x0 + Math.cos(i * .3927 + 1.57) * d, y = y0 + Math.sin(i * .3927 + 1.57) * d; if (!L.some(q => hyp(q[0] - x, q[1] - y) < 120) && naRegiao(s, x, y) && cabe(g, x, y, 38) && findPath(g.m, sx, sy, x, y).length) { L.push([x, y]); if (!d) break; } } M.set(k, L.length ? L : [[x0, y0]]); } const T = M.get(k), D = T.filter(q => hyp(q[0] - z.x, q[1] - z.y) < z.r - 40), [x, y] = pick(D.length ? D : T); return { x, y }; }
 
 const foraDaSafe = (g, p) => g.safe && hyp(p.x - g.safe.x, p.y - g.safe.y) > g.safe.r;
 function foraDaZona(g, p, dt) { // devolve true a quem está fora

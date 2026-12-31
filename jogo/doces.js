@@ -1,8 +1,8 @@
 // Rebuçados: o que se apanha na partida para ficar mais forte. Cada um dá sempre a mesma força e a mesma vida, contadas sobre os valores base, e quem cai larga metade dos que tinha (a outra metade perde-se).
 // Máquinas: encostadas a paredes e móveis. Têm 1 rebuçado, que só sai à pancada (`golpes`, seja de quem for); `cada` segundos depois de sair, há outro
 const DOCES = { forca: .05, vida: .05, golpes: 3, cada: 30, raio: 28, cai: 62 };
-// pelo menos uma por região: talho, vinhos, roupa, padaria, fruta, bebidas, jardim, praça, mercearia, armazém, peixaria, caixas, brinquedos, exterior (duas), atrás do armazém, armazém à direita, serviços, corredor de cima. De qualquer sítio de nascer há uma a menos de 1150
-const MAQUINAS = { mercado: [[4044, 2844], [4916, 2900], [5276, 4412], [988, 3444], [1868, 2508], [4196, 3524], [1130, 4894], [2980, 4204], [1684, 4068], [2492, 820], [908, 2298], [3458, 5336], [4280, 4966], [2060, 5944], [3612, 5960], [3588, 364], [3668, 1704], [1792, 5250], [1402, 1968]] };
+// todas dentro das regiões principais (SALAS em safe.js), pelo menos uma em cada: pedido do Jorge, 31/12. As contas aos caminhos desde os sítios de nascer: mapas/testes/regioes.js
+const MAQUINAS = { mercado: [[4044, 2844], [4916, 2900], [5276, 4412], [988, 3444], [1868, 2508], [3727, 3508], [1130, 4894], [2980, 4204], [1379, 4123], [2492, 820], [908, 2298], [3458, 5336], [4587, 4937], [2060, 5944], [3612, 5960], [3588, 364], [3940, 1530], [1570, 5406], [2228, 2046]] };
 const forcaDoces = p => 1 + DOCES.forca * (p.doces || 0);
 function ganhaDoces(p, n) { p.doces = (p.doces || 0) + n; const a = p.max; p.max = p.base * (1 + DOCES.vida * p.doces); p.hp += p.max - a; } // a barra cresce e a vida ganha entra logo
 // a máquina é uma peça do mapa como as outras: tapa tiros e caminhos
