@@ -11,10 +11,11 @@ Estado a 30/12/2026. O que o Jorge disser agora vale mais do que isto. "De teste
 
 ## Partida no supermercado
 - 12 jogadores. Quem cai fica de fora; no fim volta-se ao ecrã inicial.
-- **Entrada:** cada um escolhe à vez, 6 segundos (30/12, antes eram 3), de quem tem menos medalhas para quem tem mais. Os locais escolhidos ficam à vista e ninguém aparece no mapa até todos escolherem. Nasce-se à volta do mapa, com o centro vazio.
+- **Entrada:** cada um escolhe à vez, 6 segundos (30/12, antes eram 3), de quem tem menos medalhas para quem tem mais. Os locais escolhidos ficam à vista e ninguém aparece no mapa até todos escolherem. Nasce-se à volta do mapa, com o centro vazio (o Jorge ainda vai alterar os sítios de nascer e o aspeto).
+- **Regiões principais (31/12):** peixe, frutas, armazém, camiões, talho, vinhos, roupa, padaria, jardim, caixas registadoras, rua e centro. Só elas têm título na escolha do local e só nelas aparecem itens (drops e máquinas de rebuçados).
 - **Safe:** em círculo, à sorte, lenta e sem avisos. Tira o mesmo a toda a gente (de teste: 30 por segundo).
-- **Rebuçados:** cada um dá mais 5% de vida e de dano, sobre o valor base. Saem de máquinas à terceira pancada, um a cada 30 segundos. Há máquinas em todas as regiões. Quem cai larga metade.
-- **Drops:** primeiro aviso aos 15 segundos, a dizer o sítio e que falta meio minuto. O aviso não diz o item; quando cai, todos veem o que é.
+- **Rebuçados:** cada um dá mais 5% de vida e de dano, sobre o valor base. Saem de máquinas à terceira pancada, um a cada 30 segundos. Há pelo menos uma máquina em cada região principal, e nenhuma fora delas. Quem cai larga metade.
+- **Drops:** primeiro aviso aos 15 segundos, a dizer o sítio e que falta meio minuto. O aviso não diz o item; quando cai, todos veem o que é. De teste: a safe não acaba na rua nem nos camiões.
 - **Itens especiais:** revive (raro), escudo, binóculos, poção de abuso, próxima safe, próximos drops. Não acumulam nem se roubam.
 - **Medalhas:** 10, 8, 6, 4, 2, 1, 0, -1, -2, -4, -6, -8 por lugar, mais 1 por kill. Provisórias.
 

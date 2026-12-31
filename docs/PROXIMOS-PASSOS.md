@@ -1,6 +1,6 @@
 # Onde ficou e o que falta
 
-Atualizado a 30/12/2026.
+Atualizado a 31/12/2026.
 
 ## O que se joga hoje
 Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro personagens. Antes da partida: cartões dos 12 jogadores e escolha do local de entrada. Na partida: safe à sorte, rebuçados, drops com itens especiais, minimapa e lista de kills. No fim: medalhas e perfil.
@@ -11,11 +11,14 @@ Supermercado com 12 jogadores (o Jorge e 11 bots) e um mapa de treino. Quatro pe
 ## À espera da opinião do Jorge
 - Zé Bob redesenhado (31/12, à espera da opinião do Jorge): corpo contínuo em vez de peças, contorno fino, mesmos ossos e movimentos. Gera-se com jogo/fontes/zebob2-esculpe.py e depois `boneco` de mapas/alivia.py.
 - Entrada do Zé Bob refeita (31/12): salta à vista por cima do muro, martelada que abre o chão e rebenta o muro, mapa rodado nos dedos, martelo ao ombro (6,3 s).
-- Cartões de entrada (29/12) e escolha do local, polida a 30/12: marcadores em três estados, zona acesa, 6 segundos.
+- Cartões de entrada (29/12) e escolha do local, polida a 30/12: marcadores em três estados, zona acesa, 6 segundos. Desde 31/12 só as 12 regiões principais têm título e itens; os pontos de entrada fora delas ficam sem nome.
 - Cara, luvas e roupa do Pseudo; modelo novo do lobisomem.
 - Super e passada do Yipsilon.
 - Avisos animados, medalhas e perfil.
 - Fluidez num telemóvel real: só foi testado em ecrãs simulados.
+
+## O Jorge disse que ainda vai alterar
+- Os sítios de nascer e o aspeto da escolha do local (31/12).
 
 ## Por decidir (é o Jorge que decide)
 - O que dá experiência: o nível está parado, porque só o torneio a dava. Proposta: cada partida, conforme o lugar e as kills.

@@ -211,10 +211,10 @@
 },
 "jogo/doces.js": {
 "pasta": [
-12437,
-1798305633119
+12335,
+1798678213747
 ],
-"repo": "1aaf91cb7747a3fa51632e76fcdbef333b292e6c"
+"repo": "eb408bd85d025f137a6ef4f76960c0abbbcb6628"
 },
 "jogo/donny.js": {
 "pasta": [
@@ -232,17 +232,17 @@
 },
 "jogo/entrada.css": {
 "pasta": [
-8881,
-1798671555554
+8879,
+1798678049249
 ],
-"repo": "d8b08d0b2879a7347b1619f6a00d6f11a63370ff"
+"repo": "cdd01f90024a5b32e379669d7b55129abdd1bdc0"
 },
 "jogo/entrada.js": {
 "pasta": [
-14708,
-1798671555301
+15334,
+1798678049322
 ],
-"repo": "29d7bda3f6fb708ad61c23919b227f608d184da9"
+"repo": "29a457ea3bb74f1b12b8cf4a87e4568af48c49e8"
 },
 "jogo/figura.js": {
 "pasta": [
@@ -547,10 +547,10 @@
 },
 "jogo/safe.js": {
 "pasta": [
-17219,
-1798305803769
+19338,
+1798678014788
 ],
-"repo": "93b4bfed9b8cdfb583683c107fe15b00715a0032"
+"repo": "959e969e7ead9025f4c553e8ce23145163cfdb71"
 },
 "jogo/sim.js": {
 "pasta": [
@@ -5265,17 +5265,17 @@
 },
 "mapas/testes/entrada-nomes.js": {
 "pasta": [
-2126,
-1798671348703
+2240,
+1798678048751
 ],
-"repo": "265987d8113aba574c342bd259adb610a4465226"
+"repo": "49b73bf35e8650ababc67b088277f76a00e22a44"
 },
 "mapas/testes/entrada.js": {
 "pasta": [
-4555,
-1798671123191
+4596,
+1798678048757
 ],
-"repo": "ae50b5fc18597e69de4579855129244adca7b34b"
+"repo": "92d307853944d10dab4ef374bbd399329224a8a8"
 },
 "mapas/testes/es.js": {
 "pasta": [
@@ -5619,6 +5619,13 @@
 1798252186798
 ],
 "repo": "229fdf2f03d55ff157e9d240edff8bbb97216568"
+},
+"mapas/testes/regioes.js": {
+"pasta": [
+2781,
+1798678188824
+],
+"repo": "907f0f2bbaf00670c2a7cea44e71525e3d42ee18"
 },
 "mapas/testes/retratos.js": {
 "pasta": [

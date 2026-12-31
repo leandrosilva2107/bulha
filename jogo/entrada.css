@@ -24,11 +24,11 @@
 /* pontos: a zona de toque é maior do que o desenho */
 .en-p{position:absolute;width:11.6cqh;height:11.6cqh;min-width:39px;min-height:39px;translate:-50% -50%;padding:0;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:default}
 .en-p i{position:relative;display:block;border-radius:50%}
-.en-p span{position:absolute;top:50%;left:50%;translate:-50% 70%;font:700 clamp(11px,2.9cqh,22px)/1 Figtree,Barlow,sans-serif;white-space:nowrap;-webkit-text-stroke:2.8px var(--tinta);paint-order:stroke fill;pointer-events:none}
+/* títulos: só as regiões principais */
+.en-t{position:absolute;color:#fff;translate:-50% -50%;z-index:3;opacity:.92;font:700 clamp(11px,2.9cqh,22px)/1 Figtree,Barlow,sans-serif;white-space:nowrap;-webkit-text-stroke:2.8px var(--tinta);paint-order:stroke fill;pointer-events:none}
 /* 1. disponível: ponto turquesa, discreto enquanto não é a tua vez */
 .en-p:not(.cheio) i{width:3cqh;height:3cqh;min-width:11px;min-height:11px;background:var(--azul);box-shadow:0 0 0 max(1.5px,.45cqh) #fff,0 0 0 max(3px,.85cqh) var(--tinta);transition:scale .25s cubic-bezier(.2,1.5,.4,1)}
-.en-p:not(.cheio) span{opacity:.92}
-.minha .en-p:not(.cheio){cursor:pointer;z-index:1}.minha .en-p:not(.cheio) i{scale:1.22}.minha .en-p:not(.cheio) span{opacity:1}
+.minha .en-p:not(.cheio){cursor:pointer;z-index:1}.minha .en-p:not(.cheio) i{scale:1.22}.minha .en-t{opacity:1}
 .minha .en-p:not(.cheio) i::after{content:"";position:absolute;inset:-22%;border-radius:50%;border:1.5px solid var(--azul);animation:en-onda 1.5s ease-out infinite}
 .en-p:focus-visible{outline:0}.en-p:focus-visible i{outline:3px solid #fff;outline-offset:4px}
 /* 2. escolhido: alfinete com a cara, o fundo e a moldura do cartão de quem lá está; a ponta fica no sítio exato */
@@ -39,7 +39,7 @@
 /* 3. o teu: contorno amarelo que respira devagar */
 .en-p.eu{z-index:4}.en-p.eu i{scale:1.22}
 .en-p.eu i::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:max(3px,.9cqh) solid var(--ouro);box-shadow:0 0 0 1.6px var(--tinta),0 0 10px 3px rgba(255,210,31,.55);animation:en-respira 1.3s ease-in-out infinite alternate}
-.en-p.eu span{font-size:clamp(13px,3.5cqh,26px);font-weight:800;color:#ffe45e;z-index:1}
+.en-t.meu{font-size:clamp(13px,3.5cqh,26px);font-weight:800;color:#ffe45e;z-index:5}
 .en-p.nao i{animation:en-nao .28s linear}
 .todos .en-p:not(.cheio){opacity:0;transition:opacity .25s}.todos .en-p.cheio i{animation:en-salta .5s ease-in-out}
 
